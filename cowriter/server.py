@@ -54,6 +54,7 @@ import explanation
 import paper_suggest
 import academic_templates
 import scientific_skills
+import batch_review
 from pdf_import import extract as pdf_extract, pipeline as pdf_pipeline
 import zipfile
 try:
@@ -719,13 +720,16 @@ def explanation_request(body):
         if action in ("get", "locate", "run"):
             source = item["source"]
             body = {**item["settings"], "block": source["id"], "hash": source["content_hash"], "project": project}
+        grouping = body.get("grouping")
+        if grouping is not None and grouping not in ("eagle", "normal", "zoomed"):
+            raise ValueError("Invalid explanation grouping.")
         source_id = body.get("block")
         file = source_id.rpartition("::block_")[0] if isinstance(source_id, str) else ""
         owners = {path: chapter['id'] for chapter in discover_thesis_structure() for path in chapter['files']}
         cache = {}
         def file_blocks(name):
             if name not in cache:
-                cache[name] = parse_tex_into_blocks(name, state) if name in owners else []
+                cache[name] = parse_tex_into_blocks(name, state, grouping_mode=grouping) if name in owners else []
             return cache[name]
         blocks = file_blocks(file)
         if file not in owners:
@@ -861,6 +865,13 @@ def explanation_request(body):
         if action == "start":
             if provider == "chatgpt":
                 _review_connection(body, config)
+            batch_item = body.get("batch_item")
+            if batch_item:
+                existing_batch = next((entry for entry in library.values()
+                    if entry.get("batch_item") == batch_item and entry.get("token") == token
+                    and (entry.get("status") == "completed" or entry.get("stage") in ("ready", "waiting"))), None)
+                if existing_batch:
+                    return {"id": existing_batch["id"]}
             item = {"id": uuid.uuid4().hex, "project": project, "source": packet["evidence"][0], "token": token,
                     "evidence": packet["evidence"], "scope": packet["scope"], "provider": provider, "model": model,
                     "prompt_version": explanation.VERSION, "created": datetime.now(timezone.utc).isoformat(),
@@ -869,6 +880,10 @@ def explanation_request(body):
                     **{key:packet[key] for key in ('review_questions', 'symbols', 'unresolved', 'coverage', 'omitted') if key in packet},
                     "schema": explanation.SCHEMA, "estimated_input": estimate, "context_limit": context,
                     "output_limit": None if provider == "chatgpt" else output_limit, "status": "partial", "stage": "ready", "content": ""}
+            if grouping is not None:
+                item['settings']['grouping'] = grouping
+            if batch_item:
+                item['batch_item'] = batch_item
             item['settings']['question_focus'] = body.get('question_focus') is True
             item['settings']['output_format'] = body.get('output_format','md')
             if 'placement' in packet:
@@ -2470,7 +2485,7 @@ def _merge_member_state(
     }
 
 
-def parse_tex_into_blocks(rel_path: str, state: Dict[str, Any]) -> List[Dict[str, Any]]:
+def parse_tex_into_blocks(rel_path: str, state: Dict[str, Any], *, grouping_mode: Optional[str] = None) -> List[Dict[str, Any]]:
     """
     Splits a .tex file into lossless line-span blocks so editing any block
     replaces only its exact lines [start_line, end_line] while leaving the rest untouched.
@@ -2485,7 +2500,7 @@ def parse_tex_into_blocks(rel_path: str, state: Dict[str, Any]) -> List[Dict[str
     lines = text.splitlines()
 
     raw_chunks = segment_lines(lines)
-    spans = journal_blocks.group_chunks(raw_chunks, lines, get_grouping_mode(state, rel_path))
+    spans = journal_blocks.group_chunks(raw_chunks, lines, grouping_mode or get_grouping_mode(state, rel_path))
 
     blocks: List[Dict[str, Any]] = []
     current_section = "Root"
@@ -4892,6 +4907,7 @@ def build_thesis_block_context(
     draft_override: str = "",
     include_holistic: bool = False,
     context_tier: Optional[str] = None,
+    grouping_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Build minimal/local context by default; broader thesis context is explicit.
 
@@ -4900,7 +4916,11 @@ def build_thesis_block_context(
     existing callers; context_tier takes precedence when supplied.
     """
     state = load_state()
-    blocks = parse_tex_into_blocks(rel_file, state)
+    # Keep the no-grouping call compatible with tests and extensions that
+    # replace the parser with the original two-argument callable.
+    blocks = (parse_tex_into_blocks(rel_file, state)
+              if grouping_mode is None
+              else parse_tex_into_blocks(rel_file, state, grouping_mode=grouping_mode))
     if not blocks:
         return {"context_text": f"File {rel_file} has no blocks.", "block": None}
     idx = max(0, min(len(blocks) - 1, block_index))
@@ -5446,17 +5466,24 @@ def generate_block_questions(
     append_mode: bool = True,
     allow_offline: bool = False,
     custom_prompt: str = "",
+    batch: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     project = repository_id()
+    if batch and (project != batch["project"] or hashlib.sha256(_read_text_exact(_resolve_within(THESIS_ROOT, rel_file)).encode()).hexdigest() != batch["file_hash"]):
+        raise ValueError("Project or saved source changed. Create a new plan.")
     lens_key = (lens_focus or "all").strip().lower()
     if lens_key == "personalized":
         custom_prompt = _task_text(custom_prompt, 2000, "Review prompt", required=True)
     holistic = lens_key in ("holistic", "section_arc", "thesis_holistic")
-    pkt = build_thesis_block_context(rel_file, block_index, draft_override, context_tier="holistic" if holistic else "local")
+    pkt = build_thesis_block_context(rel_file, block_index, draft_override, context_tier="holistic" if holistic else "local",
+                                      grouping_mode=batch.get("grouping") if batch else None)
     b = pkt["block"]
     if not b:
         raise ValueError("Block not found")
-    messages = block_question_messages(pkt, lens_key, custom_prompt)
+    messages = (batch_review.messages(sys.modules[__name__], pkt, lens_key, custom_prompt)
+                if batch else block_question_messages(pkt, lens_key, custom_prompt))
+    if batch and batch_review.messages_hash(messages) != batch["messages_hash"]:
+        raise ValueError("The source or supporting context changed. Create a new plan.")
 
     used_llm = False
     llm_error = None
@@ -5464,13 +5491,23 @@ def generate_block_questions(
     call_meta = {}
     questions: List[Dict[str, Any]] = []
     try:
-        raw = call_local_llm(
-            messages=messages,
-            temperature=0.5,
-            max_tokens=3500,
-            task="questions",
-            prompt_version=QUESTION_PROMPT_VERSION,
-        )
+        if batch:
+            config = get_effective_llm_config()
+            batch_review.check_connection(config, batch)
+            if config["provider"] == "chatgpt":
+                raw = _call_chatgpt(messages, model=config["model"])
+            else:
+                raw = call_local_llm(messages=messages, temperature=0.5,
+                                     max_tokens=batch["output_limit"], task="questions",
+                                     prompt_version=QUESTION_PROMPT_VERSION, bounded_config=config)
+        else:
+            raw = call_local_llm(
+                messages=messages,
+                temperature=0.5,
+                max_tokens=3500,
+                task="questions",
+                prompt_version=QUESTION_PROMPT_VERSION,
+            )
         parsed = _extract_json_from_llm(raw)
         if isinstance(parsed, dict) and "questions" in parsed:
             analysis = parsed.get("analysis")
@@ -5478,8 +5515,8 @@ def generate_block_questions(
         if isinstance(parsed, list) and len(parsed) > 0:
             used_llm = True
             call_meta = llm_diag.last()
-            provenance = {"source": "llm", "provider": call_meta.get("provider"),
-                          "model": call_meta.get("actual_model"), "prompt_version": QUESTION_PROMPT_VERSION,
+            provenance = {"source": "llm", "provider": batch["provider"] if batch else call_meta.get("provider"),
+                          "model": batch["model"] if batch else call_meta.get("actual_model"), "prompt_version": QUESTION_PROMPT_VERSION,
                           "substituted": bool(call_meta.get("substituted"))}
             ts_base = int(time.time() * 1000)
             now_str = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -5489,7 +5526,7 @@ def generate_block_questions(
                     cat_txt = "Personalized" if lens_key == "personalized" else item.get("category") or "Discovery"
                     why_txt = (item.get("why") or item.get("why_it_matters") or "").strip()
                     raw_quote = (item.get("target_quote") or item.get("quote") or "").strip()
-                    resolved_quote = _resolve_best_quote_in_block(pkt["active_tex"], q_txt, raw_quote)
+                    resolved_quote = (raw_quote if raw_quote and raw_quote in pkt["active_tex"] else "") if batch else _resolve_best_quote_in_block(pkt["active_tex"], q_txt, raw_quote)
                     scope_val = "local" if lens_key == "personalized" else _infer_question_scope(cat_txt, lens_key, item.get("scope", ""))
                     rel_ctx = (item.get("related_context") or "").strip()
                     questions.append({
@@ -5540,12 +5577,57 @@ def generate_block_questions(
             q["created_at"] = now_str
             q["provenance"] = {"source": "heuristic", "model": None, "prompt_version": None}
 
+    if batch and not questions:
+        raise ValueError("The model did not return valid questions.")
     question_source_hash = hashlib.sha1(pkt["active_tex"].strip().encode("utf-8")).hexdigest()[:10]
 
     # ALWAYS save questions as persistent options in `b_state["questions"]` unless the user removes them as unnecessary!
     with state_transaction() as state:
-        if project != repository_id():
+        if project != repository_id() or (batch and batch["project"] != repository_id()):
             raise SourceConflictError({"file": rel_file})
+        if batch:
+            batch_review.check_connection(get_effective_llm_config(), batch)
+            current = _read_text_exact(_resolve_within(THESIS_ROOT, rel_file))
+            current_packet = build_thesis_block_context(rel_file, block_index,
+                context_tier="holistic" if holistic else "local", grouping_mode=batch["grouping"])
+            if batch_review.messages_hash(batch_review.messages(sys.modules[__name__], current_packet, lens_key, custom_prompt)) != batch["messages_hash"]:
+                raise ValueError("Supporting context changed during generation; replan this item.")
+            if hashlib.sha256(current.encode()).hexdigest() != batch["file_hash"]:
+                raise ValueError("Saved source changed during generation; replan this item.")
+            if batch["item_id"] in state.get("batch_completed", {}):
+                return {"ok": True, "added_count": 0, "already_completed": True}
+            # Store each question on its uniquely matching raw passage so all
+            # editor grouping modes can find it. Never guess an ambiguous quote.
+            lines = current.splitlines()
+            raw_spans = segment_lines(lines)
+            seen = {(q.get("question") or "").strip().casefold()
+                    for block_id, block_state in state.get("blocks", {}).items()
+                    if block_id.startswith(rel_file + "::block_")
+                    for q in (block_state.get("questions") or []) + (block_state.get("removed_questions") or [])}
+            added = []
+            for q in questions:
+                text_key = q["question"].strip().casefold()
+                if text_key in seen:
+                    continue
+                seen.add(text_key)
+                quote = q.get("target_quote", "")
+                matches = [(index, start, end) for index, (start, end, kind) in enumerate(raw_spans)
+                           if quote and b["start_line"] <= start <= end <= b["end_line"]
+                           and quote in "\n".join(lines[start-1:end])]
+                if len(matches) == 1 and pkt["active_tex"].count(quote) == 1:
+                    index, start, end = matches[0]
+                    target = f"{rel_file}::block_{index}"
+                    source_hash = hashlib.sha1("\n".join(lines[start-1:end]).strip().encode()).hexdigest()[:10]
+                else:
+                    target, source_hash = b["id"], question_source_hash
+                    q["target_quote"] = ""
+                q.update(id="q_"+uuid.uuid4().hex, answer_revision=0, source_hash=source_hash,
+                         batch_item=batch["item_id"], batch_source={"file": rel_file, "start_line": b["start_line"],
+                         "end_line": b["end_line"], "file_sha256": batch["file_hash"], "unit": batch["unit"]})
+                state.setdefault("blocks", {}).setdefault(target, {}).setdefault("questions", []).append(q)
+                added.append(q["id"])
+            state.setdefault("batch_completed", {})[batch["item_id"]] = {"added": len(added)}
+            return {"ok": True, "added_count": len(added), "new_question_ids": added}
         b_state = state.setdefault("blocks", {}).setdefault(b["id"], {})
         existing_all = b_state.get("questions") or []
         removed_list = b_state.get("removed_questions") or []
@@ -7819,6 +7901,13 @@ class RefinerHandler(http.server.BaseHTTPRequestHandler):
                 except (TypeError, ValueError, OSError):
                     result = {"error": "EVIDENCE_UNAVAILABLE"}
                 self._send_json(result, status=409 if "error" in result else 200)
+                return
+
+            if route == "/api/batch":
+                if not ipaddress.ip_address(self.client_address[0]).is_loopback:
+                    self._send_json({"error": "Batch commands require a local Cowriter session."}, status=403)
+                    return
+                self._send_json(batch_review.handle(sys.modules[__name__], body))
                 return
 
             if route == "/api/graph_review":
