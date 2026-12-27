@@ -4916,7 +4916,11 @@ def build_thesis_block_context(
     existing callers; context_tier takes precedence when supplied.
     """
     state = load_state()
-    blocks = parse_tex_into_blocks(rel_file, state, grouping_mode=grouping_mode)
+    # Keep the no-grouping call compatible with tests and extensions that
+    # replace the parser with the original two-argument callable.
+    blocks = (parse_tex_into_blocks(rel_file, state)
+              if grouping_mode is None
+              else parse_tex_into_blocks(rel_file, state, grouping_mode=grouping_mode))
     if not blocks:
         return {"context_text": f"File {rel_file} has no blocks.", "block": None}
     idx = max(0, min(len(blocks) - 1, block_index))
