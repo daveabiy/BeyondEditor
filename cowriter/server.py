@@ -329,7 +329,36 @@ def set_project_root(new_root: Union[str, Path]) -> None:
 
 
 def get_primary_bib_path() -> Path:
-    """Return the primary .bib file path in the project."""
+    """Return the bibliography file declared by the project when available."""
+    # Follow the same declaration used by the LaTeX build. This matters for
+    # projects such as the demo whose bibliography lives below the root.
+    root_tex = THESIS_ROOT / "main.tex"
+    tex_paths = ([root_tex] if root_tex.is_file() else []) + [
+        path for path in sorted(THESIS_ROOT.rglob("*.tex")) if path != root_tex
+    ]
+    for tex_path in tex_paths:
+        try:
+            source = tex_path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for raw in re.findall(r"\\(?:bibliography|addbibresource)\s*\{([^}]+)\}", source):
+            for name in raw.split(","):
+                name = name.strip()
+                if not name:
+                    continue
+                candidate = Path(name)
+                if candidate.suffix.lower() not in (".bib", ".biblatex"):
+                    candidate = candidate.with_suffix(".bib")
+                for base in (THESIS_ROOT, tex_path.parent):
+                    try:
+                        resolved = _resolve_within(
+                            THESIS_ROOT,
+                            (base / candidate).relative_to(THESIS_ROOT).as_posix(),
+                        )
+                    except (ValueError, OSError):
+                        continue
+                    if resolved.exists() and resolved.is_file():
+                        return resolved
     candidates = ["references.bib", "refs.bib", "main.bib", "sample.bib"]
     for c in candidates:
         p = THESIS_ROOT / c
@@ -4281,8 +4310,10 @@ def append_bibtex_entry(bibtex_raw: str) -> Dict[str, Any]:
     rel_bib = bib_path.relative_to(THESIS_ROOT).as_posix() if THESIS_ROOT in bib_path.parents else bib_path.name
     backup_name = create_backup(rel_bib) if bib_path.exists() else ""
     current = bib_path.read_text(encoding="utf-8", errors="replace") if bib_path.exists() else ""
-    bib_path.write_text(current.rstrip() + "\n\n" + bibtex_raw.strip() + "\n", encoding="utf-8")
-    return {"ok": True, "backup": backup_name}
+    entry = bibtex_raw.strip()
+    bib_path.write_text(current.rstrip() + "\n\n" + entry + "\n", encoding="utf-8")
+    return {"ok": True, "backup": backup_name,
+            "path": bib_path.relative_to(THESIS_ROOT).as_posix(), "bibtex": entry}
 
 
 # ---------------------------------------------------------------------------
