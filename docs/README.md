@@ -8,7 +8,6 @@ This guide covers full installation options, step-by-step AI backend setup, comm
 
 ## Contents
 
-- [Worked Explain example: Options 2 and 4](#worked-explain-example-options-2-and-4)
 - [Workspace and demo](#workspace-and-demo)
 - [Installation Options](#installation-options)
 - [Choose & Set Up an AI Backend](#choose--set-up-an-ai-backend)
