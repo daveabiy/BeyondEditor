@@ -10,7 +10,9 @@ permissions:
 
 jobs:
   pytest:
-    runs-on: ubuntu-latest
+    # setup-python provides Python 3.9 builds for 24.04, but not 26.04.
+    # Pin the runner so ubuntu-latest upgrades cannot break this matrix.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ["3.9", "3.12"]
