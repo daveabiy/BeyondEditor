@@ -6,7 +6,7 @@
 
 **An open-source workspace for scientific writing, critical review, and manuscript preparation.**
 
-[Download the Windows preview](https://github.com/daveabiy/beyondeditor/releases) · [Getting started](#quickstart) · [Explore the demo](demo/README.md) · [Documentation](docs/README.md)
+[Getting started](#quickstart) · [Explore the demo](demo/README.md) · [Documentation](docs/README.md) · [Privacy](PRIVACY.md)
 
 </div>
 
@@ -54,10 +54,6 @@ BeyondEditor is local-first and works directly with your existing LaTeX files. Y
 [Find your way around](#find-your-way-around) · [Explore the demo](#explore-the-demo) · [Detailed guide](docs/README.md)
 
 ## Quickstart
-
-[Desktop installation and verification](docs/desktop.md) · [Windows release guide](https://github.com/daveabiy/beyondeditor/releases/tag/v0.4.1.dev0) · [Privacy](PRIVACY.md) · [Code signing](CODE_SIGNING.md)
-
-The first Windows preview is **unsigned**. Check [GitHub Releases](https://github.com/daveabiy/beyondeditor/releases) for available downloads and SHA-256 checksums.
 
 ### Source installation
 
