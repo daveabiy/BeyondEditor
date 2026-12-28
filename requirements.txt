@@ -1,4 +1,5 @@
-# BeyondEditor's server uses only the Python standard library (Python >= 3.12).
+# BeyondEditor's server uses only the Python standard library (Python >= 3.9).
+# Optional packages below may require a newer Python; update pip before installing.
 # Optional features:
 PyMuPDF>=1.26.5,<2  # Preserve Layout PDF editing
 cryptography     # ChatGPT sign-in (ID-token signature verification)

@@ -6,8 +6,8 @@ import re
 from collections import Counter
 
 import journal_blocks
-from parser import extract_citations, extract_labels, extract_refs, segment_lines
-from parser.tokenizer import MATH_ENVIRONMENTS, find_all_macro_calls, split_comment
+from beyondeditor.parser import extract_citations, extract_labels, extract_refs, segment_lines
+from beyondeditor.parser.tokenizer import MATH_ENVIRONMENTS, find_all_macro_calls, split_comment
 
 SCOPES = ("paragraph", "section", "chapter", "thesis")
 PERSPECTIVES = ("advisor", "referee", "reader", "reproducibility", "editor", "physics", "strengths", "argument")

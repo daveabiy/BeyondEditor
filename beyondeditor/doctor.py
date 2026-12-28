@@ -59,9 +59,9 @@ def main(argv: list[str] | None = None) -> int:
     project = args.project.expanduser().resolve()
     print("BeyondEditor Doctor")
     print(f"Python {sys.version.split()[0]} ({sys.executable})")
-    python_ok = sys.version_info >= (3, 12)
+    python_ok = sys.version_info >= (3, 9)
     if not python_ok:
-        print("Python: use Python 3.12 or later.")
+        print("Python: use Python 3.9 or later.")
     environment = sys.prefix != sys.base_prefix or bool(os.environ.get("CONDA_PREFIX"))
     print("Environment:", "venv or Conda active" if environment else "system interpreter")
     project_ok = project.is_dir() and os.access(project, os.R_OK | os.X_OK)

@@ -61,24 +61,31 @@ The first Windows preview is **unsigned**. Check [GitHub Releases](https://githu
 
 ### Source installation
 
-[![Python 3.12+](https://img.shields.io/badge/python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![TeX Live](https://img.shields.io/badge/LaTeX-TeX%20Live-008080?style=for-the-badge&logo=latex&logoColor=white)](https://www.tug.org/texlive/)
 [![CI](https://github.com/daveabiy/beyondeditor/actions/workflows/ci.yml/badge.svg)](https://github.com/daveabiy/beyondeditor/actions/workflows/ci.yml)
 [![Zero Dependencies](https://img.shields.io/badge/core-python%20stdlib%20only-blueviolet?style=for-the-badge)](docs/README.md#system-architecture)
 [![License: AGPL-3.0 / Apache-2.0](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20Apache--2.0-blue?style=for-the-badge)](LICENSE)
 
-BeyondEditor requires Python 3.12 or newer. A virtual environment uses the interpreter
-that creates it; it does not upgrade Python. The example uses `python3.12`.
-If `python3 --version` already reports 3.12 or newer, you can use `python3` instead.
+BeyondEditor's core supports Python 3.9 or newer; Python 3.12 is not required.
+Check `python3 --version` first. A virtual environment uses the interpreter that
+creates it; it does not upgrade Python. Optional AI, voice and PDF packages may
+require a newer interpreter.
 
 ```bash
 git clone https://github.com/daveabiy/beyondeditor.git &&
 cd beyondeditor &&
-python3.12 -m venv .venv &&
+python3 -m venv .venv &&
 source .venv/bin/activate &&
 python -m beyondeditor.doctor --project demo &&
 BEYONDEDITOR_PROJECT="$PWD/demo" ./run.sh --fg
 ```
+
+Before installing optional packages, update the environment's package installer:
+`python -m pip install --upgrade pip`. This is not needed for core editing and
+does not upgrade Python. On a shared cluster, activate your compatible Conda or
+module environment first; `BEYONDEDITOR_PYTHON="$(command -v python)"` can explicitly
+select that environment's interpreter for `./run.sh`.
 
 Open the URL printed by the launcher (normally http://127.0.0.1:8765). The demo
 opens on its rendered title and abstract. Choose **Edit title** to change

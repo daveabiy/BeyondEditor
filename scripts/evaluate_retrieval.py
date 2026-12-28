@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 EVALUATION_DEMO = ROOT / "tests/fixtures/knowledge-demo"
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'beyondeditor'))
 
 import knowledge

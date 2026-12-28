@@ -43,7 +43,7 @@ In the desktop-width **Research workspace**, the explorer sits beside the manusc
 
 ## Installation Options
 
-BeyondEditor's core server and LaTeX parser use only the Python standard library (tested on Python 3.12). A TeX Live install (`pdflatex` and `bibtex`) is needed for PDF and compiled figure previews.
+BeyondEditor's core server and LaTeX parser use only the Python standard library (Python 3.9 or newer). A TeX Live install (`pdflatex` and `bibtex`) is needed for PDF and compiled figure previews.
 
 Inline procedural/vector figure previews also require Poppler's `pdftoppm`
 (`poppler-utils` on Debian/Ubuntu). They compile locally without an AI request;
@@ -317,7 +317,7 @@ The same panel can install a named Python package with pip after explicit confir
 
 | Use case | Software / packages | Notes |
 | :--- | :--- | :--- |
-| Core Studio | Python 3.12+ from a venv or Conda | Standard library |
+| Core Studio | Python 3.9+ from a venv or Conda | Standard library |
 | Launcher | Bash | Prints the active local URL |
 | PDF and isolated repair | TeX Live, BibTeX, and functioning Linux bubblewrap namespaces | Install XeLaTeX, LuaLaTeX, or Biber when the manuscript needs them |
 | EPS conversion | Ghostscript (executable or library) and bubblewrap | PDF figures need no EPS conversion |
@@ -333,11 +333,13 @@ The same panel can install a named Python package with pip after explicit confir
 
 ### Option B: Pure Python Standard Library (`venv`)
 
-Use Python 3.12 or newer. The example uses `python3.12`; substitute `python3`
-only if `python3 --version` reports a supported version.
+Use Python 3.9 or newer for core editing. Check `python3 --version` before
+creating the environment. Optional dependencies may require newer Python.
+Before installing optional packages, run `python -m pip install --upgrade pip`
+in the activated environment; upgrading pip does not upgrade Python.
 
 ```bash
-python3.12 -m venv .venv &&
+python3 -m venv .venv &&
 source .venv/bin/activate &&
 export BEYONDEDITOR_PROJECT=/path/to/your/thesis &&
 PYTHONPATH=beyondeditor python3 beyondeditor/server.py --port 8765
@@ -370,7 +372,7 @@ module load maxwell mamba
 module load maxwell texlive
 mamba activate refiner
 
-python --version   # Must be 3.12 or newer before launching BeyondEditor.
+python --version   # Must be 3.9 or newer before launching BeyondEditor.
 BEYONDEDITOR_PROJECT=/path/to/your/thesis ./run.sh --fg
 ```
 

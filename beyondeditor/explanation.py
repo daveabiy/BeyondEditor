@@ -12,7 +12,7 @@ import explanation_document
 import knowledge
 import manuscript_review
 import thesis_review
-from parser.segmenter import segment_lines
+from beyondeditor.parser.segmenter import segment_lines
 
 
 __license__ = "SPDX-License-Identifier: AGPL-3.0-or-later"

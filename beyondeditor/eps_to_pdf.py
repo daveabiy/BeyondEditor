@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Convert EPS images to PDFs alongside the originals."""
+from __future__ import annotations
 
 import argparse
 import os
@@ -8,6 +9,9 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from latex_repair import _convert_eps
 

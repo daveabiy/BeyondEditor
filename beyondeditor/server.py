@@ -41,6 +41,11 @@ from datetime import date, datetime, timezone
 from contextlib import closing, contextmanager
 from collections import Counter
 
+# Direct script launches must also resolve the package-qualified LaTeX parser.
+# Python 3.9 has an unrelated built-in module named "parser".
+if not getattr(sys, "frozen", False):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import action_layer
 import journal_blocks
 import chatgpt_auth

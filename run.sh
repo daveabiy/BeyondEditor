@@ -104,6 +104,17 @@ stop_server() {
 
 if [[ "$STOP_ONLY" -eq 1 ]]; then stop_server; exit 0; fi
 
+PYTHON_BIN="${BEYONDEDITOR_PYTHON:-$(command -v python3 || true)}"
+if [[ -z "$PYTHON_BIN" || ! -x "$PYTHON_BIN" ]]; then
+    echo "ERROR: python3 not found. Set BEYONDEDITOR_PYTHON to a Python executable." >&2
+    exit 1
+fi
+if ! "$PYTHON_BIN" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)'; then
+    echo "ERROR: BeyondEditor requires Python 3.9 or newer. Activate a compatible venv/Conda environment or set BEYONDEDITOR_PYTHON." >&2
+    echo "Updating pip updates the package installer, not the Python interpreter." >&2
+    exit 1
+fi
+
 # Stop any previous BeyondEditor server on the requested port before checking availability
 stop_server
 
@@ -118,12 +129,6 @@ if [[ "$EXPLICIT_PORT" -eq 0 ]]; then
         SERVER_ARGS=(--port "$PORT" "${SERVER_ARGS[@]}")
         export BEYONDEDITOR_PORT="$PORT"
     fi
-fi
-
-PYTHON_BIN="${BEYONDEDITOR_PYTHON:-$(command -v python3 || true)}"
-if [[ -z "$PYTHON_BIN" || ! -x "$PYTHON_BIN" ]]; then
-    echo "ERROR: python3 not found. Set BEYONDEDITOR_PYTHON." >&2
-    exit 1
 fi
 
 if [[ "$FG_MODE" -eq 1 ]]; then

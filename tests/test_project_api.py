@@ -90,8 +90,12 @@ Hello from flat document.
 class TestWritingTasks(unittest.TestCase):
     def setUp(self):
         original = app.THESIS_ROOT
-        tmp = self.enterContext(tempfile.TemporaryDirectory())
-        self.enterContext(patch.object(app, "_DATA_BASE", Path(tmp) / "data"))
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        tmp = directory.name
+        data_patch = patch.object(app, "_DATA_BASE", Path(tmp) / "data")
+        data_patch.start()
+        self.addCleanup(data_patch.stop)
         self.addCleanup(lambda: app.set_project_root(original))
         self.root = Path(tmp) / "manuscript"
         self.root.mkdir()

@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import journal_blocks
 import server as app
-from parser import segmenter
+from beyondeditor.parser import segmenter
 
 FILE = "ch/test.tex"
 

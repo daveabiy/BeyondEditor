@@ -16,10 +16,10 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import manuscript_review
-from parser.bib import parse_bibtex
-from parser.extractor import CITE_COMMANDS, REF_COMMANDS
-from parser.resolver import INCLUDE_COMMANDS, BIB_COMMANDS, resolve_include_path
-from parser.tokenizer import extract_macro_call, is_escaped, split_comment
+from beyondeditor.parser.bib import parse_bibtex
+from beyondeditor.parser.extractor import CITE_COMMANDS, REF_COMMANDS
+from beyondeditor.parser.resolver import INCLUDE_COMMANDS, BIB_COMMANDS, resolve_include_path
+from beyondeditor.parser.tokenizer import extract_macro_call, is_escaped, split_comment
 
 
 SCHEMA = 3

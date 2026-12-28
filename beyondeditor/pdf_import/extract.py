@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Bounded Poppler extraction into a source-coordinate model."""
+from __future__ import annotations
+
 from dataclasses import dataclass
 import importlib.util
 import json

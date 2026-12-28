@@ -64,8 +64,11 @@ def convert(directory: Path, *, title: str, profile: str = "article", mode: str 
     info = extractor.inspect()
     selected = selected_pages(selection, info["pages"])
     source = directory / "source.pdf"
+    digest = hashlib.sha256()
     with source.open("rb") as stream:
-        fingerprint = hashlib.file_digest(stream, "sha256").hexdigest()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    fingerprint = digest.hexdigest()
     stage = Path(tempfile.mkdtemp(prefix="build-", dir=directory))
     doc_class = PROFILES[profile]
     sections = []

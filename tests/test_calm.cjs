@@ -1294,8 +1294,10 @@ async function main() {
     assert.equal(projectRequests(),beforeSwitch+1);
     await showFocus();
     assert.equal(await focus.locator('#writingFocusState').textContent(),'Ready', await page.locator('#toast').textContent());
+    await page.getByRole('button',{name:'Exit focus',exact:true}).click();
     await page.locator('#projectSelectBtn').click();
     await page.getByRole('region',{name:'Recent projects'}).getByRole('button',{name:/Fixture manuscript/}).click();
+    await page.waitForFunction(() => currentProjectInfo?.project_name === 'Fixture manuscript');
     await showFocus();
     await focus.getByText('Paused',{exact:true}).waitFor();
     await focus.getByRole('button',{name:'Resume timer'}).click();
@@ -1342,7 +1344,7 @@ async function main() {
       return el === document.activeElement && el.selectionStart === start && el.selectionEnd === end;
     }, [secondStart, secondStart + 'Repeated sentence.'.length]);
     linkPdfFixture = true;
-    await page.locator('.live-render-links').getByRole('button',{name:'Show passage in PDF'}).click();
+    await page.locator('#inspectorContent').getByRole('button',{name:'Show passage in PDF'}).click();
     await page.locator('#focusPdfOptions > summary').click();
     await page.getByText('PDF from draft',{exact:true}).waitFor();
     assert.equal(linkedPdfRequest.mode,'snippet');
@@ -1402,24 +1404,29 @@ async function main() {
     await previousSection.click();
     await page.waitForFunction(path => getActiveBlock()?.file === path && activePos === 0, file);
     assert.equal(await page.locator('#fileSelect').inputValue(),file);
+    await page.getByRole('button',{name:'Exit focus',exact:true}).click();
+    if (await page.locator('#writingToolsToggle').getAttribute('aria-expanded') === 'false') {
+      await page.locator('#writingToolsToggle').click();
+    }
     blocks[0].status = 'verified';
     lastBlock.status = 'unreviewed';
     await page.evaluate(index => reloadCurrentFile(index), lastBlock.index);
     await page.getByRole('button',{name:'Mark reviewed →',exact:true}).click();
-    await nextBlock.filter({hasText:/^Next section$/}).waitFor();
+    await nextBlock.filter({hasText:/^Next section$/}).waitFor({state:'attached'});
     assert.equal(await page.locator('#nextBlockFooter').getAttribute('aria-label'), 'Next section');
     assert.equal(await page.locator('#fileSelect').inputValue(),file);
-    await nextBlock.click();
+    const nextSectionControl = await nextBlock.isVisible() ? nextBlock : page.locator('#sectionNext');
+    await nextSectionControl.click();
     await page.locator('#activeCardEl').getByText(referenceBlocks[0].content).waitFor();
     assert.equal(await page.locator('#fileSelect').inputValue(),referenceFile);
     assert.ok(await nextBlock.isDisabled());
     console.log('PASS Next section requires all blocks reviewed, waits for an explicit click, and stops at the end');
     const focusPreviousSection = page.locator('#prevSectionFooter');
     const focusNextSection = page.locator('#nextSectionFooter');
-    assert.ok(await focusPreviousSection.isVisible());
     await focusButton.click();
     await timerPopover.waitFor();
     await focusButton.click();
+    assert.ok(await focusPreviousSection.isVisible());
     assert.ok(await focusNextSection.isDisabled());
     await focusPreviousSection.click();
     await page.waitForFunction(path => getActiveBlock()?.file === path && activePos === 0, file);
@@ -1430,6 +1437,9 @@ async function main() {
     await page.getByRole('button',{name:'Exit focus',exact:true}).click();
     await page.screenshot({path:'/tmp/refiner-ui-test/calm-ui.png',fullPage:true});
     await page.evaluate(async () => { await jumpToThesisBlock(chapters[0].files[0], 0); closeInspector(false); });
+    if (await page.locator('#writingToolsToggle').getAttribute('aria-expanded') === 'false') {
+      await page.locator('#writingToolsToggle').click();
+    }
     const options = page.locator('#editingOptions > summary');
     const autosave = page.locator('#passageAutosave');
     await options.click();

@@ -7,7 +7,7 @@ import re
 from collections import Counter
 
 import manuscript_review
-from parser.tokenizer import split_comment
+from beyondeditor.parser.tokenizer import split_comment
 
 VERSION = "thesis-review-v2"
 LOCAL_LIMITS = {"input": 96000, "output": 16000, "call_input": 12000, "call_output": 2000, "calls": 12, "questions": 24}
