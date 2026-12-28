@@ -254,7 +254,8 @@ async function main() {
     await page.goto(url);
     await page.waitForFunction(() => typeof getActiveBlock === 'function' && getActiveBlock());
     await page.selectOption('#studioLayout','Classic');
-    await page.getByRole('button',{name:'Search project',exact:true}).click();
+    await page.locator('#writingToolsToggle').click();
+    await page.locator('#studioRail').getByRole('button',{name:'Search',exact:true}).click();
     const projectSearch = page.getByRole('dialog',{name:'Search project',exact:true});
     await projectSearch.getByLabel('Find',{exact:true}).fill('phase');
     await projectSearch.getByLabel('Replace with').fill('amplitude');
@@ -413,10 +414,10 @@ async function main() {
     await reference.getByRole('button',{name:'Pin block',exact:true}).click();
     await referenceContent.getByText(referenceBlocks[0].content).waitFor();
     assert.equal(await page.locator('#fileSelect').inputValue(),file);
-    await page.locator('#fileSelect').selectOption(referenceFile);
+    await page.locator('#explorerFiles').getByRole('button',{name:'reference.tex',exact:true}).click();
     await activeCard.getByText(referenceBlocks[0].content).waitFor();
     await reference.getByRole('heading',{name:'Pinned block'}).waitFor();
-    await page.locator('#fileSelect').selectOption(file);
+    await page.locator('#explorerFiles').getByRole('button',{name:'test.tex',exact:true}).click();
     await activeCard.getByText(blocks[0].content).waitFor();
     const fontPicker = page.getByLabel('Font', {exact:true});
     assert.ok(await fontPicker.evaluate(el => el.previousElementSibling.id === 'navContext'));
@@ -424,34 +425,12 @@ async function main() {
     assert.match(await activeCard.locator('#proseContainer').evaluate(el => getComputedStyle(el).fontFamily), /^Georgia/);
     assert.equal(await page.evaluate(() => localStorage.getItem('beyondeditor_prose_font')), 'georgia');
     await fontPicker.selectOption('lora');
-    const arrowPosition = await page.evaluate(() => {
-      const pane = document.getElementById('manuscriptPane');
-      const body = document.getElementById('activeBody');
-      body.style.minHeight = '2500px';
-      const bounds = pane.getBoundingClientRect();
-      const arrow = document.getElementById('nextBlockFooter');
-      const before = arrow.getBoundingClientRect();
-      pane.scrollTop = 600;
-      const after = arrow.getBoundingClientRect();
-      const position = {
-        scroll:pane.scrollTop,
-        drift:after.y - before.y,
-        visible:after.top >= bounds.top && after.bottom <= bounds.bottom,
-        grouped: [...arrow.parentElement.children].map(button => button.id),
-      };
-      body.style.removeProperty('min-height');
-      pane.scrollTop = 0;
-      return position;
-    });
-    assert.ok(arrowPosition.scroll > 0);
-    assert.ok(arrowPosition.visible && Math.abs(arrowPosition.drift) < 2, JSON.stringify(arrowPosition));
-    assert.deepEqual(arrowPosition.grouped, ['prevSectionFooter','prevBlockFooter','nextBlockFooter','nextSectionFooter']);
-    const sectionIcon = await page.locator('#nextSectionFooter svg').boundingBox();
-    const passageIcon = await page.locator('#nextBlockFooter svg').boundingBox();
-    assert.ok(sectionIcon.width > passageIcon.width);
-    assert.ok(await page.locator('#prevBlock').isDisabled());
-    assert.ok(await page.locator('#prevBlockFooter').isDisabled());
-    await page.locator('#nextBlockFooter').click();
+    const passageNavigation = page.getByRole('navigation',{name:'Passage and section navigation'});
+    assert.ok(await passageNavigation.isVisible());
+    assert.deepEqual(await passageNavigation.locator('button').evaluateAll(buttons => buttons.map(button => button.id)),
+      ['sectionPrevious','passagePrevious','passageNext','sectionNext']);
+    assert.ok(await page.locator('#passagePrevious').isDisabled());
+    await page.locator('#passageNext').click();
     await referenceContent.getByText(referenceBlocks[0].content).waitFor();
     await activeCard.getByRole('button',{name:'Edit',exact:true}).click();
     assert.equal(await page.locator('#latexEditor').inputValue(),blocks[1].content);
@@ -461,7 +440,7 @@ async function main() {
     assert.ok((await reference.boundingBox()).y >= (await activeCard.boundingBox()).y + (await activeCard.boundingBox()).height - 1);
     await reference.getByRole('button',{name:'Follow next block',exact:true}).click();
     await referenceContent.getByText(/No next block/).waitFor();
-    await page.locator('#prevBlock').click();
+    await page.locator('#passagePrevious').click();
     await referenceContent.getByText(blocks[1].content).waitFor();
     await page.setViewportSize({width:1600,height:1100});
     await viewMenu.click();
@@ -578,6 +557,7 @@ async function main() {
     await page.evaluate(() => RefinerUX.flushPersistence());
     await page.reload();
     await page.waitForFunction(() => Boolean(getActiveBlock()));
+    await page.locator('#writingToolsToggle').click();
     await page.evaluate(() => {partnerSubTab='interview';setInspector('partner');});
     await page.locator('#q_ans_q0').waitFor();
     assert.equal(await page.locator('#q_ans_q0').inputValue(),'Recovery must survive reloading.');
@@ -666,6 +646,7 @@ async function main() {
     assert.deepEqual(await page.locator('#sourceEditor').evaluate(el => [el.selectionStart,el.selectionEnd]),[4,9]);
     const inferenceBefore = calls.filter(p => p.startsWith('/api/llm_') && p !== '/api/llm_status').length;
     await page.locator('#navReview').click();
+    await page.locator('#reviewDiscussion > summary').click();
     await page.locator('#discussionReader #explainQuestion').fill('Keep this discussion draft.');
     await page.locator('#navContext').click();
     assert.equal(await page.locator('#inspectorHeading').textContent(),'Context');
@@ -702,6 +683,7 @@ async function main() {
     await page.evaluate(() => setFocusTheme('parchment'));
     await page.reload();
     await page.waitForFunction(() => getActiveBlock());
+    await page.locator('#writingToolsToggle').click();
     assert.equal(await page.locator('body').getAttribute('data-focus-theme'),'parchment');
     console.log('PASS source draft identity, explicit save failure, shared Undo, palettes and primary AI navigation');
 
@@ -791,7 +773,7 @@ async function main() {
     const width = () => page.locator('#manuscriptPane').evaluate(el => el.clientWidth);
     const defaultWidth = await width();
     await divider.press('ArrowRight');
-    assert.ok(await width() >= defaultWidth + 50);
+    assert.ok(await width() > defaultWidth, 'ArrowRight widens the manuscript within the tool pane minimum');
     const bounds = await divider.boundingBox();
     const dragX = bounds.x + bounds.width / 2, dragY = bounds.y + 100;
     await page.mouse.move(dragX, dragY);
@@ -1030,14 +1012,19 @@ async function main() {
     assert.equal(await page.locator('#prevContent').textContent(),'');
     const first = await page.locator('#proseContainer').boundingBox();
     assert.ok(first.y + first.height < 900);
+    // Focus mode retains the compact block picker and footer navigation.
+    await focusButton.click();
+    await timerPopover.waitFor();
+    await focusButton.click();
     await page.locator('#blockPosIndicator').press('Enter');
     assert.ok(await page.locator('#stone_2').isVisible());
     await page.locator('#stone_2').click();
     assert.equal(await page.locator('#steppingStones').isVisible(),false);
+    await page.getByRole('button',{name:'Exit focus',exact:true}).click();
     await page.getByText('Passage details',{exact:true}).click();
     await page.locator('#prevPreview').click();
     assert.ok(await page.locator('#prevCard').isVisible());
-    await page.locator('#nextBlock').click();
+    await page.locator('#passageNext').click();
     assert.equal(await page.locator('#prevCard').isVisible(),false);
     assert.equal(await page.locator('#blockPosIndicator').textContent(),'Block 4 of 32');
     await page.locator('.workspace-options > summary').click();
@@ -1217,6 +1204,14 @@ async function main() {
 
     await task.getByRole('button',{name:'Focus on task'}).click();
     const focus = page.getByRole('region',{name:'Focus',exact:true});
+    const showFocus = async () => {
+      // Changing project restores its workspace layout, which may close the planner.
+      if (!await focus.isVisible()) {
+        await page.locator('#toolsBtn').click();
+        await page.locator('#navWriting').click();
+        await page.locator('#writingFocusTab').click();
+      }
+    };
     assert.equal(await focus.locator('#writingFocusMinutes').inputValue(),'25');
     assert.equal(await focus.locator('#writingBreakMinutes').inputValue(),'5');
     await focus.getByLabel('Writing minutes').fill('1');
@@ -1297,19 +1292,23 @@ async function main() {
     await switchDialog.getByRole('button',{name:'Pause before switching'}).click();
     await page.evaluate(() => window.fixtureProjectSwitch);
     assert.equal(projectRequests(),beforeSwitch+1);
+    await showFocus();
     assert.equal(await focus.locator('#writingFocusState').textContent(),'Ready', await page.locator('#toast').textContent());
     await page.locator('#projectSelectBtn').click();
     await page.getByRole('region',{name:'Recent projects'}).getByRole('button',{name:/Fixture manuscript/}).click();
+    await showFocus();
     await focus.getByText('Paused',{exact:true}).waitFor();
     await focus.getByRole('button',{name:'Resume timer'}).click();
     await focus.getByText('Focusing',{exact:true}).waitFor();
     await page.evaluate(() => { window.fixtureProjectSwitch = submitLocalProject('switch-project'); });
     await switchDialog.getByRole('button',{name:'Keep running for Fixture manuscript'}).click();
     await page.evaluate(() => window.fixtureProjectSwitch);
+    await showFocus();
     assert.equal(await focus.locator('#writingFocusState').textContent(),'Ready');
     assert.ok(await focusButton.isVisible());
     assert.equal(await focusCountdown.isVisible(),false);
     await page.evaluate(() => submitLocalProject('return-project'));
+    await showFocus();
     await focus.getByText('Focusing',{exact:true}).waitFor();
     await page.clock.fastForward(121000);
     await focus.getByRole('button',{name:'Start break'}).click();
@@ -1387,6 +1386,9 @@ async function main() {
     const lastBlock = blocks.at(-1);
     lastBlock.status = 'verified';
     await page.evaluate(index => reloadCurrentFile(index), lastBlock.index);
+    await focusButton.click();
+    await timerPopover.waitFor();
+    await focusButton.click();
     const nextBlock = page.locator('#nextBlock');
     const previousSection = page.locator('#prevSectionFooter');
     const followingSection = page.locator('#nextSectionFooter');

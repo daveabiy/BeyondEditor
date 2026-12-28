@@ -186,7 +186,7 @@ body.scholar:has(#studioDrawer.maximized) { --drawer-space:75dvh; }
 .scholar:not(.writing-focus-mode,.pdf-full-window,.spotlight-focus,.calm-mode) #manuscriptPane { background:var(--desk); padding:0 20px 18px; gap:8px; }
 .scholar #studioTabs { margin:0 -20px; border:0; padding:0; border-radius:0; position:sticky; top:0; z-index:4; min-height:36px; gap:0; }
 .scholar #studioTabs #manuscriptTools { display:contents; }
-.scholar #studioTabs #navReview { display:none; }
+.scholar:not(.showWritingTools,.writing-focus-mode) #studioTabs #navReview { display:none; }
 body.scholar #studioTabs button { padding:0 14px; height:36px; border-radius:0; font-size:13px; }
 body.scholar #studioTabs button[aria-pressed=true],body.scholar #studioTabs #manuscriptTools button[aria-current=true] { background:#fffdfa; color:#232e37; box-shadow:inset 0 2px var(--accent); }
 .scholar #writingToolsToggle { display:block; margin-left:auto; }

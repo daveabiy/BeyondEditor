@@ -14,6 +14,16 @@ python -m pytest -q -rs
 
 Try it on the bundled project: `BEYONDEDITOR_PROJECT=$PWD/demo ./run.sh --fg`, then open http://127.0.0.1:8765.
 
+Run the browser regression with `bash scripts/run_browser_tests.sh`. Add
+`--with-deps` to install Chromium's system dependencies (this may require sudo).
+The runner uses CI's pinned Playwright version and selects its Ubuntu 24.04
+browser build on Ubuntu 24.x and newer, for x86-64 and ARM64. This avoids
+rejecting an OS release just because it is newer than Playwright's platform
+list; system library compatibility is still required. Other distributions keep
+Playwright's default detection. An explicit `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE`
+takes precedence. `PLAYWRIGHT_TOOLS_DIR` can select an existing temporary tools
+directory, and `PLAYWRIGHT_BROWSERS_PATH` controls the browser cache.
+
 ## Ground rules
 
 - **No new runtime dependencies** for `beyondeditor/server.py` or `beyondeditor/parser/`. Optional features may use extra packages, but must degrade cleanly when missing.
