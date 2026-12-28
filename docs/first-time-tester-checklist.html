@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A step-by-step first-time tester checklist for BeyondEditor Studio.">
+  <title>BeyondEditor - First-Time Tester Checklist</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #202b3c;
+      background: #f3f6fa;
+      line-height: 1.55;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header, main, footer { width: min(100% - 2rem, 920px); margin-inline: auto; }
+    header { padding: 2rem 0 1rem; }
+    h1 { margin: 0 0 .4rem; line-height: 1.15; }
+    h2 { margin: 0 0 .75rem; font-size: 1.35rem; }
+    h3 { margin: 1.25rem 0 .4rem; font-size: 1.05rem; }
+    p { margin: .5rem 0; }
+    .intro, section, footer { background: #fff; border: 1px solid #dce3ed; border-radius: .75rem; }
+    .intro { padding: 1rem 1.25rem; }
+    section { margin: 1rem 0; padding: 1.25rem; scroll-margin-top: 1rem; }
+    .step { color: #52647a; font-size: .9rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .action { padding: .8rem 1rem; background: #f4f7fb; border-left: 4px solid #3972b8; border-radius: .25rem; }
+    ul.checklist { list-style: none; padding: 0; margin: .75rem 0; }
+    .checklist li { margin: .45rem 0; }
+    label.check { display: flex; align-items: flex-start; gap: .65rem; cursor: pointer; }
+    input[type="checkbox"], input[type="radio"] { accent-color: #235fa5; }
+    input[type="checkbox"] { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; margin: .2rem 0 0; }
+    input[type="text"], textarea { width: 100%; padding: .6rem .7rem; border: 1px solid #aebaca; border-radius: .35rem; font: inherit; background: #fff; }
+    textarea { min-height: 5rem; resize: vertical; }
+    .field { margin: .75rem 0; }
+    .field label { display: block; margin-bottom: .25rem; font-weight: 650; }
+    .rating { display: flex; flex-wrap: wrap; gap: .7rem; margin: .55rem 0 1rem; }
+    .rating label { display: inline-flex; align-items: center; gap: .25rem; }
+    .rating legend { font-weight: 600; }
+    fieldset { border: 0; padding: 0; margin: .8rem 0; }
+    .note { color: #52647a; font-size: .94rem; }
+    .toolbar { display: flex; gap: .6rem; margin-top: 1rem; }
+    button { border: 0; border-radius: .4rem; padding: .65rem .9rem; font: inherit; font-weight: 650; cursor: pointer; }
+    .print { color: white; background: #235fa5; }
+    footer { margin: 1rem auto 2rem; padding: 1rem 1.25rem; }
+    a { color: #174f91; }
+    @media (max-width: 600px) {
+      header, main, footer { width: min(100% - 1rem, 920px); }
+      section { padding: 1rem; }
+      header { padding-top: 1.25rem; }
+    }
+    @media print {
+      :root { background: #fff; color: #111; }
+      header, main, footer { width: 100%; }
+      header { padding-top: 0; }
+      .intro, section, footer { border: 1px solid #999; border-radius: 0; box-shadow: none; }
+      section { margin: .5rem 0; padding: .75rem; break-inside: avoid; }
+      .toolbar { display: none; }
+      input[type="text"], textarea { border-color: #777; }
+      a { color: #111; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BeyondEditor - First-Time Tester Checklist</h1>
+    <p>Step through the demo using a copy of the example manuscript. Do not test with a personal or unpublished manuscript.</p>
+    <div class="toolbar"><button class="print" type="button" onclick="window.print()">Print / Save as PDF</button></div>
+  </header>
+
+  <main>
+    <div class="intro" role="note">
+      <strong>How to use this checklist</strong>
+      <p>Follow each action in order and mark what you completed. Record exact steps and outcomes when something fails. This page does not submit or automatically save your responses; print it or save it as a PDF before closing if you want to keep your notes. Do not include passwords, API keys, or private manuscript text.</p>
+      <div class="field"><label for="tester">Tester name or ID</label><input id="tester" type="text" autocomplete="off"></div>
+      <div class="field"><label for="platform">Platform / OS and version</label><input id="platform" type="text"></div>
+      <div class="field"><label for="runtime">Browser or desktop app version</label><input id="runtime" type="text"></div>
+      <div class="field"><label for="date">Test date and screen size</label><input id="date" type="text" placeholder="YYYY-MM-DD; e.g., 1440 x 900"></div>
+    </div>
+
+    <section>
+      <div class="step">Step 1</div><h2>Installation and launch</h2>
+      <div class="action"><strong>Action</strong><ul><li>Clone the repository or download the Windows/Linux preview.</li><li>Follow the Quickstart instructions and create the Python environment if testing from source.</li><li>Open the URL printed by the launcher, usually <code>http://127.0.0.1:8765</code>.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you identify the correct installation instructions for your platform?</label></li>
+        <li><label class="check"><input type="checkbox">Did installation work without unexplained steps?</label></li>
+        <li><label class="check"><input type="checkbox">Did you understand the warning that the Windows preview is unsigned?</label></li>
+        <li><label class="check"><input type="checkbox">Did the launcher print a URL that opened successfully?</label></li>
+        <li><label class="check"><input type="checkbox">Did the demo manuscript open automatically on its rendered title and abstract?</label></li>
+        <li><label class="check"><input type="checkbox">Did the application clearly indicate that it was ready?</label></li>
+      </ul>
+      <div class="field"><label for="launch-issue">Missing dependencies, errors, or unexpected prompts</label><textarea id="launch-issue"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 2</div><h2>Create and open a practice copy</h2>
+      <div class="action"><strong>Action</strong><ul><li>Copy the demo to a temporary directory.</li><li>Launch BeyondEditor with <code>BEYONDEDITOR_PROJECT</code> pointed to that copy.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you copy and launch the demo without modifying the original repository?</label></li>
+        <li><label class="check"><input type="checkbox">Was it clear where your practice manuscript was stored?</label></li>
+        <li><label class="check"><input type="checkbox">Was the <code>BEYONDEDITOR_PROJECT</code> instruction understandable?</label></li>
+        <li><label class="check"><input type="checkbox">Did Ctrl+C stop the server when testing from source?</label></li>
+        <li><label class="check"><input type="checkbox">Could you distinguish the practice project from the repository?</label></li>
+      </ul>
+      <div class="field"><label for="practice-issue">What was confusing or difficult?</label><textarea id="practice-issue"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 3</div><h2>Change and save the title</h2>
+      <div class="action"><strong>Action</strong><ol><li>Choose <strong>Edit title</strong>.</li><li>Change “Worked Example” to “My First Draft”.</li><li>Choose <strong>Done</strong>, reopen the title, and confirm the new value appears.</li><li>Choose <strong>Undo</strong> and confirm the original title returns.</li></ol></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you find <strong>Edit title</strong> immediately?</label></li>
+        <li><label class="check"><input type="checkbox">Did the rendered title clearly indicate that it was editable?</label></li>
+        <li><label class="check"><input type="checkbox">Did typing feel responsive?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Done</strong> save the change visibly?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Undo</strong> restore the previous title?</label></li>
+        <li><label class="check"><input type="checkbox">Were <strong>Done</strong> and <strong>Undo</strong> easy to distinguish?</label></li>
+        <li><label class="check"><input type="checkbox">Was it clear whether the edit was saved or only a draft?</label></li>
+        <li><label class="check"><input type="checkbox">Did the title edit remain after navigation or reloading?</label></li>
+      </ul>
+      <div class="field"><label for="title-expected">Expected result</label><textarea id="title-expected"></textarea></div>
+      <div class="field"><label for="title-actual">Actual result and reproduction steps</label><textarea id="title-actual"></textarea></div>
+      <div class="field"><label for="title-evidence">Screenshot or screen recording location</label><input id="title-evidence" type="text"></div>
+    </section>
+
+    <section>
+      <div class="step">Step 4</div><h2>Navigate the demo manuscript</h2>
+      <div class="action"><strong>Action</strong><ul><li>Open <code>ch2_Body/main.tex</code> and find <strong>Practice with a synthetic example</strong>.</li><li>Try <strong>Section</strong>, <strong>Paragraph</strong>, <strong>‹ / ›</strong>, <strong>« / »</strong>, and the passage number.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you find <code>ch2_Body/main.tex</code> from the thesis explorer?</label></li>
+        <li><label class="check"><input type="checkbox">Did the document structure make sense?</label></li>
+        <li><label class="check"><input type="checkbox">Could you distinguish chapters, files, sections, passages, equations, tables, and figures?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>‹ / ›</strong> move to adjacent passages predictably?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>« / »</strong> move to adjacent sections predictably?</label></li>
+        <li><label class="check"><input type="checkbox">Did the passage-number field work as expected?</label></li>
+        <li><label class="check"><input type="checkbox">Did Ctrl+&lt; and Ctrl+&gt; work on your keyboard?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Section</strong> and <strong>Paragraph</strong> show clearly different results?</label></li>
+        <li><label class="check"><input type="checkbox">Did the selected passage remain identifiable while moving?</label></li>
+      </ul>
+      <div class="field"><label for="navigation-feedback">Fastest navigation method and controls that were hard to find or understand</label><textarea id="navigation-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 5</div><h2>Inspect an equation and table</h2>
+      <div class="action"><strong>Action</strong><ul><li>Locate the moving-average equation and choose <strong>Show LaTeX</strong> beneath it.</li><li>Compare sample 3: <strong>(2 + 7 + 3) / 3 = 4</strong> with the raw peak of 7.</li><li>Choose <strong>Show LaTeX</strong> beneath the table.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Did the equation render correctly?</label></li>
+        <li><label class="check"><input type="checkbox">Could you find <strong>Show LaTeX</strong>?</label></li>
+        <li><label class="check"><input type="checkbox">Did the rendered equation and LaTeX source agree?</label></li>
+        <li><label class="check"><input type="checkbox">Was it clear where the value 4 came from?</label></li>
+        <li><label class="check"><input type="checkbox">Did the table display correctly at the selected reading size?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Show LaTeX</strong> reveal the table source without losing your position?</label></li>
+        <li><label class="check"><input type="checkbox">Could you tell the <strong>T</strong> stepping stone from the neighboring <strong>F</strong> figure?</label></li>
+        <li><label class="check"><input type="checkbox">Did zooming or resizing affect the equation or table?</label></li>
+      </ul>
+      <div class="field"><label for="equation-issue">Exact issue, sample number, and screen size</label><textarea id="equation-issue"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 6</div><h2>Inspect a citation</h2>
+      <div class="action"><strong>Action</strong><ul><li>Select the paragraph containing <code>\cite{savitzky1964}</code>.</li><li>Open <strong>References</strong> from the activity rail or click the citation.</li><li>Confirm that <code>savitzky1964</code> resolves to the Savitzky and Golay entry.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Did the citation have an obvious clickable or interactive affordance?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>References</strong> open in a predictable location?</label></li>
+        <li><label class="check"><input type="checkbox">Did the panel resolve the correct bibliography entry?</label></li>
+        <li><label class="check"><input type="checkbox">Did the panel show the key, title, author, and source where available?</label></li>
+        <li><label class="check"><input type="checkbox">Could you return to the manuscript without losing your place?</label></li>
+        <li><label class="check"><input type="checkbox">Did unresolved or missing bibliography entries receive a clear warning?</label></li>
+      </ul>
+      <div class="field"><label for="citation-issue">Citation or reference issue and the steps to reproduce it</label><textarea id="citation-issue"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 7</div><h2>Try workspace layouts and palettes</h2>
+      <div class="action"><strong>Action</strong><ul><li>Try <strong>Classic</strong> and <strong>Research workspace</strong> in the bottom bar.</li><li>Try palettes including <strong>Scholar Midnight</strong> and <strong>Scholar Parchment</strong>.</li><li>Select the layout and palette you find most comfortable for reading.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you find the layout and palette controls?</label></li>
+        <li><label class="check"><input type="checkbox">Did changing layouts preserve the selected passage?</label></li>
+        <li><label class="check"><input type="checkbox">Did panels reposition or close unexpectedly?</label></li>
+        <li><label class="check"><input type="checkbox">Was text readable in every palette?</label></li>
+        <li><label class="check"><input type="checkbox">Were buttons, icons, and active controls clearly distinguishable?</label></li>
+        <li><label class="check"><input type="checkbox">Did the interface remain usable after narrowing the browser window?</label></li>
+        <li><label class="check"><input type="checkbox">Did the layout survive a reload?</label></li>
+      </ul>
+      <div class="field"><label for="layout-feedback">Most usable layout and palette, and why</label><textarea id="layout-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 8</div><h2>Open and edit passage source</h2>
+      <div class="action"><strong>Action</strong><ul><li>Select <strong>•••</strong> beside the passage controls, choose <strong>Edit</strong>, and open <strong>LaTeX</strong>.</li><li>Make a small temporary edit, navigate away and return, then choose <strong>Save</strong>.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you find the passage controls?</label></li>
+        <li><label class="check"><input type="checkbox">Was it clear whether you were editing the rendered view or LaTeX source?</label></li>
+        <li><label class="check"><input type="checkbox">Could you see the relationship between the source and rendered result?</label></li>
+        <li><label class="check"><input type="checkbox">Did the unsaved draft remain available after navigation?</label></li>
+        <li><label class="check"><input type="checkbox">Was there a visible indicator that the draft was unsaved?</label></li>
+        <li><label class="check"><input type="checkbox">Did opening another passage overwrite or lose the draft?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Save</strong> update the manuscript immediately?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Undo</strong> restore the previous source correctly?</label></li>
+        <li><label class="check"><input type="checkbox">Was recovery behavior clear after closing or reloading?</label></li>
+        <li><label class="check"><input type="checkbox">Was the save state visible throughout editing?</label></li>
+      </ul>
+      <div class="field"><label for="edit-feedback">What you edited, navigation sequence, and whether the edit was preserved</label><textarea id="edit-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 9</div><h2>Try writing tasks and focus sessions</h2>
+      <div class="action"><strong>Action</strong><ol><li>In <strong>My Day</strong>, add “Explain the comparison in Results”.</li><li>Open <strong>Details</strong>, add a step, and link it to the Results passage.</li><li>Choose <strong>View in Planned</strong>, then <strong>Focus on task</strong>.</li><li>Set a short interval and try pause, resume, and the optional break.</li></ol></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you add a task without instructions from another tester?</label></li>
+        <li><label class="check"><input type="checkbox">Did adding details make the task easier to understand?</label></li>
+        <li><label class="check"><input type="checkbox">Was linking the task to a passage discoverable?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>View in Planned</strong> navigate to the correct task?</label></li>
+        <li><label class="check"><input type="checkbox">Could you see how many tasks were open?</label></li>
+        <li><label class="check"><input type="checkbox">Did completing a task leave the passage state unchanged?</label></li>
+        <li><label class="check"><input type="checkbox">Could you start, pause, and resume focus mode reliably?</label></li>
+        <li><label class="check"><input type="checkbox">Did the optional break stay disabled until you chose it?</label></li>
+        <li><label class="check"><input type="checkbox">Did the focus timer show the remaining time clearly?</label></li>
+        <li><label class="check"><input type="checkbox">Did the timer unexpectedly start, stop, or continue?</label></li>
+      </ul>
+      <div class="field"><label for="tasks-issue">Unexpected behavior or workflow difficulty</label><textarea id="tasks-issue"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 10</div><h2>Schedule a calendar session</h2>
+      <div class="action"><strong>Action</strong><ol><li>Choose <strong>Schedule session</strong> on a task.</li><li>Enter a start time and duration and choose <strong>Preview calendar event</strong>.</li><li>Choose <strong>Download calendar event</strong> and import the <code>.ics</code> file into a calendar application.</li></ol></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Were start time and duration easy to set?</label></li>
+        <li><label class="check"><input type="checkbox">Did the preview show the correct information?</label></li>
+        <li><label class="check"><input type="checkbox">Did the <code>.ics</code> download begin without an unclear prompt?</label></li>
+        <li><label class="check"><input type="checkbox">Did the calendar import correctly?</label></li>
+        <li><label class="check"><input type="checkbox">Did manuscript notes appear unexpectedly in the calendar event?</label></li>
+        <li><label class="check"><input type="checkbox">Was it clear that private manuscript notes would not be added?</label></li>
+      </ul>
+      <div class="field"><label for="calendar-issue">Calendar app used and what happened</label><textarea id="calendar-issue"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 11</div><h2>Trace evidence with the knowledge graph</h2>
+      <div class="action"><strong>Action</strong><ol><li>Open <strong>Knowledge graph</strong> and build the index for <code>main.tex</code>.</li><li>Select the synthetic example and choose <strong>Trace claim</strong>.</li><li>Open at least one candidate passage and inspect its source.</li></ol></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you find <strong>Knowledge graph</strong> in the interface?</label></li>
+        <li><label class="check"><input type="checkbox">Did the graph build without unclear delays or errors?</label></li>
+        <li><label class="check"><input type="checkbox">Did the selected claim and candidate passages remain visually connected?</label></li>
+        <li><label class="check"><input type="checkbox">Could you open and verify a candidate passage?</label></li>
+        <li><label class="check"><input type="checkbox">Did suggested connections include enough context to assess them?</label></li>
+        <li><label class="check"><input type="checkbox">Were shared terms presented as suggestions rather than facts?</label></li>
+        <li><label class="check"><input type="checkbox">Did the graph make evidence tracing easier?</label></li>
+        <li><label class="check"><input type="checkbox">Did opening a candidate passage preserve your place in the graph?</label></li>
+      </ul>
+      <div class="field"><label for="graph-feedback">What was unclear or useful about tracing the claim?</label><textarea id="graph-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 12</div><h2>Test sentence questions and AI review</h2>
+      <div class="action"><strong>Action</strong><ol><li>In <code>ch2_Body/main.tex</code>, choose <strong>Example question</strong> beside the stepping-stone sentence.</li><li>Choose <strong>Answer</strong>, enter a short response, and choose <strong>Save answer</strong>.</li><li>Choose <strong>Ask about this sentence</strong> on another sentence.</li><li>If AI is available, open <strong>AI Review</strong> and try <strong>Personalized</strong> review. Review the model, provider, evidence, and prompt before generating.</li></ol></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you find <strong>Example question</strong>?</label></li>
+        <li><label class="check"><input type="checkbox">Did saving a question call an AI service?</label></li>
+        <li><label class="check"><input type="checkbox">Did the answer fold under the question as expected?</label></li>
+        <li><label class="check"><input type="checkbox">Did saving a question leave the manuscript unchanged?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Ask about this sentence</strong> identify the intended sentence?</label></li>
+        <li><label class="check"><input type="checkbox">Did the question margin open and close predictably?</label></li>
+        <li><label class="check"><input type="checkbox">On a narrow screen, did the question appear inline beneath its anchor?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>AI Review</strong> clearly show the selected source and provider?</label></li>
+        <li><label class="check"><input type="checkbox">Did the personalized prompt explain what evidence would be sent?</label></li>
+        <li><label class="check"><input type="checkbox">Did review questions reference the visible manuscript?</label></li>
+        <li><label class="check"><input type="checkbox">Could you save a generated question and answer?</label></li>
+        <li><label class="check"><input type="checkbox">Did choosing <strong>Close</strong> release the question margin?</label></li>
+        <li><label class="check"><input type="checkbox">Did the interface distinguish local questions from AI-generated content?</label></li>
+      </ul>
+      <div class="field"><label for="review-feedback">Provider/model used (if any), and what happened; do not include credentials or private text</label><textarea id="review-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 13</div><h2>Inspect the project review</h2>
+      <div class="action"><strong>Action</strong><ul><li>Open <strong>Project review</strong>.</li><li>Locate a saved question and check its file, section, and line location.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you find all saved questions in one view?</label></li>
+        <li><label class="check"><input type="checkbox">Were questions clearly grouped by file?</label></li>
+        <li><label class="check"><input type="checkbox">Did section and line information match the manuscript?</label></li>
+        <li><label class="check"><input type="checkbox">Could you navigate directly to a question's source?</label></li>
+        <li><label class="check"><input type="checkbox">Could you determine whether an answer was saved?</label></li>
+        <li><label class="check"><input type="checkbox">Did the answer remain available after navigating away?</label></li>
+      </ul>
+      <div class="field"><label for="project-review-feedback">What was hard to locate or verify?</label><textarea id="project-review-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 14</div><h2>Inspect figures and captions</h2>
+      <div class="action"><strong>Action</strong><ul><li>Open a demo figure, try panel selection, 200% zoom, panning, and <strong>Fit</strong>.</li><li>Open <strong>Figure Studio</strong> and press Escape.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you find and open the figure?</label></li>
+        <li><label class="check"><input type="checkbox">Did the caption remain associated with the correct figure?</label></li>
+        <li><label class="check"><input type="checkbox">Did panel selection change the visible panel correctly?</label></li>
+        <li><label class="check"><input type="checkbox">Did 200% zoom behave smoothly?</label></li>
+        <li><label class="check"><input type="checkbox">Could you drag the enlarged image?</label></li>
+        <li><label class="check"><input type="checkbox">Did arrow-key panning work?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Fit</strong> return the image to a usable size?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Open Figure Studio</strong> open a larger view?</label></li>
+        <li><label class="check"><input type="checkbox">Did Escape return you to the original figure and panel?</label></li>
+      </ul>
+      <div class="field"><label for="figure-feedback">Figure filename or panel and what happened</label><textarea id="figure-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 15</div><h2>Revise and restore a passage</h2>
+      <div class="action"><strong>Action</strong><ol><li>Open <code>ch3_Conclusion/main.tex</code> and select the claim that smoothing made measurements more accurate.</li><li>Replace it with: “Smoothing reduced the observed peak from 7 to 4. We would need a known reference signal to assess accuracy.”</li><li>Choose <strong>Save</strong>, then open <strong>Tools → Backups</strong>.</li><li>Restore the snapshot containing the original claim and confirm the original text returns.</li></ol></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Did the editor identify the exact passage containing the claim?</label></li>
+        <li><label class="check"><input type="checkbox">Was the replace-and-save workflow clear?</label></li>
+        <li><label class="check"><input type="checkbox">Did Save preserve the rest of the document?</label></li>
+        <li><label class="check"><input type="checkbox">Could you identify the edited file in <strong>Backups</strong>?</label></li>
+        <li><label class="check"><input type="checkbox">Did snapshots show recognizable timestamps?</label></li>
+        <li><label class="check"><input type="checkbox">Could you determine which snapshot came before or after your edit?</label></li>
+        <li><label class="check"><input type="checkbox">Did restoration confirm which file and claim would change?</label></li>
+        <li><label class="check"><input type="checkbox">Did the original claim return after restoration?</label></li>
+        <li><label class="check"><input type="checkbox">Did the revision leave an unwanted backup or duplicate file?</label></li>
+      </ul>
+      <div class="field"><label for="backup-feedback">What was confusing, unexpected, or difficult to restore?</label><textarea id="backup-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 16</div><h2>Configure an optional AI backend</h2>
+      <div class="action"><strong>Action</strong><ul><li>If testing AI, open <strong>Tools → Models</strong>.</li><li>Select a backend or configure a local/remote provider, then save and probe the connection.</li><li>Do not test with private manuscript text unless explicitly authorized.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Could you find model and provider settings?</label></li>
+        <li><label class="check"><input type="checkbox">Did provider names clearly indicate local or remote use?</label></li>
+        <li><label class="check"><input type="checkbox">Were privacy or cost implications explained before connecting?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Save &amp; Probe</strong> verify the connection clearly?</label></li>
+        <li><label class="check"><input type="checkbox">Did an unavailable model produce a useful error?</label></li>
+        <li><label class="check"><input type="checkbox">Did the interface explain whether manuscript content would leave the machine?</label></li>
+        <li><label class="check"><input type="checkbox">Did you encounter unexpected sign-in or credential prompts?</label></li>
+        <li><label class="check"><input type="checkbox">Did core editing remain usable without a provider?</label></li>
+      </ul>
+      <div class="field"><label for="model-feedback">Provider/model tested and connection result (never enter a key or password)</label><textarea id="model-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 17</div><h2>Compile and inspect a PDF</h2>
+      <div class="action"><strong>Action</strong><ol><li>Open <strong>PDF</strong> and choose a chapter or full document.</li><li>Confirm the editing file and compilation target, then choose <strong>Compile PDF</strong>.</li><li>Inspect the abstract, exercise, discussion, and bibliography.</li></ol></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Did opening PDF avoid starting compilation unexpectedly?</label></li>
+        <li><label class="check"><input type="checkbox">Could you distinguish <strong>Full document</strong>, <strong>chapter</strong>, <strong>Current file</strong>, and <strong>Active block</strong>?</label></li>
+        <li><label class="check"><input type="checkbox">Did the interface show the correct source file and target?</label></li>
+        <li><label class="check"><input type="checkbox">Did you understand that edits need to be saved before compiling?</label></li>
+        <li><label class="check"><input type="checkbox">Did the compiled output reflect saved edits?</label></li>
+        <li><label class="check"><input type="checkbox">Did an earlier output receive a warning after changing scope or source?</label></li>
+        <li><label class="check"><input type="checkbox">Did the PDF viewer open and remain readable?</label></li>
+        <li><label class="check"><input type="checkbox">Did the abstract, equation, table, bibliography, and discussion display correctly?</label></li>
+        <li><label class="check"><input type="checkbox">Did the build log show the first useful error when compilation failed?</label></li>
+        <li><label class="check"><input type="checkbox">Was it clear that Bubblewrap or TeX Live might block compilation?</label></li>
+      </ul>
+      <div class="field"><label for="pdf-feedback">Build result, first useful error, and target file (if applicable)</label><textarea id="pdf-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 18</div><h2>Test closing and recovery</h2>
+      <div class="action"><strong>Action</strong><ul><li>Make an unsaved edit and navigate away.</li><li>Where permitted, reload or close the browser, then reopen the project.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Did the interface warn before discarding an unsaved draft?</label></li>
+        <li><label class="check"><input type="checkbox">Could you recover the draft after navigation?</label></li>
+        <li><label class="check"><input type="checkbox">Could you recover the draft after reload?</label></li>
+        <li><label class="check"><input type="checkbox">Could you recover the draft after an application crash?</label></li>
+        <li><label class="check"><input type="checkbox">Did recovery identify the affected file and passage?</label></li>
+        <li><label class="check"><input type="checkbox">Did a stale draft overwrite newer source unexpectedly?</label></li>
+        <li><label class="check"><input type="checkbox">Did project switching preserve or remove drafts as documented?</label></li>
+        <li><label class="check"><input type="checkbox">Did layout preferences survive a reload in your environment?</label></li>
+      </ul>
+      <div class="field"><label for="recovery-feedback">Exact edit and recovery sequence, including any lost or overwritten work</label><textarea id="recovery-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 19</div><h2>Desktop installation, if applicable</h2>
+      <div class="action"><strong>Action</strong><ul><li>Run Setup or fully extract the Windows/Linux preview.</li><li>Open the example manuscript, choose a project directory, then close and reopen BeyondEditor.</li></ul></div>
+      <ul class="checklist">
+        <li><label class="check"><input type="checkbox">Did setup explain missing system dependencies?</label></li>
+        <li><label class="check"><input type="checkbox">Did the installer/package identify the supported platform correctly?</label></li>
+        <li><label class="check"><input type="checkbox">Did Ctrl+, open Setup?</label></li>
+        <li><label class="check"><input type="checkbox">Did Ctrl+O open the native project picker?</label></li>
+        <li><label class="check"><input type="checkbox">Did <strong>Reset example</strong> warn before replacing an existing copy?</label></li>
+        <li><label class="check"><input type="checkbox">Did reopening restore the last project when it still existed?</label></li>
+        <li><label class="check"><input type="checkbox">Did unsaved-draft warnings appear before closing?</label></li>
+        <li><label class="check"><input type="checkbox">Did update checks remain manual unless you enabled them?</label></li>
+        <li><label class="check"><input type="checkbox">Could you verify the release checksum independently?</label></li>
+      </ul>
+      <div class="field"><label for="desktop-feedback">Desktop OS, package type, and installation/reopen result</label><textarea id="desktop-feedback"></textarea></div>
+    </section>
+
+    <section>
+      <div class="step">Step 20</div><h2>Final ratings and recommendations</h2>
+      <p class="note">For each area, select one score: 1 = poor, 3 = adequate, 5 = excellent.</p>
+      <fieldset class="rating"><legend>Installation</legend><label><input type="radio" name="rating-installation" value="1">1</label><label><input type="radio" name="rating-installation" value="2">2</label><label><input type="radio" name="rating-installation" value="3">3</label><label><input type="radio" name="rating-installation" value="4">4</label><label><input type="radio" name="rating-installation" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>First-use clarity</legend><label><input type="radio" name="rating-first-use" value="1">1</label><label><input type="radio" name="rating-first-use" value="2">2</label><label><input type="radio" name="rating-first-use" value="3">3</label><label><input type="radio" name="rating-first-use" value="4">4</label><label><input type="radio" name="rating-first-use" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>Navigation</legend><label><input type="radio" name="rating-navigation" value="1">1</label><label><input type="radio" name="rating-navigation" value="2">2</label><label><input type="radio" name="rating-navigation" value="3">3</label><label><input type="radio" name="rating-navigation" value="4">4</label><label><input type="radio" name="rating-navigation" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>Editing</legend><label><input type="radio" name="rating-editing" value="1">1</label><label><input type="radio" name="rating-editing" value="2">2</label><label><input type="radio" name="rating-editing" value="3">3</label><label><input type="radio" name="rating-editing" value="4">4</label><label><input type="radio" name="rating-editing" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>Readability</legend><label><input type="radio" name="rating-readability" value="1">1</label><label><input type="radio" name="rating-readability" value="2">2</label><label><input type="radio" name="rating-readability" value="3">3</label><label><input type="radio" name="rating-readability" value="4">4</label><label><input type="radio" name="rating-readability" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>Layouts and palettes</legend><label><input type="radio" name="rating-layout" value="1">1</label><label><input type="radio" name="rating-layout" value="2">2</label><label><input type="radio" name="rating-layout" value="3">3</label><label><input type="radio" name="rating-layout" value="4">4</label><label><input type="radio" name="rating-layout" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>Citations and bibliography</legend><label><input type="radio" name="rating-citations" value="1">1</label><label><input type="radio" name="rating-citations" value="2">2</label><label><input type="radio" name="rating-citations" value="3">3</label><label><input type="radio" name="rating-citations" value="4">4</label><label><input type="radio" name="rating-citations" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>Figure tools</legend><label><input type="radio" name="rating-figures" value="1">1</label><label><input type="radio" name="rating-figures" value="2">2</label><label><input type="radio" name="rating-figures" value="3">3</label><label><input type="radio" name="rating-figures" value="4">4</label><label><input type="radio" name="rating-figures" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>Saving and backups</legend><label><input type="radio" name="rating-backups" value="1">1</label><label><input type="radio" name="rating-backups" value="2">2</label><label><input type="radio" name="rating-backups" value="3">3</label><label><input type="radio" name="rating-backups" value="4">4</label><label><input type="radio" name="rating-backups" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>PDF compilation</legend><label><input type="radio" name="rating-pdf" value="1">1</label><label><input type="radio" name="rating-pdf" value="2">2</label><label><input type="radio" name="rating-pdf" value="3">3</label><label><input type="radio" name="rating-pdf" value="4">4</label><label><input type="radio" name="rating-pdf" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>AI and review tools</legend><label><input type="radio" name="rating-ai" value="1">1</label><label><input type="radio" name="rating-ai" value="2">2</label><label><input type="radio" name="rating-ai" value="3">3</label><label><input type="radio" name="rating-ai" value="4">4</label><label><input type="radio" name="rating-ai" value="5">5</label></fieldset>
+      <fieldset class="rating"><legend>Overall experience</legend><label><input type="radio" name="rating-overall" value="1">1</label><label><input type="radio" name="rating-overall" value="2">2</label><label><input type="radio" name="rating-overall" value="3">3</label><label><input type="radio" name="rating-overall" value="4">4</label><label><input type="radio" name="rating-overall" value="5">5</label></fieldset>
+      <div class="field"><label for="first-action">The first action a new user should understand</label><textarea id="first-action"></textarea></div>
+      <div class="field"><label for="most-confusing">The most confusing control or workflow</label><textarea id="most-confusing"></textarea></div>
+      <div class="field"><label for="most-useful">The most useful feature</label><textarea id="most-useful"></textarea></div>
+      <div class="field"><label for="urgent-defect">The most urgent defect</label><textarea id="urgent-defect"></textarea></div>
+      <div class="field"><label for="ux-improvement">Recommended UI/UX improvement</label><textarea id="ux-improvement"></textarea></div>
+      <div class="field"><label for="missing-guidance">Missing instructions or explanations</label><textarea id="missing-guidance"></textarea></div>
+      <div class="field"><label for="top-three">Top three changes, in priority order</label><textarea id="top-three" placeholder="1.&#10;2.&#10;3."></textarea></div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Submitting feedback</strong>
+    <p>Report one issue per GitHub issue. Include the checklist step, platform/version, exact reproduction steps, expected result, actual result, and a screenshot or relevant error message. Remove private manuscript content and credentials from all evidence.</p>
+    <p><a href="https://github.com/daveabiy/BeyondEditor">BeyondEditor repository</a></p>
+  </footer>
+</body>
+</html>
