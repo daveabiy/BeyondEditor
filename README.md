@@ -1,72 +1,30 @@
-<div align="center">
-
 # BeyondEditor Studio
 
-### Think critically. Write independently.
+**Think critically. Write independently.**
 
-**An open-source workspace for scientific writing, critical review, and manuscript preparation.**
+BeyondEditor is a local workspace for writing and reviewing scientific manuscripts.
+Edit your LaTeX files directly, or turn a notebook’s saved outputs into a manuscript.
+Optional AI tools help you question claims and examine evidence; you control what
+changes. Core editing works without an account or AI service.
 
-[Getting started](#quickstart) · [Explore the demo](demo/README.md) · [Documentation](docs/README.md) · [Privacy](PRIVACY.md)
+[Quickstart](#quickstart) · [Demo walkthrough](demo/README.md) · [Detailed guide](docs/README.md)
 
-</div>
+<img src="demo/figures/palette-scholar-midnight.jpg" alt="BeyondEditor with the manuscript, file explorer and passage guide" width="100%"/>
 
-Turn a Jupyter notebook into an editable LaTeX manuscript, or open a paper or thesis you’re already writing. Follow a result from the figure that shows it to the equation that explains it and the claim you make in your discussion.
+## What you can do
 
-BeyondEditor’s optional AI reviewer asks questions grounded in your manuscript. Where does an assumption enter the derivation? Does the evidence support the conclusion? You decide what to investigate and how to revise the argument in your own words.
-
-**Work directly with your files. Choose your AI model. Keep control of your research.**
-
-<img src="demo/figures/palette-scholar-midnight.jpg" alt="BeyondEditor Research workspace with the manuscript, explorer and passage guide" width="100%"/>
-
-## Why BeyondEditor?
-
-### Better scientific writing begins with better questions.
-
-Consider a sentence from a draft paper.
-
-> The proposed reconstruction method significantly improves image quality under low-photon conditions.
-
-What would a reader need to know to evaluate that claim? Here are five questions you might explore with BeyondEditor’s AI reviewer.
-
-| Perspective | Illustrative review question |
-| --- | --- |
-| Scientific advisor | What physical mechanism could explain the improvement? |
-| Critical reviewer | Does “significantly” mean a statistically significant difference? If so, which analysis supports it? |
-| Curious reader | How many detected photons per pixel count as low-photon conditions in this experiment? |
-| Technical reviewer | Did every method use the same input data and photon budget? |
-| Scientific editor | Which image-quality metric improved, by how much, and relative to which baseline? |
-
-You might return to the notebook to check the uncertainty, compare the methods section with the figure caption, or narrow the claim to the conditions you tested. **The researcher remains the author.**
-
-## From computation to publication.
-
-| Research task | What you can do in BeyondEditor |
-| --- | --- |
-| Computational publishing | [Convert a notebook](docs/notebook-to-latex.md) into a LaTeX project using saved outputs. Bring figures, tables and code into the manuscript without rerunning the analysis. |
-| Scientific writing | Edit a passage alongside its LaTeX source, preview equations in the browser and compile a PDF when TeX and the sandbox are available. |
-| Scientific navigation | Jump between chapters, equations, figures and tables. Pin a related passage beside the one you’re revising. |
-| Literature management | Check citation keys against your bibliography, inspect the cited entries and discover related papers. |
-| Critical review | Compare claims across chapters, tailor review questions to your field and revisit saved answers as the draft evolves. |
-| Research organization | Link a revision task to a passage, start a focus session, export a calendar event and track what still needs review. |
-
-BeyondEditor is local-first and works directly with your existing LaTeX files. You can keep using VS Code, Overleaf Git Sync or another editor. Core editing works without an AI account. For question-driven review, [choose a local or remote model](#-pick-your-ai-backend).
-
-[Find your way around](#find-your-way-around) · [Explore the demo](#explore-the-demo) · [Detailed guide](docs/README.md)
+- **Write:** edit passages beside their LaTeX source, navigate files and sections, inspect figures and citations, and compile PDFs when TeX is available.
+- **Review:** use Explain, Review or Discuss to examine a passage. Trace claims through a local index of saved manuscript files and check the suggested evidence yourself.
+- **Publish from notebooks:** export saved figures, tables and code into editable LaTeX without rerunning the notebook.
+- **Organize research:** attach tasks to passages, plan writing sessions, and recover earlier work from history and backups.
 
 ## Quickstart
 
-### Source installation
+Core editing requires **Python 3.9+** and uses only the standard library.
 
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![TeX Live](https://img.shields.io/badge/LaTeX-TeX%20Live-008080?style=for-the-badge&logo=latex&logoColor=white)](https://www.tug.org/texlive/)
-[![CI](https://github.com/daveabiy/beyondeditor/actions/workflows/ci.yml/badge.svg)](https://github.com/daveabiy/beyondeditor/actions/workflows/ci.yml)
-[![Zero Dependencies](https://img.shields.io/badge/core-python%20stdlib%20only-blueviolet?style=for-the-badge)](docs/README.md#system-architecture)
-[![License: AGPL-3.0 / Apache-2.0](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20Apache--2.0-blue?style=for-the-badge)](LICENSE)
+### Linux / macOS
 
-BeyondEditor's core supports Python 3.9 or newer; Python 3.12 is not required.
-Check `python3 --version` first. A virtual environment uses the interpreter that
-creates it; it does not upgrade Python. Optional AI, voice and PDF packages may
-require a newer interpreter.
+Check `python3 --version`, then run:
 
 ```bash
 git clone https://github.com/daveabiy/beyondeditor.git &&
@@ -77,128 +35,82 @@ python -m beyondeditor.doctor --project demo &&
 BEYONDEDITOR_PROJECT="$PWD/demo" ./run.sh --fg
 ```
 
-Before installing optional packages, update the environment's package installer:
-`python -m pip install --upgrade pip`. This is not needed for core editing and
-does not upgrade Python. On a shared cluster, activate your compatible Conda or
-module environment first; `BEYONDEDITOR_PYTHON="$(command -v python)"` can explicitly
-select that environment's interpreter for `./run.sh`.
+Open the URL printed by the launcher, usually **http://127.0.0.1:8765**.
+Select a passage and open **LaTeX** to edit its source; use **•••** for more writing
+controls. Follow the [demo walkthrough](demo/README.md) for a guided exercise.
+Stop the server with **Ctrl+C**.
 
-Open the URL printed by the launcher (normally http://127.0.0.1:8765). The demo
-opens on its rendered title and abstract. Choose **Edit title** to change
-"Worked Example" to "My First Draft", then **Done** to save or **Undo** to restore.
-Follow the [demo walkthrough](demo/README.md) to inspect an equation, check a citation,
-review the synthetic example, and save a practice edit. Core editing works without
-an AI account. For PDF preview, install the [optional TeX and sandbox tools](docs/README.md#installation-options).
+To open your own manuscript, launch with:
 
-Stop the foreground server with Ctrl+C. To open a personal project, set
-`BEYONDEDITOR_PROJECT=/path/to/your/paper` when launching BeyondEditor.
-
-To convert EPS images separately, run `python beyondeditor/eps_to_pdf.py path/to/image.eps`. The PDF is created alongside the EPS; existing PDFs are not overwritten. Ghostscript and bubblewrap are required.
-
-To turn a notebook's saved outputs into an editable, portable LaTeX project, run `python notebook_to_latex.py qr.ipynb --output qr_latex`. BeyondEditor also offers **Convert notebook to LaTeX** from the project dialog when the active folder contains notebooks. See the [notebook export guide](docs/notebook-to-latex.md) for table/code options and edit-preservation behavior.
-
-In **Tools → LaTeX Diagnostics**, review repairs before applying them and restore approved repairs to their previous or original versions. Python package installs require confirmation and run only in BeyondEditor's active virtualenv or Conda environment.
-
-> Need Conda/Mamba, HPC / DESY Maxwell setup, or remote SSH port forwarding? See **[Installation Options](docs/README.md#installation-options)** in the Detailed Guide.
-
----
-
-## Find your way around
-
-The **Research workspace** brings the explorer, manuscript and passage guide together. Select a layout and palette in the bottom bar. The **Classic** layout keeps the expanded passage controls visible. The interface adapts to narrow windows.
-
-| Task | Where to start |
-| --- | --- |
-| Find a file or passage | Expand folders in **Thesis explorer**, then select a file and passage. |
-| Navigate or search | Use **‹ / ›** for passages, **« / »** for sections, the passage number, **Search**, or **Commands**. Ctrl+< and Ctrl+> move between passages. Escape closes Search. |
-| Choose a reading size | Select **Paragraph** in the bottom bar or choose Section, Passage or Paragraph under **View**. |
-| Edit the manuscript | Open **•••** for passage controls and select **Edit**, or open **LaTeX** for the source beside the manuscript. Passage tabs retain unsaved drafts while you move around. Save your changes. |
-| Understand and review | Use **Explain**, **Review** or **Discuss** beside the current passage. Preview the material and model before generating. |
-| Trace evidence | Open **Knowledge graph**, build the saved-file index and select **Trace claim**. Check candidate connections in their original passages. |
-| Inspect figures and references | Open **Figures** for zoom and panel selection, or **References** to inspect citations. |
-| See ongoing work | Use **Problems**, **Output**, **Tasks**, **Transcript**, **Changes**, **Activity** or **History** in the bottom panel. |
-| Compile a document | Open **PDF**, choose a scope and select **Compile PDF**. File and full-document builds use saved source. |
-| Try voice or an agent | Open **Discuss** or **Agent** and review the connection, provider and access scope. Voice requires the optional audio dependencies. |
-
-[Workspace controls and voice](docs/workspace-v2.md) · [Agent permissions](docs/agent-environment.md) · [Demo walkthrough](demo/README.md)
-
-## Explore the demo
-
-The bundled guide combines a software tour with a synthetic moving-average exercise. Its 51 captured views show layouts, palettes, research tools and bottom panels. The images document the interface at the time of capture. Your layout and theme may differ.
-
-![Research workspace in Scholar Midnight](demo/figures/palette-scholar-midnight.jpg)
-
-Choose a passage and inspect its source, equations and references. In the example, smoothing reduces a peak from 7 to 4. The example asks whether that observation alone supports a claim of improved accuracy.
-
-![Knowledge graph built from the demo manuscript](demo/figures/live-graph-built.jpg)
-
-The local knowledge graph follows saved manuscript relationships. Trace claim surfaces passages to investigate, and the researcher assesses whether the evidence supports the claim.
-
-![Explain request preview with the selected source and settings](demo/figures/live-explain-preview.jpg)
-
-Explain provides a request preview before generation. Review supports questions and saved answers. Discuss and Agent provide passage-centered assistance with explicit access controls. See the [complete screenshot catalogue](demo/README.md#screenshot-catalogue) and [verification report](demo/VERIFICATION.md) for what was exercised and the remaining limits.
-
-The [advanced LaTeX example](demo/examples/advanced/main.tex) explores a theorem, custom macros and figures. The [research example](demo/examples/research/main.tex) explores regularization and a numerical counterexample. Both are separate projects with their own compilation roots.
-
----
-
-## 🤖 Pick Your AI Backend
-
-Open **Tools → Models** to configure a provider:
-
-<img src="demo/figures/live-models.jpg" alt="Model with the model connection settings" width="100%"/>
-
-| Backend | Best for | Privacy / Cost |
-| :--- | :--- | :--- |
-| **Ollama (default)** | Local `qwen3:1.7b` | Runs on your machine with no paid API calls |
-| **OpenRouter** | Easiest laptop setup (ChatGPT, Claude, Gemini with one key) | Pay-per-use; sent to OpenRouter |
-| **Continue with ChatGPT** | Experimental account sign-in | Eligibility unverified; prompts go to OpenAI when enabled |
-| **GitHub Copilot Bridge** | Already using Copilot inside VS Code | Depends on your GitHub Copilot account and model limits |
-| **Local vLLM / Ollama / LM Studio** | Private drafts, local GPUs, or shared HPC cluster nodes | Prompts go to the configured endpoint, which may be on another host |
-
-👉 See **[Step-by-Step AI Backend Setup](docs/README.md#choose--set-up-an-ai-backend)** (including shared cluster vLLM `--share` mode and remote ChatGPT sign-in).
-
----
-
-## 📚 Want More Details?
-
-Everything else lives in the **[Detailed Guide (`docs/README.md`)](docs/README.md)**:
-
-- **[Installation Options](docs/README.md#installation-options)** — Conda/Mamba, pure stdlib `venv`, DESY Maxwell / HPC, SSH port forwarding
-- **[AI Backend Setup](docs/README.md#choose--set-up-an-ai-backend)** — OpenRouter, Continue with ChatGPT, Copilot Bridge, local & shared vLLM
-- **[Configuration Reference](docs/README.md#configuration-reference)** — `.env` variables and `run.sh` flags
-- **[Troubleshooting](docs/README.md#troubleshooting)** — quick fixes for common port, model, and TeX Live issues
-- **[Standalone LaTeX CLI](docs/README.md#standalone-latex-parser--cli)** — `check`, `blocks`, `bib-check`, and `roundtrip` commands
-- **[Overleaf Git Sync](docs/README.md#overleaf-git-sync)** — pull, refine in BeyondEditor, and push back to Overleaf
-- **[Privacy, Security & Backups](docs/README.md#privacy-security--backups)** — how state is stored and how to restore backups
-- **[System Architecture & Tests](docs/README.md#system-architecture)** — diagrams and running `pytest`
-
----
-
-## 📜 License & Citation
-
-BeyondEditor uses a hybrid open-source license designed to maximize academic reuse while keeping the integrated studio open:
-
-- **BeyondEditor Studio** (`beyondeditor/` outside the standalone parser, plus the bridge, scripts, launchers, and original demo): **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)** — free for academic and commercial use; distribution and modified network services have source-sharing obligations under the license ([LICENSE](LICENSE), [LICENSES/AGPL-3.0-or-later.txt](LICENSES/AGPL-3.0-or-later.txt)).
-- **Standalone LaTeX Parser** (`beyondeditor/parser/`): **Apache License 2.0 (`Apache-2.0`)** — permissive reuse in academic pipelines and external tools ([beyondeditor/parser/LICENSE](beyondeditor/parser/LICENSE), [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt), [NOTICE](NOTICE)).
-- Prior releases (`v0.1.0` and earlier) remain available under `Apache-2.0`.
-
-Editing a manuscript with BeyondEditor leaves its existing license and ownership with its rights holders.
-
-Contributions are welcome under [CONTRIBUTING.md](CONTRIBUTING.md) and [CONTRIBUTOR_CLA.md](CONTRIBUTOR_CLA.md). See [CHANGELOG.md](CHANGELOG.md) for release history.
-
-```bibtex
-@software{beyondeditor2026,
-  author    = {{daveabiy}},
-  title     = {BeyondEditor: a question-driven LaTeX co-writing studio},
-  year      = {2026},
-  version   = {0.3.0},
-  publisher = {GitHub},
-  url       = {https://github.com/daveabiy/beyondeditor}
-}
+```bash
+BEYONDEDITOR_PROJECT=/path/to/your/paper ./run.sh --fg
 ```
 
-<div align="center">
-  <sub>Built with ❤️ for PhD students, researchers, and LaTeX writers everywhere.</sub>
-</div>
+### Windows (PowerShell)
 
+Install Python from the Microsoft Store using the [Python installation guide](https://docs.python.org/3/using/windows.html).
+Clone or download this repository, then open PowerShell in its root folder
+(the folder containing `demo` and `beyondeditor`). Check `python --version`.
+Use the following commands instead of a version-specific Python installation path:
+
+```powershell
+# Create the environment only if it does not already exist.
+if (!(Test-Path .venv)) { python -m venv .venv }
+
+# Allow activation in this PowerShell session, then activate.
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+
+$env:PYTHONUTF8 = "1"
+$env:BEYONDEDITOR_PROJECT = "$PWD\demo"
+$env:BEYONDEDITOR_HOME = "$PWD\.beyondeditor-local"
+$env:BEYONDEDITOR_PORT = "18765"
+
+python -m beyondeditor.doctor --project demo --port 18765
+python -u beyondeditor\server.py --port 18765
+```
+
+After activation, the prompt normally shows `(.venv)`. If Doctor reports that
+Core Studio is not ready, resolve that before starting the server. Open
+**http://127.0.0.1:18765** and keep PowerShell open; **Ctrl+C** stops the server.
+To use your own manuscript, set `$env:BEYONDEDITOR_PROJECT` to its folder.
+
+For later demo sessions, run `.\run-demo.cmd` from the repository root. It uses
+the existing virtual environment directly, so activation is unnecessary.
+
+### Optional dependencies
+
+PDF compilation needs TeX and sandbox tools; voice and some PDF features need
+additional packages. Before installing optional packages, run
+`python -m pip install --upgrade pip` in your environment. This updates pip,
+not Python; optional packages may require a newer interpreter.
+See [installation options](docs/README.md#installation-options) for dependencies,
+Conda, HPC environments and SSH access.
+
+## Optional AI
+
+Open **Tools → Models** to configure Ollama, vLLM, LM Studio, OpenRouter,
+the GitHub Copilot Bridge, or experimental ChatGPT sign-in. Review the selected
+provider and material before generating: remote services receive the text you
+send and may charge for use.
+[Provider setup](docs/README.md#choose--set-up-an-ai-backend) · [Agent permissions](docs/agent-environment.md) · [Privacy](PRIVACY.md)
+
+## Guides and reference
+
+| Need | Guide |
+| --- | --- |
+| Learn the interface | [Workspace controls](docs/workspace-v2.md) and [demo screenshots](demo/README.md#screenshot-catalogue) |
+| Export a notebook | [Notebook-to-LaTeX guide](docs/notebook-to-latex.md) |
+| Configure or troubleshoot | [Configuration](docs/README.md#configuration-reference) and [troubleshooting](docs/README.md#troubleshooting) |
+| Use other writing tools | [Overleaf Git sync](docs/README.md#overleaf-git-sync) and [standalone parser CLI](docs/README.md#standalone-latex-parser--cli) |
+| Contribute or check progress | [Contributing and tests](CONTRIBUTING.md), [changelog](CHANGELOG.md) and [demo verification](demo/VERIFICATION.md) |
+
+## License and citation
+
+- **Studio:** [AGPL-3.0-or-later](LICENSE).
+- **Standalone parser** (`beyondeditor/parser/`): [Apache-2.0](beyondeditor/parser/LICENSE).
+
+See [NOTICE](NOTICE) for component boundaries, third-party notices and earlier
+releases. Manuscripts retain their existing ownership and licensing.
+Use [CITATION.cff](CITATION.cff) to cite BeyondEditor. Contributions follow the
+[contributor agreement](CONTRIBUTOR_CLA.md).

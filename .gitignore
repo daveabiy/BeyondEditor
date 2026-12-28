@@ -10,6 +10,7 @@ SECURITY_STATUS.md
 .state/
 .cache/
 .beyondeditor/
+.beyondeditor-local/
 .venv/
 questions.json
 *.log
