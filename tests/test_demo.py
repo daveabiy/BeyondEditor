@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from cowriter.parser.resolver import build_document_graph
+from beyondeditor.parser.resolver import build_document_graph
 
 
 DEMO = Path(__file__).resolve().parents[1] / "demo"
@@ -33,7 +33,7 @@ def test_local_figure_resolves_beside_source_without_ai_or_tex(monkeypatch, tmp_
 
 def test_picture_figure_has_local_cropped_preview(monkeypatch, tmp_path):
     import server
-    from cowriter.latex_env import probe_compile_sandbox
+    from beyondeditor.latex_env import probe_compile_sandbox
 
     available, message = probe_compile_sandbox()
     if not available or not all(map(shutil.which, ("pdflatex", "pdftoppm"))):
@@ -41,7 +41,7 @@ def test_picture_figure_has_local_cropped_preview(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "THESIS_ROOT", DEMO)
     monkeypatch.setattr(server, "BUILD_DIR", tmp_path / "build")
     monkeypatch.setattr(server, "FIG_PREVIEW_DIR", tmp_path / "figures")
-    monkeypatch.delenv("COWRITER_TRUSTED_COMPILE", raising=False)
+    monkeypatch.delenv("BEYONDEDITOR_TRUSTED_COMPILE", raising=False)
     source = (DEMO / "ch2_Body/main.tex").read_text()
     picture = source.index(r"\begin{picture}")
     figure = source[source.rfind(r"\begin{figure}", 0, picture):source.index(r"\end{figure}", picture) + len(r"\end{figure}")]
@@ -122,14 +122,14 @@ def test_demo_compiles(project, tmp_path):
 
 def test_research_fragment_compiles_with_parent_notation(monkeypatch, tmp_path):
     import server
-    from cowriter.latex_env import probe_compile_sandbox
+    from beyondeditor.latex_env import probe_compile_sandbox
 
     available, message = probe_compile_sandbox()
     if not available or not all(map(shutil.which, ("pdflatex", "bibtex"))):
         pytest.skip(f"Requires pdflatex, BibTeX, and bubblewrap. {message}")
     monkeypatch.setattr(server, "THESIS_ROOT", DEMO)
     monkeypatch.setattr(server, "BUILD_DIR", tmp_path / "build")
-    monkeypatch.delenv("COWRITER_TRUSTED_COMPILE", raising=False)
+    monkeypatch.delenv("BEYONDEDITOR_TRUSTED_COMPILE", raising=False)
 
     source = "examples/research/sections/methods.tex"
     result = server.run_pdflatex_isolated("section", source)

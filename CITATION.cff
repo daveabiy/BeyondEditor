@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use Cowriter in your work, please cite it."
-title: "Cowriter: a question-driven LaTeX co-writing studio"
+message: "If you use BeyondEditor in your work, please cite it."
+title: "BeyondEditor: a question-driven LaTeX co-writing studio"
 type: software
 version: "0.4.0"
 authors:
@@ -9,4 +9,4 @@ authors:
 license:
   - AGPL-3.0-or-later
   - Apache-2.0
-repository-code: "https://github.com/daveabiy/cowriter"
+repository-code: "https://github.com/daveabiy/beyondeditor"

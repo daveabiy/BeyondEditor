@@ -253,7 +253,7 @@ class LatexRepairTests(unittest.TestCase):
             "\\documentclass{article}\n\\begin{document}\n\\input{body}\n\\end{document}\n",
             encoding="utf-8",
         )
-        with patch.dict(os.environ, {"COWRITER_TRUSTED_COMPILE": "1"}):
+        with patch.dict(os.environ, {"BEYONDEDITOR_TRUSTED_COMPILE": "1"}):
             result = app.run_pdflatex_isolated("section", "paper.tex")
             self.assertTrue(result["success"], result["log"])
             repaired = latex_repair.compile_snapshot_isolated(
@@ -521,7 +521,7 @@ class LatexRepairTests(unittest.TestCase):
         (self.root / "sections" / "s1.tex").write_text("x\n", encoding="utf-8")
         with patch.object(latex_repair.shutil, "which", side_effect=lambda x: None if x == "bwrap" else f"/usr/bin/{x}"), \
              patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("COWRITER_TRUSTED_COMPILE", None)
+            os.environ.pop("BEYONDEDITOR_TRUSTED_COMPILE", None)
             res = latex_repair.run_iterative_repair(self.root, mode="section", rel_file="sections/s1.tex")
         self.assertEqual(res["status"], "blocked")
         self.assertFalse(res["ok"])

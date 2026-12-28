@@ -1,11 +1,11 @@
 import sys
 from pathlib import Path
 
-# Add repository root and cowriter source directory to sys.path
+# Add repository root and beyondeditor source directory to sys.path
 REPO_ROOT = Path(__file__).resolve().parent.parent
-COWRITER_DIR = REPO_ROOT / "cowriter"
+BEYONDEDITOR_DIR = REPO_ROOT / "beyondeditor"
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-if str(COWRITER_DIR) not in sys.path:
-    sys.path.insert(0, str(COWRITER_DIR))
+if str(BEYONDEDITOR_DIR) not in sys.path:
+    sys.path.insert(0, str(BEYONDEDITOR_DIR))

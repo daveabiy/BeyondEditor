@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cowriter Studio · Argument map study</title>
+<title>BeyondEditor Studio · Argument map study</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:clamp(16px,4vw,48px);max-width:1180px;background:#f8f7f2;color:#193630;font:16px/1.5 system-ui}
 header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #cdd7cf;padding-bottom:15px}
@@ -28,7 +28,7 @@ dialog{max-width:min(650px,90%);border:1px solid #789487;border-radius:6px;color
 #map .node{display:block;width:100%;margin-bottom:5px;text-align:left}#map h2{margin-top:0}#openPassage{margin-bottom:12px}
 @media(max-width:750px){#chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<header><strong>Cowriter Studio &nbsp; / &nbsp; Argument map</strong><small>Design study · Offline · No AI calls</small></header>
+<header><strong>BeyondEditor Studio &nbsp; / &nbsp; Argument map</strong><small>Design study · Offline · No AI calls</small></header>
 <h1>The observed peak fell from 7 to 4</h1>
 <p>Demo manuscript · Four chapters · Selected excerpts only</p>
 <nav id="chapters" aria-label="Thesis chapters"></nav>
@@ -64,7 +64,7 @@ dialog{max-width:min(650px,90%);border:1px solid #789487;border-radius:6px;color
           15,
           17
         ],
-        "quote": "checks, model selection, draft review, and PDF preview. The illustrated\ntour uses Cowriter screenshots, and a moving-average exercise provides a\nsmall manuscript for practicing the workflow.",
+        "quote": "checks, model selection, draft review, and PDF preview. The illustrated\ntour uses BeyondEditor screenshots, and a moving-average exercise provides a\nsmall manuscript for practicing the workflow.",
         "sha256": "15be3cee49a58e428be53a8c403948785ad3f05b49e47c7b0c04dff8a0abff94"
       }
     },
@@ -429,7 +429,7 @@ el('result').onclick=()=>draw(false);
 el('download').onclick=()=>{
  const link=document.createElement('a');
  link.href=URL.createObjectURL(new Blob([JSON.stringify(graph,null,2)],{type:'application/json'}));
- link.download='cowriter-argument-example.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ link.download='beyondeditor-argument-example.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
 draw(true);
 </script></html>

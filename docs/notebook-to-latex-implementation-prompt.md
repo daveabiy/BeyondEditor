@@ -1,9 +1,9 @@
 # Notebook-to-LaTeX implementation prompt
 
-Implement a dependable Jupyter Notebook-to-LaTeX exporter in Cowriter. The
+Implement a dependable Jupyter Notebook-to-LaTeX exporter in BeyondEditor. The
 exported project must read like an editable, hand-authored manuscript, compile
 outside the source notebook's environment, and be usable through both a
-standalone Python CLI and Cowriter's existing project workflow.
+standalone Python CLI and BeyondEditor's existing project workflow.
 
 ## Repository reconnaissance and integration
 
@@ -14,8 +14,8 @@ the available code-knowledge/search tools and cite exact file/line positions in
 the implementation report. Do not claim graph results if no graph provider is
 available; use direct source evidence instead.
 
-The current Cowriter codebase uses a standard-library Python backend. Its active
-project root is switched by `set_project_root` in `cowriter/server.py`, the
+The current BeyondEditor codebase uses a standard-library Python backend. Its active
+project root is switched by `set_project_root` in `beyondeditor/server.py`, the
 compile API routes through `/api/compile`, and `document_compile_target`
 chooses the LaTeX root for included fragments. Preserve the existing compile
 flow and make the generated `main.tex` the selected root after conversion.
@@ -29,7 +29,7 @@ conventions, with at least this workflow:
 python notebook_to_latex.py qr.ipynb --output qr_latex
 ```
 
-The CLI and Cowriter action must invoke the same conversion function. Read
+The CLI and BeyondEditor action must invoke the same conversion function. Read
 saved notebook JSON outputs directly: do not start a Jupyter kernel, import
 notebook scientific dependencies, rerun cells, or require access to datasets or
 a GPU. Resolve notebook-relative assets against the notebook directory,
@@ -182,12 +182,12 @@ explicit. Add a per-output override so one styled DataFrame can be exported as
 an image while all other tables remain editable. Use the same stable identity
 and source mapping regardless of representation.
 
-## Cowriter action
+## BeyondEditor action
 
-When an `.ipynb` project is selected in Cowriter, offer a clearly labeled
+When an `.ipynb` project is selected in BeyondEditor, offer a clearly labeled
 “Convert notebook to LaTeX” action. Let the author choose/display destination,
 code mode, and table mode. After success, open the generated `main.tex` through
-Cowriter's existing LaTeX editing and preview flow, and ensure compilation
+BeyondEditor's existing LaTeX editing and preview flow, and ensure compilation
 targets that root. Keep the original notebook untouched. Surface warnings with
 the affected cell or asset. If the current API has a genuine integration
 constraint, identify the exact file/API and still finish the independent CLI.
@@ -217,4 +217,4 @@ rendered result. Verify:
 
 Add focused regression tests. Deliver implementation, tests, exact CLI command
 for `qr.ipynb`, a short `main.tex` example, optional dependency/fallback notes,
-and precise Cowriter integration locations.
+and precise BeyondEditor integration locations.

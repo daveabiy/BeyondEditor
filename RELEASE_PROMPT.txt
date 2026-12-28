@@ -1,13 +1,13 @@
-# Cowriter Studio — Public Release, Onboarding, Documentation and Reliability Improvements
+# BeyondEditor Studio — Public Release, Onboarding, Documentation and Reliability Improvements
 
 ## 1. Objective
 Act as a senior research software engineer, open-source maintainer, technical documentation specialist and UX engineer.
 
-Review and improve the Cowriter Studio repository:
+Review and improve the BeyondEditor Studio repository:
 
-[https://github.com/daveabiy/cowriter](https://github.com/daveabiy/cowriter)
+[https://github.com/daveabiy/beyondeditor](https://github.com/daveabiy/beyondeditor)
 
-The objective is to transform Cowriter from a technically capable research software project into a professionally presented, reproducible, accessible and trustworthy open-source application.
+The objective is to transform BeyondEditor from a technically capable research software project into a professionally presented, reproducible, accessible and trustworthy open-source application.
 
 Prioritize:
 
@@ -19,7 +19,7 @@ Prioritize:
 - Testing and reproducibility.
 - Licensing transparency.
 - Long-term maintainability.
-Preserve Cowriter's central philosophy:
+Preserve BeyondEditor's central philosophy:
 
 **Help researchers think and write better without writing their papers for them.**
 
@@ -35,29 +35,29 @@ Activate the existing environment with source .venv/bin/activate and confirm
 the interpreter with python -c "import sys; print(sys.executable)". Use
 python -m pytest for Python tests. Record git status --short before editing.
 
-Open .cowriter/code-knowledge/graph.json for the local code map. Its nodes
+Open .beyondeditor/code-knowledge/graph.json for the local code map. Its nodes
 give repository-relative paths and Python symbol line ranges. Its typed edges
 connect Python imports, API route literals, frontend assets, tests, and demo
-inputs. Refresh it locally with python .cowriter/code-knowledge/build_graph.py
+inputs. Refresh it locally with python .beyondeditor/code-knowledge/build_graph.py
 if the generator is available. If absent in a clean checkout, use git ls-files,
 rg --files, and rg -n with the paths and symbols below. Confirm line numbers
-and behavior in source. Keep graph artifacts under the Git-ignored .cowriter/
+and behavior in source. Keep graph artifacts under the Git-ignored .beyondeditor/
 directory and out of commits.
 
 | Area | Exact files and starting symbols |
 | --- | --- |
 | Launch and dependencies | run.sh, serve_llm.sh, .env.example, requirements.txt, environment.yml |
-| Server entry and routing | cowriter/server.py — main, RefinerHandler.do_GET, RefinerHandler.do_POST |
-| Project and editing | cowriter/server.py — set_project_root, discover_thesis_structure, parse_tex_into_blocks, update_block_in_file, insert_block_in_file. Follow /api/project, /api/structure, /api/file, /api/save_block, /api/backups, and /api/restore_backup. |
-| Parser and document links | cowriter/parser/cli.py, tokenizer.py, segmenter.py, extractor.py, resolver.py, ast.py, and bib.py (all under cowriter/parser/). Start with resolver.build_document_graph and segmenter.segment_lines. |
-| Compilation and repair | cowriter/server.py — run_pdflatex_isolated and /api/compile. Inspect cowriter/latex_env.py, cowriter/latex_repair.py, cowriter/eps_to_pdf.py. |
-| UI and bridge | cowriter/index.html, cowriter/calm.js, cowriter/calm.css, bridge/package.json, bridge/extension.js |
-| AI and credentials | cowriter/server.py — generate_block_questions, heuristic_fallback_questions, and /api/llm_settings. Inspect cowriter/chatgpt_auth.py, cowriter/chatgpt_login.py, cowriter/llm_diag.py, cowriter/action_layer.py, cowriter/paper_suggest.py, cowriter/journal_blocks.py. |
+| Server entry and routing | beyondeditor/server.py — main, RefinerHandler.do_GET, RefinerHandler.do_POST |
+| Project and editing | beyondeditor/server.py — set_project_root, discover_thesis_structure, parse_tex_into_blocks, update_block_in_file, insert_block_in_file. Follow /api/project, /api/structure, /api/file, /api/save_block, /api/backups, and /api/restore_backup. |
+| Parser and document links | beyondeditor/parser/cli.py, tokenizer.py, segmenter.py, extractor.py, resolver.py, ast.py, and bib.py (all under beyondeditor/parser/). Start with resolver.build_document_graph and segmenter.segment_lines. |
+| Compilation and repair | beyondeditor/server.py — run_pdflatex_isolated and /api/compile. Inspect beyondeditor/latex_env.py, beyondeditor/latex_repair.py, beyondeditor/eps_to_pdf.py. |
+| UI and bridge | beyondeditor/index.html, beyondeditor/calm.js, beyondeditor/calm.css, bridge/package.json, bridge/extension.js |
+| AI and credentials | beyondeditor/server.py — generate_block_questions, heuristic_fallback_questions, and /api/llm_settings. Inspect beyondeditor/chatgpt_auth.py, beyondeditor/chatgpt_login.py, beyondeditor/llm_diag.py, beyondeditor/action_layer.py, beyondeditor/paper_suggest.py, beyondeditor/journal_blocks.py. |
 | Helper scripts | scripts/get_voice.sh, scripts/open_overleaf.sh |
 | Demo launch and sources | demo/README.md, demo/main.tex, demo/ch1_Intro/main.tex, demo/ch2_Body/main.tex, demo/ch3_Conclusion/main.tex, demo/ch4_References/main.tex, demo/ch4_References/references.bib |
 | Test entry and CI | pytest.ini, tests/conftest.py, .github/workflows/ci.yml, tests/test_parser.py, tests/test_project_api.py, tests/test_latex_env.py, tests/test_latex_repair.py, tests/test_security.py, tests/test_chatgpt_auth.py, tests/test_openrouter.py, tests/test_licensing.py, tests/test_calm.cjs, tests/test_reader.cjs |
 | User documentation | README.md, docs/README.md, docs/images/README.md, CONTRIBUTING.md, SECURITY.md |
-| Licensing | LICENSE, NOTICE, LICENSES/AGPL-3.0-or-later.txt, LICENSES/Apache-2.0.txt, cowriter/parser/LICENSE, CONTRIBUTOR_CLA.md |
+| Licensing | LICENSE, NOTICE, LICENSES/AGPL-3.0-or-later.txt, LICENSES/Apache-2.0.txt, beyondeditor/parser/LICENSE, CONTRIBUTOR_CLA.md |
 | Release and issue reporting | CHANGELOG.md, CITATION.cff, RELEASE_CHECKLIST.md, .github/ISSUE_TEMPLATE/bug_report.yml, .github/ISSUE_TEMPLATE/parser_misparse.yml |
 
 Inspect the actual implementation rather than assuming that the documentation accurately describes it.
@@ -101,14 +101,14 @@ Avoid introducing large frontend frameworks or unnecessary infrastructure.
 ---
 
 ## 4. Redesign the first-time user journey
-Approach the repository as someone discovering Cowriter for the first time, with no prior knowledge of its architecture.
+Approach the repository as someone discovering BeyondEditor for the first time, with no prior knowledge of its architecture.
 
 Design the onboarding process around three milestones:
 
 ### Within 15 seconds
 The user understands:
 
-- What Cowriter does.
+- What BeyondEditor does.
 - Who it is intended for.
 - How it differs from conventional AI writing assistants.
 - How it fits into an existing LaTeX workflow.
@@ -117,7 +117,7 @@ The user understands:
 On a prepared, supported environment, the user can:
 
 - Clone the repository.
-- Start Cowriter.
+- Start BeyondEditor.
 - Open a demonstration manuscript.
 - Navigate its structure.
 - Edit and save a paragraph.
@@ -158,9 +158,9 @@ Use the following information hierarchy:
 ### Product positioning
 Use the following as a starting point, adapting it to verified functionality:
 
-> Cowriter is a local-first writing and review studio for scientific LaTeX manuscripts. It transforms existing LaTeX projects into navigable, editable blocks, combining context-aware AI feedback, equation rendering, citation validation and PDF compilation.
+> BeyondEditor is a local-first writing and review studio for scientific LaTeX manuscripts. It transforms existing LaTeX projects into navigable, editable blocks, combining context-aware AI feedback, equation rendering, citation validation and PDF compilation.
 > 
-> Unlike conventional AI writing assistants, Cowriter helps researchers examine their arguments, identify gaps and refine their manuscripts while retaining control over their writing and source files.
+> Unlike conventional AI writing assistants, BeyondEditor helps researchers examine their arguments, identify gaps and refine their manuscripts while retaining control over their writing and source files.
 > 
 > Use it alongside Overleaf, VS Code or your existing LaTeX workflow.
 Suggested tagline:
@@ -246,9 +246,9 @@ Ensure that instructions explain:
 - How to install optional dependencies.
 - How to launch the server.
 - Which URL to open.
-- How to stop or restart Cowriter.
+- How to stop or restart BeyondEditor.
 - How to select a project.
-- How to update Cowriter without losing project data.
+- How to update BeyondEditor without losing project data.
 - How to install a stable tagged version.
 Avoid requiring installation of large optional packages for basic usage.
 
@@ -256,13 +256,13 @@ Verify every published command against the repository structure.
 
 ---
 
-## 7. Implement Cowriter Doctor
+## 7. Implement BeyondEditor Doctor
 Introduce a lightweight environment diagnostic utility, preferably using only the Python standard library.
 
 Proposed interface:
 
 ```
-python -m cowriter.doctor
+python -m beyondeditor.doctor
 ```
 Adapt the invocation to the actual Python package structure if necessary.
 
@@ -299,11 +299,11 @@ For every failed check, explain:
 1. What is missing or incorrect.
 2. Which functionality is affected.
 3. How to resolve it.
-4. Whether Cowriter can continue without it.
+4. Whether BeyondEditor can continue without it.
 Example:
 
 ```
-Cowriter Doctor
+BeyondEditor Doctor
 ===============
 
 Python 3.12               OK
@@ -340,12 +340,12 @@ Add automated tests and documentation.
 ---
 
 ## 8. Redesign the demonstration experience
-Use demo/main.tex as the default Cowriter walkthrough and its four chapter
-directories as editable inputs. It explains the purpose of Cowriter, installation,
+Use demo/main.tex as the default BeyondEditor walkthrough and its four chapter
+directories as editable inputs. It explains the purpose of BeyondEditor, installation,
 project selection, navigation, scientific review, editing, and preview. Preserve
 the synthetic exercise with its equation, figure, table, cross-references, real
 citation, and intentionally weak claim. Verify the default launch using
-COWRITER_PROJECT="$PWD/demo" ./run.sh --fg and open the root main.tex in Studio.
+BEYONDEDITOR_PROJECT="$PWD/demo" ./run.sh --fg and open the root main.tex in Studio.
 
 SAGE/IOS Press template assets have been removed from the working demo and
 replaced in the EPS and local BibTeX-style tests with original fixtures. Keep them
@@ -355,13 +355,13 @@ references in README.md and docs/README.md when changing demo paths.
 Keep the starter layout stable. For the additional examples below, use
 demo/02_research_workflow/main.tex and demo/03_advanced_latex/main.tex as proposed
 entry points only after checking launcher and outline behavior. Launch each as a
-separate COWRITER_PROJECT. If nesting makes separate projects appear in the default
+separate BEYONDEDITOR_PROJECT. If nesting makes separate projects appear in the default
 outline, put the additional examples outside the default demo project and record
 their exact paths in the demo guide. Keep the starter account-free and verify a
 real build before reporting compilation success.
 
 ### Demo 2: Realistic research workflow
-Create a more realistic scientific paper demonstrating Cowriter's strengths.
+Create a more realistic scientific paper demonstrating BeyondEditor's strengths.
 
 Prefer a computational science, inverse-problem or imaging topic.
 
@@ -423,7 +423,7 @@ Document a complete first-use workflow in the README and `demo/README.md`.
 
 The tutorial should guide users through:
 
-1. Launching Cowriter.
+1. Launching BeyondEditor.
 2. Opening the beginner demonstration.
 3. Understanding Calm Mode and Full Studio.
 4. Navigating the document outline.
@@ -525,7 +525,7 @@ Verify all claims concerning provider authentication against current official pr
 
 In particular, investigate whether the ChatGPT account-based authentication workflow is officially supported for this application.
 
-Do not imply that ChatGPT Plus, Pro or other subscription plans automatically grant access to Cowriter's authentication mechanism unless confirmed.
+Do not imply that ChatGPT Plus, Pro or other subscription plans automatically grant access to BeyondEditor's authentication mechanism unless confirmed.
 
 Mark unverified or experimental functionality explicitly.
 
@@ -671,7 +671,7 @@ Verify licensing across all repository components.
 Preserve the intended licensing strategy unless an actual inconsistency requires clarification:
 
 - Standalone LaTeX parser: Apache-2.0.
-- Integrated Cowriter Studio: AGPL-3.0-or-later.
+- Integrated BeyondEditor Studio: AGPL-3.0-or-later.
 - Earlier releases: their original applicable licenses.
 - Third-party components: their respective licenses.
 Create a precise directory-level licensing table.
@@ -703,7 +703,7 @@ Explain accurately:
 - Standalone parser integration.
 - Contributor rights.
 - Third-party material restrictions.
-Clarify that manuscripts and research data do not become AGPL-licensed merely because they are edited with Cowriter.
+Clarify that manuscripts and research data do not become AGPL-licensed merely because they are edited with BeyondEditor.
 
 ### Third-party materials
 Verify the current demo tree and its original replacement files. Use historical Git objects only if needed to identify the removed publisher-specific assets.
@@ -838,7 +838,7 @@ Document a potential Zenodo integration and version-specific DOI workflow.
 
 Do not invent DOI identifiers or publish externally without authorization.
 
-Make Cowriter suitable for citation in scientific manuscripts, software papers and research reproducibility statements.
+Make BeyondEditor suitable for citation in scientific manuscripts, software papers and research reproducibility statements.
 
 ---
 
@@ -903,7 +903,7 @@ Execute the work in the following priority order.
 
 - Improve the README.
 - Create guided onboarding.
-- Implement Cowriter Doctor.
+- Implement BeyondEditor Doctor.
 - Improve compilation diagnostics.
 - Improve platform-specific instructions.
 - Add the realistic scientific demonstration.
@@ -933,7 +933,7 @@ The work is complete only when the following conditions have been verified or ex
 
 ### Installation
 
-- A clean supported environment can launch Cowriter using the documented commands.
+- A clean supported environment can launch BeyondEditor using the documented commands.
 - The core application does not require unnecessary third-party packages.
 - Missing optional dependencies produce actionable messages.
 - The user can distinguish core readiness from PDF or AI readiness.
@@ -1063,4 +1063,4 @@ Do not conceal failed tests or incomplete implementation.
 
 Do not push changes, publish releases, rewrite Git history or perform irreversible repository operations without explicit authorization.
 
-The final result should make Cowriter easier to discover, install, understand, trust, use, contribute to and cite, while preserving what makes it fundamentally different from conventional AI writing software.
+The final result should make BeyondEditor easier to discover, install, understand, trust, use, contribute to and cite, while preserving what makes it fundamentally different from conventional AI writing software.

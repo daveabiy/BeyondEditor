@@ -55,8 +55,8 @@ should help the author improve the argument without overstating the evidence.
 With Ollama running and `qwen3:1.7b` installed, run from the repository root:
 
 ```sh
-python scripts/run_review_study.py > /tmp/cowriter-study.json &&
-python scripts/evaluate_review.py /tmp/cowriter-study.json > /tmp/cowriter-blind.json
+python scripts/run_review_study.py > /tmp/beyondeditor-study.json &&
+python scripts/evaluate_review.py /tmp/beyondeditor-study.json > /tmp/beyondeditor-blind.json
 ```
 
 The runner makes eight requests to `127.0.0.1:11434`: two demo cases
@@ -79,9 +79,9 @@ usage, and copy the exact model ID listed for your account. Then run:
 
 ```sh
 python scripts/run_review_study.py --provider chatgpt --model gpt-6.2-sol \
-  > /tmp/cowriter-chatgpt-study.json &&
-python scripts/evaluate_review.py /tmp/cowriter-chatgpt-study.json \
-  > /tmp/cowriter-chatgpt-blind.json
+  > /tmp/beyondeditor-chatgpt-study.json &&
+python scripts/evaluate_review.py /tmp/beyondeditor-chatgpt-study.json \
+  > /tmp/beyondeditor-chatgpt-blind.json
 ```
 
 Replace `gpt-6.2-sol` if your account lists a different ID. This explicitly sends

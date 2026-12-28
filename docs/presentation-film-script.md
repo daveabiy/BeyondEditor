@@ -1,9 +1,9 @@
-# Cowriter Studio: Presentation Film Script
+# BeyondEditor Studio: Presentation Film Script
 
 **Source:** `README.md` and the five screenshots in `docs/images/`
 **Target length:** about 4 minutes (11 scenes)
 **Audience:** PhD students, researchers and LaTeX writers
-**Purpose:** Introduce Cowriter as a local-first workspace that helps researchers question their own writing, not one that writes for them.
+**Purpose:** Introduce BeyondEditor as a local-first workspace that helps researchers question their own writing, not one that writes for them.
 
 ---
 
@@ -42,7 +42,7 @@ All five screenshots show the same application window with the same built-in dem
 **Top bar, first row (y ≈ 27):**
 from left to right:
 - `☰ Outline` (white button)
-- the 🌱 green sprout logo followed by **Cowriter** in bold
+- the 🌱 green sprout logo followed by **BeyondEditor** in bold
 - `📂 demo` (folder icon, the project name)
 - a **purple** filled chip reading `⬅ Back to main.tex #2` (or `#6 (3)` in later screenshots), which takes you back to the parent document
 - two dropdown selectors: `Main Document ▾` and `ch2_Body/main.tex ▾`
@@ -55,7 +55,7 @@ The tab that's currently open shows a darker outline and a light teal fill.
 - Heading **Navigate and review**, with the filename `ch2_Body/main.tex` underneath
 - A blue-outlined button: `🗺 Locate in Full Chapter Text`
 - A vertical list of section headers (grey bars with `§`) and passage cards. Each card shows a number and line range (for example `#3 · L3-15`), a short title and a small grey pill reading **unreviewed**. Some cards carry an **F** badge (contains a figure) or a **T** badge (contains a table).
-- Sections in order: `§ MAIN` → `#1 Document setup`; `§ NAVIGATE AND REVIEW` → `#2 Navigate and review`; `§ MANUSCRIPT AND WORKSPACE LAYOUT` → `#3 Manuscript and workspace l…`, `#4 F An earlier workspace with o…`; `§ INSPECT A FIGURE` → `#5 Inspect a figure`, `#6 F Two earlier Cowriter views f…`; `§ CHOOSE A CARD SIZE` → `#7 Choose a card size`; `§ CHECK REFERENCES AND FIND LITERATURE` → `#8 Check references and find li…`, `#9 F The Citations inspector sho…`; `§ PRACTICE WITH A SYNTHETIC EXAMPLE` → `#10 Practice with a synthetic ex…`; `§ RESULTS` → `#11 Results`, `#12 T Interior samples from a synt…`, `#13 F Raw (solid) and smoothed (o…`.
+- Sections in order: `§ MAIN` → `#1 Document setup`; `§ NAVIGATE AND REVIEW` → `#2 Navigate and review`; `§ MANUSCRIPT AND WORKSPACE LAYOUT` → `#3 Manuscript and workspace l…`, `#4 F An earlier workspace with o…`; `§ INSPECT A FIGURE` → `#5 Inspect a figure`, `#6 F Two earlier BeyondEditor views f…`; `§ CHOOSE A CARD SIZE` → `#7 Choose a card size`; `§ CHECK REFERENCES AND FIND LITERATURE` → `#8 Check references and find li…`, `#9 F The Citations inspector sho…`; `§ PRACTICE WITH A SYNTHETIC EXAMPLE` → `#10 Practice with a synthetic ex…`; `§ RESULTS` → `#11 Results`, `#12 T Interior samples from a synt…`, `#13 F Raw (solid) and smoothed (o…`.
 - The current section is highlighted in a **light blue box** with a red 📍 pin icon.
 
 **Navigation row above the manuscript card:**
@@ -72,7 +72,7 @@ The tab that's currently open shows a darker outline and a light teal fill.
 ---
 
 ### IMG-1: `docs/images/current-workspace.png` (1440 × 1000)
-**README caption:** *"Cowriter manuscript workspace with the outline, passage tools and review controls."*
+**README caption:** *"BeyondEditor manuscript workspace with the outline, passage tools and review controls."*
 **Role in film:** the hero shot. It shows the calm, manuscript-centred workspace.
 
 **Layout:**
@@ -81,7 +81,7 @@ The tab that's currently open shows a darker outline and a light teal fill.
 - No side inspector is open on the right. The manuscript card is centred (x ≈ 403–1263) on a pale grey-green background, with plenty of empty space below it. This shows the "manuscript in the center, auxiliary tools closed" design.
 - **Manuscript content** (black serif text, like a printed book, roughly x 518–1135, y 330–620):
   - Bold heading: **Manuscript and workspace layout**
-  - Body: "Cowriter starts with the rendered manuscript in the center.¹ The stepping stones let you move through the manuscript and see review progress. [Example question] Use **Workspace View** → **Layout** to hide or restore side panels while retaining your reading place. Under **Appearance**, choose a color palette independently of the layout. Use **Tools** to open a contextual inspector. Figure `ref:fig:studio` shows an earlier workspace layout. Select the **Example question** marker beside the stepping-stones sentence to try answering in the reading margin. Saving the answer does not change the manuscript. Questions open beside their sentence; use **Close** to hide the note, or select the same marker again."
+  - Body: "BeyondEditor starts with the rendered manuscript in the center.¹ The stepping stones let you move through the manuscript and see review progress. [Example question] Use **Workspace View** → **Layout** to hide or restore side panels while retaining your reading place. Under **Appearance**, choose a color palette independently of the layout. Use **Tools** to open a contextual inspector. Figure `ref:fig:studio` shows an earlier workspace layout. Select the **Example question** marker beside the stepping-stones sentence to try answering in the reading margin. Saving the answer does not change the manuscript. Questions open beside their sentence; use **Close** to hide the note, or select the same marker again."
   - Small inline elements: a superscript footnote marker `1` in a tiny rounded box after the first sentence (x ≈ 948, y ≈ 367); a small **mint-green pill labelled "Example question"** inline in the text (x ≈ 997, y ≈ 397); and a **lavender pill with purple monospace text `ref:fig:studio`** (x ≈ 990, y ≈ 492), which is a clickable cross-reference to a figure.
   - Note: the arrow appears as raw source text `$\rightarrow$` in this screenshot. Don't zoom into that spot. If you recreate the text, render it as "→".
 - Left sidebar: card **#3 · L3-15 Manuscript and workspace l…** sits under the highlighted section **MANUSCRIPT AND WORKSPACE LAYOUT**, which has the 📍 pin.
@@ -101,7 +101,7 @@ The tab that's currently open shows a darker outline and a light teal fill.
 - Below that is a second rounded panel (x ≈ 432–1235, y ≈ 712 onward) containing the **raw LaTeX source in a monospace font**:
   ```
   \subsection{Manuscript and workspace layout}
-  Cowriter starts with the rendered manuscript in the center. The stepping stones
+  BeyondEditor starts with the rendered manuscript in the center. The stepping stones
   let you move through the manuscript and see review progress.
   Use \textbf{Workspace View} $\rightarrow$ \textbf{Layout} to hide or restore
   side panels while retaining your reading place. Under \textbf{Appearance},
@@ -144,7 +144,7 @@ The tab that's currently open shows a darker outline and a light teal fill.
 8. A row with a dropdown `🎯 Block Option`, a text field "Add your own question option to ke…" and a `➕ Save Option` button.
 9. **The saved question card** (with a **green left border**, x ≈ 912–1422, y ≈ 1000–1250):
    - Tags: `🎯 BLOCK`, `#1 · Reader`, `📌 Saved Option`. At the top right: `☆ Pin` and a red `✕ Unnecessary`.
-   - A **pale orange strip**: 🎯 **Refers to S1:** *"Cowriter starts with the rendered manuscript in the center."*
+   - A **pale orange strip**: 🎯 **Refers to S1:** *"BeyondEditor starts with the rendered manuscript in the center."*
    - A 🔊 speaker icon, then the **question in large bold serif**: **"What does the stepping-stone row tell a first-time reader?"**
    - An answer box containing the researcher's own words: *"Each marker represents a passage and shows its review status."* There's a 🎤 dictation button beside it.
    - Footer: `Read beside manuscript` · `✓ Answered & Saved` (green text) · **`💾 Save & Log Answer`**.
@@ -200,11 +200,11 @@ The tab that's currently open shows a darker outline and a light teal fill.
 2. Status row: a green pill **● Local vLLM Online**, a dropdown `vLLM ▾`, a dropdown `qwen2.5:1.5b ▾`, and a **`↻ Ping`** button.
 3. **A card: "5. Model Connection (Switch Local vLLM & VS Code GitHub Copilot)"**
    - Two status pills: green **Local model: Online** and grey **VS Code Copilot: Offline**.
-   - "Run Cowriter: Authorize & Test GitHub Copilot Bridge in VS Code and allow access."
+   - "Run BeyondEditor: Authorize & Test GitHub Copilot Bridge in VS Code and allow access."
    - **Active LLM Backend:** dropdown `Local model (Ollama, vLLM, or LM Studio)`
    - **Quick-Select Detected Model:** `qwen2.5:1.5b`
    - **OpenAI-Compatible Base URL (Local vLLM):** `http://127.0.0.1:11434/v1` (this is localhost, meaning the user's own machine)
-   - **vLLM API Key (optional; required for shared servers):** placeholder "Leave blank for local/unauthenticated vLLM". Note below it: "Stored in your private Cowriter state and never sent back to the browser."
+   - **vLLM API Key (optional; required for shared servers):** placeholder "Leave blank for local/unauthenticated vLLM". Note below it: "Stored in your private BeyondEditor state and never sent back to the browser."
    - **Model ID (Detected: qwen2.5:1.5b):** `qwen2.5:1.5b`
    - **Routine model (grammar, compile fixes, voice polish):** `auto`. Small note: "For Copilot, auto tries GPT-4o mini, then Claude Haiku 5.5 or 4.5…"
    - **Quality mode:** `Fast (normal budget)`
@@ -263,11 +263,11 @@ As each card appears, a thin line connects it to the word it challenges in the s
 
 **V:** The cards fade. The 🌱 sprout icon grows in the centre (a short animation: seed, then two leaves). The title appears in large serif type:
 
-**T:** **Cowriter Studio**
+**T:** **BeyondEditor Studio**
 **T (smaller, beneath):** *Think critically. Write independently.*
 **T (small caption):** An open-source workspace for scientific writing, critical review and manuscript preparation.
 
-**N:** "This is Cowriter Studio. Think critically. Write independently."
+**N:** "This is BeyondEditor Studio. Think critically. Write independently."
 
 **S:** Music swells slightly, then settles.
 
@@ -282,7 +282,7 @@ As each card appears, a thin line connects it to the word it challenges in the s
 4. Pan to the **navigation row**. Highlight `Block 3 of 13` and `Reviewed today: 0 / 5`.
 5. Pull back down to the **bottom action strip** and highlight `Save`, `Needs work` and **`Mark reviewed →`**. Animate a small status chip beside it changing from `unreviewed` to `needs_work` to **`verified`** (grey to amber to green).
 
-**N:** "Cowriter puts your manuscript at the centre, typeset like the paper it will become. On the left, an outline of every passage and its review status. Move block by block, and when a passage is ready, mark it. Unreviewed, needs work, verified. Your progress is always visible."
+**N:** "BeyondEditor puts your manuscript at the centre, typeset like the paper it will become. On the left, an outline of every passage and its review status. Move block by block, and when a passage is ready, mark it. Unreviewed, needs work, verified. Your progress is always visible."
 
 **T (lower third):** *Works directly with your existing LaTeX files.*
 
@@ -294,7 +294,7 @@ As each card appears, a thin line connects it to the word it challenges in the s
 
 **V:** On the left, a stylised Jupyter notebook: three cells with an orange `In [ ]:` gutter, one showing a small line plot and one showing a small table. An arrow sweeps right. On the right, the same plot and table appear inside a typeset LaTeX page with a caption ("Figure 1") and an equation. A small label on the arrow reads `notebook_to_latex.py`. A banner briefly appears: *"Uses saved outputs. No re-running the analysis."*
 
-**N:** "Started in a Jupyter notebook? Cowriter converts its saved outputs into an editable LaTeX project. It brings over your figures, tables and code without rerunning anything. Then follow a result from the figure that shows it, to the equation that explains it, to the claim you make in your discussion."
+**N:** "Started in a Jupyter notebook? BeyondEditor converts its saved outputs into an editable LaTeX project. It brings over your figures, tables and code without rerunning anything. Then follow a result from the figure that shows it, to the equation that explains it, to the claim you make in your discussion."
 
 On "figure, equation, claim", three small icons light up in sequence (chart, then Σ, then speech bubble) connected by a line.
 
@@ -309,7 +309,7 @@ On "figure, equation, claim", three small icons light up in sequence (chart, the
 4. Show a cursor clicking into the source panel. Animate a small edit (for example, typing ", quickly" after "move through the manuscript"). The same words then appear in the rendered panel above.
 5. Highlight **`Undo`** and **`↺ Reset to Original Snapshot`** (top right of the source panel).
 
-**N:** "Select Edit, and the passage opens with its exact LaTeX source beneath a live preview. Change the source and watch the typeset text follow. Every edit can be undone, or reset to the original snapshot. You keep using VS Code, Overleaf or any editor you like. Cowriter works on the same files."
+**N:** "Select Edit, and the passage opens with its exact LaTeX source beneath a live preview. Change the source and watch the typeset text follow. Every edit can be undone, or reset to the original snapshot. You keep using VS Code, Overleaf or any editor you like. BeyondEditor works on the same files."
 
 **T (lower third):** *Core editing works without any AI account.*
 
@@ -323,8 +323,8 @@ On "figure, equation, claim", three small icons light up in sequence (chart, the
 3. Push in on the **perspective chips**. Light them up one by one: `Advisor` → `Harsh Critic` → `Positive + Clarify` → `Reader` → `Student` → `Editor` → `Personalized`. As each lights, flash a tiny emoji above it (🧑‍🏫 😈 🌟 📖 🎓 ✒️).
 4. Highlight the **"Your review prompt"** box. Show the placeholder *"For example: Ask what evidence supports my main claim."* animating as if typed.
 5. Pan down (vertical scroll of the tall image) to the **saved question card** with the green left border. This is the key moment:
-   - Highlight the orange strip **"Refers to S1: 'Cowriter starts with the rendered manuscript in the center.'"**
-   - Simultaneously, in the manuscript column on the left, highlight **that same sentence** ("Cowriter starts with the rendered manuscript in the center.", about x 277–695, y ≈ 408) with a matching soft orange background. Draw a curved line connecting the two highlights.
+   - Highlight the orange strip **"Refers to S1: 'BeyondEditor starts with the rendered manuscript in the center.'"**
+   - Simultaneously, in the manuscript column on the left, highlight **that same sentence** ("BeyondEditor starts with the rendered manuscript in the center.", about x 277–695, y ≈ 408) with a matching soft orange background. Draw a curved line connecting the two highlights.
    - Zoom on the bold question: **"What does the stepping-stone row tell a first-time reader?"**
    - Show the answer being typed in the researcher's own words: *"Each marker represents a passage and shows its review status."*
    - The cursor clicks **`💾 Save & Log Answer`**. A small green tick appears next to `✓ Answered & Saved`.
@@ -348,7 +348,7 @@ On "figure, equation, claim", three small icons light up in sequence (chart, the
 5. Highlight **"Your Verified Summary"** with the placeholder "Write a 1-2 sentence takeaway in your own words…", and the checkbox **Citation is accurate**.
 6. Pan down to **Papers worth reading**. Highlight the sentence "*No AI writing: you read the paper and decide.*" Then highlight the **OpenAlex / Crossref** search field.
 
-**N:** "Every citation is checked against your bibliography. Here is the entry, with its authors, its journal and its DOI. Verify it against the real abstract, then summarise it in your own words. Need more reading? Cowriter suggests related papers from your own literature lists, or searches OpenAlex and Crossref. No AI writing. You read the paper, and you decide."
+**N:** "Every citation is checked against your bibliography. Here is the entry, with its authors, its journal and its DOI. Verify it against the real abstract, then summarise it in your own words. Need more reading? BeyondEditor suggests related papers from your own literature lists, or searches OpenAlex and Crossref. No AI writing. You read the paper, and you decide."
 
 ---
 
@@ -358,7 +358,7 @@ On "figure, equation, claim", three small icons light up in sequence (chart, the
 1. Cross-dissolve to **IMG-5**. Highlight the green pill **● Local vLLM Online** and the **`↻ Ping`** button.
 2. Push in on the **Model Connection** card. Highlight **Active LLM Backend: Local model (Ollama, vLLM, or LM Studio)**.
 3. Highlight the base URL **`http://127.0.0.1:11434/v1`**. Overlay a tiny laptop icon with the label *"your machine"*.
-4. Highlight the note "*Stored in your private Cowriter state and never sent back to the browser.*"
+4. Highlight the note "*Stored in your private BeyondEditor state and never sent back to the browser.*"
 5. Overlay an animated column of backend options sliding past, as clean pills: **Ollama (default, local)** · **OpenRouter** · **Continue with ChatGPT (experimental)** · **GitHub Copilot Bridge** · **Local vLLM / LM Studio / HPC cluster**.
 6. Briefly highlight the **Persistent Chapter Q&A Log** card at the bottom, showing that history lives in a plain Markdown file.
 
@@ -372,14 +372,14 @@ On "figure, equation, claim", three small icons light up in sequence (chart, the
 
 **V:** A clean light background. Animate the five badges dropping into a centred row, one by one: **Python 3.12+**, **LaTeX · TeX Live**, **CI passing**, **core · python stdlib only**, **AGPL-3.0 | Apache-2.0**. Beneath them, a dark rounded terminal box types out a shortened quickstart:
 ```
-git clone https://github.com/daveabiy/cowriter.git
-cd cowriter
-COWRITER_PROJECT="$PWD/demo" ./run.sh --fg
+git clone https://github.com/daveabiy/beyondeditor.git
+cd beyondeditor
+BEYONDEDITOR_PROJECT="$PWD/demo" ./run.sh --fg
 ```
 followed by a line: `→ http://127.0.0.1:8765`.
 Beside it, a small Windows logo with the label **"Windows preview available"** (in smaller text: *unsigned preview · SHA-256 checksums on GitHub Releases*).
 
-**N:** "Cowriter is open source, runs on the Python standard library, and comes with a demo project to explore. A Windows preview is available, too."
+**N:** "BeyondEditor is open source, runs on the Python standard library, and comes with a demo project to explore. A Windows preview is available, too."
 
 ---
 
@@ -390,11 +390,11 @@ Beside it, a small Windows logo with the label **"Windows preview available"** (
 
 The changed parts glow briefly in teal. Then fade to the 🌱 logo and title.
 
-**T:** **Cowriter Studio**
+**T:** **BeyondEditor Studio**
 **T:** *Think critically. Write independently.*
-**T (small):** github.com/daveabiy/cowriter
+**T (small):** github.com/daveabiy/beyondeditor
 
-**N:** "Better scientific writing begins with better questions. Cowriter Studio. Think critically. Write independently."
+**N:** "Better scientific writing begins with better questions. BeyondEditor Studio. Think critically. Write independently."
 
 **S:** Music resolves on a final soft chord. Fade to white.
 
@@ -406,14 +406,14 @@ The changed parts glow briefly in teal. Then fade to the 🌱 logo and title.
 
 1. Every scientific paper is full of sentences like this one. It sounds confident. But what would a careful reader need to know before believing it?
 2. A mechanism. A statistical test. A definition. A fair comparison. A number. Five perspectives, five questions, and none of them rewrites the sentence. They make you think about it.
-3. This is Cowriter Studio. Think critically. Write independently.
-4. Cowriter puts your manuscript at the centre, typeset like the paper it will become. On the left, an outline of every passage and its review status. Move block by block, and when a passage is ready, mark it. Unreviewed, needs work, verified. Your progress is always visible.
-5. Started in a Jupyter notebook? Cowriter converts its saved outputs into an editable LaTeX project. It brings over your figures, tables and code without rerunning anything. Then follow a result from the figure that shows it, to the equation that explains it, to the claim you make in your discussion.
-6. Select Edit, and the passage opens with its exact LaTeX source beneath a live preview. Change the source and watch the typeset text follow. Every edit can be undone, or reset to the original snapshot. You keep using VS Code, Overleaf or any editor you like. Cowriter works on the same files.
+3. This is BeyondEditor Studio. Think critically. Write independently.
+4. BeyondEditor puts your manuscript at the centre, typeset like the paper it will become. On the left, an outline of every passage and its review status. Move block by block, and when a passage is ready, mark it. Unreviewed, needs work, verified. Your progress is always visible.
+5. Started in a Jupyter notebook? BeyondEditor converts its saved outputs into an editable LaTeX project. It brings over your figures, tables and code without rerunning anything. Then follow a result from the figure that shows it, to the equation that explains it, to the claim you make in your discussion.
+6. Select Edit, and the passage opens with its exact LaTeX source beneath a live preview. Change the source and watch the typeset text follow. Every edit can be undone, or reset to the original snapshot. You keep using VS Code, Overleaf or any editor you like. BeyondEditor works on the same files.
 7. Now open AI Review. Choose a perspective. Your advisor. A harsh critic. A curious student. An editor. Or write your own instructions. The model doesn't write for you. It asks questions, and each one points to an exact sentence in your manuscript. Here it asks: what does the stepping-stone row tell a first-time reader? The answer is yours, in your own words. Questions and answers are saved to a separate file outside your LaTeX folder, so your manuscript stays exactly as you wrote it.
-8. Every citation is checked against your bibliography. Here is the entry, with its authors, its journal and its DOI. Verify it against the real abstract, then summarise it in your own words. Need more reading? Cowriter suggests related papers from your own literature lists, or searches OpenAlex and Crossref. No AI writing. You read the paper, and you decide.
+8. Every citation is checked against your bibliography. Here is the entry, with its authors, its journal and its DOI. Verify it against the real abstract, then summarise it in your own words. Need more reading? BeyondEditor suggests related papers from your own literature lists, or searches OpenAlex and Crossref. No AI writing. You read the paper, and you decide.
 9. Choose the AI model that suits your work. Run a small model privately on your own machine with Ollama, vLLM or LM Studio. Use a shared GPU cluster. Or connect a cloud provider through OpenRouter or GitHub Copilot. Switch at any time without restarting. You decide where your words go.
-10. Cowriter is open source, runs on the Python standard library, and comes with a demo project to explore. A Windows preview is available, too.
-11. Better scientific writing begins with better questions. Cowriter Studio. Think critically. Write independently.
+10. BeyondEditor is open source, runs on the Python standard library, and comes with a demo project to explore. A Windows preview is available, too.
+11. Better scientific writing begins with better questions. BeyondEditor Studio. Think critically. Write independently.
 
 *(About 560 words, or about 4 minutes at 140 words per minute.)*

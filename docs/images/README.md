@@ -1,4 +1,4 @@
-# Cowriter Studio UI Screenshots & Assets
+# BeyondEditor Studio UI Screenshots & Assets
 
 The `current-*.png` screenshots show the running bundled demo. The [main
 README](../../README.md), [user guide](../README.md), and [demo

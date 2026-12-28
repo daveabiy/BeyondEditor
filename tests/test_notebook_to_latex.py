@@ -8,7 +8,7 @@ import unittest
 import zlib
 from pathlib import Path
 
-from cowriter.notebook_to_latex import convert_notebook
+from beyondeditor.notebook_to_latex import convert_notebook
 
 
 def _png() -> str:

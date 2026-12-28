@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cowriter Studio • Workspace 2.0 preview</title>
+<title>BeyondEditor Studio • Workspace 2.0 preview</title>
 <style>
 *{box-sizing:border-box}body{--paper:#fffefa;--ink:#243539;--soft:#f4f6f5;--rule:#dfe6e2;--teal:#08685f;--tint:#dff2ec;color:var(--ink);background:var(--paper);font:14px/1.6 system-ui;margin:0;height:100dvh;display:flex;flex-direction:column}body.dark{--paper:#192428;--ink:#e0eae7;--soft:#132023;--rule:#354549;--teal:#86ded1;--tint:#224540}
 header,footer,nav{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
@@ -8,7 +8,7 @@ b,small,h5{color:var(--teal)}small,h5{letter-spacing:.11em;font:600 11px system-
 #side{width:345px;border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:12px}#side nav{padding:0 0 10px;gap:0}#side button{width:auto;font-size:13px}#thread{flex:1}#side input{padding:14px;background:var(--paper);width:100%;border:1px solid var(--rule)}
 #drawer{resize:vertical;overflow:auto;padding:12px 5%;height:130px;max-height:40vh;border-top:1px solid var(--rule)}footer{border-top:1px solid var(--rule);font-size:13px}#voice{background:var(--teal);color:var(--paper)}pre{white-space:pre-wrap;padding:24px}dialog{border:none;box-shadow:0 8px 60px #1234;width:440px;background:var(--paper);color:var(--ink)}[hidden]{display:none!important}@media(max-width:940px){#outline{display:none}#side{position:absolute;right:0;max-width:88vw;height:65vh;box-shadow:0 6px 22px #1233}}
 </style>
-<header><b>◈ &nbsp; Cowriter Studio</b>　/　Synthetic thesis　/　Chapter 2 <small class="push">INTERACTIVE PREVIEW</small><button onclick="palette.showModal()">⌕ Commands</button><select id="layouts"></select><button onclick="document.body.classList.toggle('dark')">◐</button></header>
+<header><b>◈ &nbsp; BeyondEditor Studio</b>　/　Synthetic thesis　/　Chapter 2 <small class="push">INTERACTIVE PREVIEW</small><button onclick="palette.showModal()">⌕ Commands</button><select id="layouts"></select><button onclick="document.body.classList.toggle('dark')">◐</button></header>
 <main><nav id="rail"></nav><aside id="outline"></aside>
 <section><nav id="tabs"></nav><article id="paper"><small>CHAPTER 2　 /　 FORWARD MODEL</small><h1>Phase–attenuation coupling</h1>The attenuation is tied to the phase magnitude through a spatially varying ratio.
 <blockquote>A(x, y) = ρ(x, y) |φ(x, y)|</blockquote>
@@ -25,7 +25,7 @@ function show(k){el('side').hidden=false;el('thread').textContent=notes[k];activ
 function active(id,k){for(const b of el(id).children)b.classList.toggle('on',b.textContent===k)}
 function tab(k){el('source').hidden=k!=='LaTeX';el('paper').hidden=k==='LaTeX';el('paper').style.boxShadow=k==='PDF'?'0 0 24px #1232':'';active('tabs',k)}
 function drawer(k,t){el('drawer').hidden=!k;el('drawer').textContent=t||k;active('consoleTabs',k)}
-function simulate(){show('Explain');drawer('Transcript','You · Explain this equation.     Cowriter · '+notes.Explain)}
+function simulate(){show('Explain');drawer('Transcript','You · Explain this equation.     BeyondEditor · '+notes.Explain)}
 function command(t){if(/latex/i.test(t))tab('LaTeX');else if(/changes/i.test(t))drawer('Changes',notes.Agent);else simulate()}
 el('ask').onkeydown=e=>{if(e.key==='Enter'){command(e.target.value);e.target.value=''}};
 for(const [id,items,fn] of [['tabs',['Manuscript','LaTeX','PDF'],tab],['tools',Object.keys(notes),show],['consoleTabs',['Problems','Tasks','Transcript','Changes','×'],k=>drawer(k==='×'?'':k,({Problems:'1 unresolved reference · Eq. 2.14',Tasks:'Check the normalization assumption',Transcript:'Start a simulated voice turn.',Changes:notes.Agent})[k])]]) for(const k of items){node(id,k,()=>fn(k));node('palette',k,()=>fn(k))}

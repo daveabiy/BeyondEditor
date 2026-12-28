@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {localCandidates, serialize} = require('../cowriter/writing-calendar.js');
+const {localCandidates, serialize} = require('../beyondeditor/writing-calendar.js');
 
 process.env.TZ = 'America/New_York';
 assert.throws(() => localCandidates('2026-02-30','09:15'), /valid date/);
@@ -38,7 +38,7 @@ function parse(source) {
 const calendar = parse(plain);
 const entry = calendar.VEVENT;
 assert.equal(calendar.VERSION,'2.0');
-assert.match(calendar.PRODID,/Cowriter/);
+assert.match(calendar.PRODID,/BeyondEditor/);
 assert.equal(entry.DTSTAMP,'20261030T124512Z');
 assert.equal(entry.DTSTART,'20261101T053000Z');
 assert.equal(entry.DTEND,'20261101T070000Z');

@@ -1,4 +1,4 @@
-from cowriter import doctor
+from beyondeditor import doctor
 
 
 def test_doctor_checks_demo_without_writing_or_leaking_settings(tmp_path, monkeypatch, capsys):
@@ -7,7 +7,7 @@ def test_doctor_checks_demo_without_writing_or_leaking_settings(tmp_path, monkey
     (project / "main.tex").write_text(r"\documentclass{article}")
     (project / "section.tex").write_text(r"\section{Intro}")
     state = tmp_path / "state"
-    monkeypatch.setenv("COWRITER_HOME", str(state))
+    monkeypatch.setenv("BEYONDEDITOR_HOME", str(state))
     monkeypatch.setenv("LLM_PROVIDER", "secret-value")
     monkeypatch.setenv("LLM_BASE_URL", "https://user:other-secret@example.com/v1")
     monkeypatch.setattr(doctor, "check_port", lambda port: (True, "available"))

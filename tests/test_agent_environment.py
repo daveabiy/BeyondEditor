@@ -93,8 +93,13 @@ def test_site_tools(manuscript, monkeypatch):
                 def enable(level):
                     page.click("#toolsBtn")
                     page.click("#navAgent")
+                    pw.expect(editor).to_be_visible()
+                    # The workspace opens in assistant mode; choose the host under test.
+                    page.select_option("#agentMode", "site")
                     page.select_option("#agentScope",str(level))
                     page.click("#agentConnect")
+                    pw.expect(page.locator("#agentStatus")).to_have_text(
+                        f"{2 if level == 1 else 12} tools enabled for this session.")
                     page.wait_for_function(f"() => tools.size === {2 if level == 1 else 12}")
                     page.click("#agentClose")
                 def raw(name, **args):
@@ -185,7 +190,7 @@ def test_site_tools(manuscript, monkeypatch):
                 pw.expect(page.locator("#agentAsk")).to_be_enabled()
                 assert packets[-1]["history"][0]["answer"] == "Synthetic response"
                 assert page.evaluate("tools.size") == 0
-                page.evaluate("window.CowriterAgent.setProject(null)")
+                page.evaluate("window.BeyondEditorAgent.setProject(null)")
                 assert page.locator("#agentMessages").text_content() == ""
                 assert page.evaluate("tools.size") == 0
                 assert not errors,errors

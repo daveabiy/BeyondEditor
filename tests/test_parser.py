@@ -1,18 +1,18 @@
-"""Comprehensive Unit Tests for Cowriter's Lossless LaTeX Parser and Document Graph."""
+"""Comprehensive Unit Tests for BeyondEditor's Lossless LaTeX Parser and Document Graph."""
 
 import tempfile
 from pathlib import Path
 import pytest
 
-from cowriter.parser.ast import Block, DocumentGraph
-from cowriter.parser.tokenizer import (
+from beyondeditor.parser.ast import Block, DocumentGraph
+from beyondeditor.parser.tokenizer import (
     extract_balanced_group,
     extract_macro_call,
     find_all_macro_calls,
     is_escaped,
     split_comment,
 )
-from cowriter.parser.extractor import (
+from beyondeditor.parser.extractor import (
     extract_caption,
     extract_citations,
     extract_graphics,
@@ -21,9 +21,9 @@ from cowriter.parser.extractor import (
     extract_refs,
     extract_subpanels,
 )
-from cowriter.parser.segmenter import segment_lines
-from cowriter.parser.bib import parse_bibtex
-from cowriter.parser.resolver import build_document_graph, parse_tex_file_blocks
+from beyondeditor.parser.segmenter import segment_lines
+from beyondeditor.parser.bib import parse_bibtex
+from beyondeditor.parser.resolver import build_document_graph, parse_tex_file_blocks
 
 
 def test_is_escaped():

@@ -47,18 +47,18 @@ and the manuscript scroll position. Keep the studio usable at narrow widths.
 
 ### Exact implementation entry points
 
-- `cowriter/index.html`: `renderFigureProjection`, `loadVisibleFigurePreviews`,
+- `beyondeditor/index.html`: `renderFigureProjection`, `loadVisibleFigurePreviews`,
   `initializeInlineFigure`, and `figurePanelDescriptions` project LaTeX figures.
   `adjustFigZoom`, `onFigStageWheel`, `onFigStageMouseDown`,
   `onFigStageMouseMove`, `onFigStageKey`, `selectFigureImageIdx`, and
   `renderFigureLightbox` implement shared inspection controls.
-- `cowriter/server.py`: `resolve_figure_files` and `render_figure_preview`
+- `beyondeditor/server.py`: `resolve_figure_files` and `render_figure_preview`
   resolve source-relative assets and compile local vector/procedural previews.
   Multiple supplied image assets are returned as selectable panels, without AI.
-- `cowriter/calm.css`: manuscript figure, inspection toolbar, question margin,
+- `beyondeditor/calm.css`: manuscript figure, inspection toolbar, question margin,
   and responsive studio styles.
-- `cowriter/index.html`: `exactQuestionSentence` and `renderReadingMargin`
-  anchor local questions conservatively. `cowriter/calm.js` owns answer recovery
+- `beyondeditor/index.html`: `exactQuestionSentence` and `renderReadingMargin`
+  anchor local questions conservatively. `beyondeditor/calm.js` owns answer recovery
   and revision-checked saving; do not introduce a second answer store.
 - `demo/ch2_Body/main.tex`: the stepping-stones example question and two
   supplied screenshots in `fig:inspection-demo` teach these interactions.
@@ -78,7 +78,7 @@ those specific scientific images separately when they are supplied.
 
 ## Objective
 
-Refine the current manuscript-first Cowriter implementation, rather than replacing
+Refine the current manuscript-first BeyondEditor implementation, rather than replacing
 it. Keep the rendered manuscript as the primary writing surface while making AI
 review, context, citations, source, and PDF workflows easy to distinguish.
 Restore the missing color choices, use the lower workspace more effectively,
@@ -131,7 +131,7 @@ article. Do not import its stylesheet wholesale or reproduce its page layout.
   the title exercise or opening paragraph below the first viewport.
 
 Implement this treatment through the existing manuscript styling in
-`cowriter/calm.css` and directly dependent rules in `cowriter/index.html`.
+`beyondeditor/calm.css` and directly dependent rules in `beyondeditor/index.html`.
 Scope selectors to the manuscript and its related tools; avoid global article,
 paragraph or figure overrides that accidentally restyle menus and the PDF viewer.
 
@@ -157,7 +157,7 @@ navigation, source and table fixes:
 - Hide side panels must also release any optional margin-note column, while
   preserving access through inline disclosures and existing primary tools.
 
-The table styling below is a Cowriter adaptation of these information-design
+The table styling below is a BeyondEditor adaptation of these information-design
 principles; the reference page does not supply a LaTeX table renderer.
 
 ## 1. Start from the actual implementation
@@ -166,16 +166,16 @@ Use these verified entry points, checking their current definitions before editi
 
 | Area | Current location |
 | --- | --- |
-| Header, Workspace View menu, card footer, inspector tabs | `cowriter/index.html` |
-| Palette persistence and selection | `setFocusTheme`, `toggleTheme`, `focusThemeSelect` in `cowriter/index.html` |
-| Legacy palette styles | `body.spotlight-focus[data-focus-theme=...]` rules in `cowriter/index.html` |
-| Current reduced-controls toggle | `toggleZenMode` in `cowriter/index.html`; `.manuscript-first.calm-mode` in `cowriter/calm.css` |
+| Header, Workspace View menu, card footer, inspector tabs | `beyondeditor/index.html` |
+| Palette persistence and selection | `setFocusTheme`, `toggleTheme`, `focusThemeSelect` in `beyondeditor/index.html` |
+| Legacy palette styles | `body.spotlight-focus[data-focus-theme=...]` rules in `beyondeditor/index.html` |
+| Current reduced-controls toggle | `toggleZenMode` in `beyondeditor/index.html`; `.manuscript-first.calm-mode` in `beyondeditor/calm.css` |
 | Tool routing and PDF return position | `setInspector`, `setPartnerSubTab`, `toggleInspector`, `closePdf` |
 | AI review, related passages, figure analysis, planning and model settings | `renderPartnerInspector` and its `partnerSubTab` branches |
 | Reading projection and source edits | `latexToReadableHtml`, `renderInteractiveProseHtml`, `latexCommands`, `onEditorInput`, `getEffectiveCurrentTex` |
 | Passage navigation and classification | `renderSteppingStones`, `renderOutline`, `applyFilter`, `renderContextCards` |
-| Recovery, answers, saved preferences and rendering wrappers | `cowriter/calm.js`, especially `RefinerUX.install` |
-| Source segmentation and grouped review spans | `cowriter/parser/segmenter.py`, `cowriter/journal_blocks.py`, `parse_tex_into_blocks` in `cowriter/server.py` |
+| Recovery, answers, saved preferences and rendering wrappers | `beyondeditor/calm.js`, especially `RefinerUX.install` |
+| Source segmentation and grouped review spans | `beyondeditor/parser/segmenter.py`, `beyondeditor/journal_blocks.py`, `parse_tex_into_blocks` in `beyondeditor/server.py` |
 | Demo table and figure | `demo/ch2_Body/main.tex`, particularly `tab:samples` and `fig:peak` |
 | Relevant existing regression tests | `tests/test_calm.cjs`, `tests/test_manuscript.cjs`, `tests/test_demo.py`, `tests/test_journal_blocks.py`, `tests/test_journal_integration.py` |
 
@@ -519,7 +519,7 @@ First capture the current state; then implement in coherent stages:
 5. Regression tests, demo/documentation updates and screenshots
 
 Use a disposable demo copy. The normal launcher has an existing cross-instance
-cleanup issue: starting another instance can terminate other Cowriter processes.
+cleanup issue: starting another instance can terminate other BeyondEditor processes.
 Do not run competing launchers on a shared environment without isolating that
 behavior. Do not quietly expand this UI task into a launcher rewrite.
 

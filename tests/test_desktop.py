@@ -6,7 +6,7 @@ from urllib.request import build_opener, HTTPCookieProcessor, ProxyHandler, Requ
 
 import pytest
 
-from cowriter.desktop.runtime import Profile, ROOT
+from beyondeditor.desktop.runtime import Profile, ROOT
 
 
 def isolate(monkeypatch, tmp_path):
@@ -33,7 +33,7 @@ def test_desktop_session(monkeypatch, tmp_path):
     isolate(monkeypatch, tmp_path)
     monkeypatch.setenv("PYTHONPATH", str(ROOT))
     subprocess.run([sys.executable, "-c", """
-from cowriter.desktop.launcher import Profile, serve
+from beyondeditor.desktop.launcher import Profile, serve
 from urllib.request import build_opener, ProxyHandler, HTTPCookieProcessor, Request
 from urllib.error import HTTPError
 with serve(Profile()) as (server, url):
@@ -58,13 +58,13 @@ assert server.fileno() == -1
 def test_trusted_windows_pdf_session(monkeypatch, tmp_path):
     pdf = pytest.importorskip("pymupdf")
     import server as app
-    from cowriter.desktop.launcher import serve
+    from beyondeditor.desktop.launcher import serve
 
     isolate(monkeypatch, tmp_path)
     profile = Profile()
     monkeypatch.setattr(app, "_DATA_BASE", profile.data / "projects")
     monkeypatch.setattr(app, "DEMO_DIR", profile.demo)
-    monkeypatch.setattr(app, "REFINER_DIR", ROOT / "cowriter")
+    monkeypatch.setattr(app, "REFINER_DIR", ROOT / "beyondeditor")
     monkeypatch.setattr(profile, "configure", lambda: None)
     with pdf.open() as sample:
         sample.new_page().insert_text((60, 70), "Original sentence.")

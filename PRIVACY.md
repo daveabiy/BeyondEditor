@@ -1,15 +1,15 @@
-# Cowriter Studio privacy notice
+# BeyondEditor Studio privacy notice
 
 15 December 2026 · Windows desktop preview 0.4.1.dev0
 
-You can edit a local manuscript and convert saved notebook outputs without creating a Cowriter account. The desktop app runs a server on your computer's loopback interface. Cowriter has no built-in usage analytics or automatic crash reporting in this preview.
+You can edit a local manuscript and convert saved notebook outputs without creating a BeyondEditor account. The desktop app runs a server on your computer's loopback interface. BeyondEditor has no built-in usage analytics or automatic crash reporting in this preview.
 
 ## What stays on the computer
 
 * Saving edits changes your selected project. Notebook conversion creates files in the chosen destination. Files on shared drives or in cloud-synced folders follow that service's access and sync settings.
-* The app records the last project path, setup choices and window size under `%APPDATA%\Cowriter Studio`. The writable example, project state, backups, writing tasks, review history, logs and build files are under `%LOCALAPPDATA%\Cowriter Studio`. Logs and backups can contain paths and document text.
-* Optional sign-in can store tokens on disk. OpenRouter keys can be kept in project state outside the manuscript. ChatGPT profiles default to `~/.config/cowriter/chatgpt` unless configured otherwise. The interface can save an Overleaf token in web storage. Do not rely on Windows Credential Manager or encrypted storage in this preview. Use a private computer account.
-* The source/browser edition also uses browser storage for drafts and preferences and normally keeps project state under `~/.cowriter`. Browser recovery data may be unavailable after a desktop restart. The optional History timeline stores recent event names, timestamps, relative source locations and content hashes per project in browser storage. Clear History in the workspace or clear browser storage to remove it. See [workspace history](docs/workspace-v2.md#reading-and-history) for its limits.
+* The app records the last project path, setup choices and window size under `%APPDATA%\BeyondEditor Studio`. The writable example, project state, backups, writing tasks, review history, logs and build files are under `%LOCALAPPDATA%\BeyondEditor Studio`. Logs and backups can contain paths and document text.
+* Optional sign-in can store tokens on disk. OpenRouter keys can be kept in project state outside the manuscript. ChatGPT profiles default to `~/.config/beyondeditor/chatgpt` unless configured otherwise. The interface can save an Overleaf token in web storage. Do not rely on Windows Credential Manager or encrypted storage in this preview. Use a private computer account.
+* The source/browser edition also uses browser storage for drafts and preferences and normally keeps project state under `~/.beyondeditor`. Browser recovery data may be unavailable after a desktop restart. The optional History timeline stores recent event names, timestamps, relative source locations and content hashes per project in browser storage. Clear History in the workspace or clear browser storage to remove it. See [workspace history](docs/workspace-v2.md#reading-and-history) for its limits.
 
 ## Connections and controls
 
@@ -25,6 +25,6 @@ GitHub handles release downloads. Windows, WebView2 and other installed software
 
 ## Removing data and reporting concerns
 
-Save your work, disconnect providers and revoke credentials at the provider. Close Cowriter before deleting local state. Uninstalling leaves your projects and profile in place. Copy the example and any backups you want to keep before removing the directories above. Clear browser storage separately where applicable. Removing local files does not delete copies held by third parties.
+Save your work, disconnect providers and revoke credentials at the provider. Close BeyondEditor before deleting local state. Uninstalling leaves your projects and profile in place. Copy the example and any backups you want to keep before removing the directories above. Clear browser storage separately where applicable. Removing local files does not delete copies held by third parties.
 
-For a suspected data exposure, use [GitHub private vulnerability reporting](https://github.com/daveabiy/cowriter/security/advisories/new) if enabled. Never post credentials, private manuscripts or unredacted logs in a public issue.
+For a suspected data exposure, use [GitHub private vulnerability reporting](https://github.com/daveabiy/beyondeditor/security/advisories/new) if enabled. Never post credentials, private manuscripts or unredacted logs in a public issue.

@@ -1,4 +1,4 @@
-"""Offline security regression tests for Cowriter Studio."""
+"""Offline security regression tests for BeyondEditor Studio."""
 import io
 import json
 import os
@@ -12,7 +12,7 @@ from unittest.mock import patch
 import action_layer
 import llm_diag
 import server as app
-from cowriter.parser.resolver import resolve_include_path
+from beyondeditor.parser.resolver import resolve_include_path
 
 
 class SecurityTests(unittest.TestCase):
@@ -226,7 +226,7 @@ class SecurityTests(unittest.TestCase):
             return app.subprocess.CompletedProcess(cmd, 0, "Compiled", "")
 
         with patch.object(app.shutil, "which", side_effect=lambda name: f"/usr/bin/{name}"), \
-             patch.dict(os.environ, {"COWRITER_TRUSTED_COMPILE": "0"}), \
+             patch.dict(os.environ, {"BEYONDEDITOR_TRUSTED_COMPILE": "0"}), \
              patch.object(app.subprocess, "run", side_effect=fake_run):
             self.assertTrue(app.run_pdflatex_isolated("section", "paper.tex")["success"])
             source.write_text("changed EPS")
@@ -271,7 +271,7 @@ class SecurityTests(unittest.TestCase):
             return None
 
         with patch.object(app.shutil, "which", return_value="/usr/bin/bwrap"), \
-             patch.dict(os.environ, {"COWRITER_TRUSTED_COMPILE": "0"}), \
+             patch.dict(os.environ, {"BEYONDEDITOR_TRUSTED_COMPILE": "0"}), \
              patch.object(app.latex_repair, "_convert_eps", side_effect=convert):
             url, data = app._get_figure_png_and_base64("logo.eps")
             self.assertTrue(url.startswith("/api/fig_preview/"))
@@ -285,7 +285,7 @@ class SecurityTests(unittest.TestCase):
     def test_eps_figure_conversion_failure_is_reported(self):
         (self.root / "logo.eps").write_text("EPS")
         with patch.object(app.shutil, "which", return_value="/usr/bin/bwrap"), \
-             patch.dict(os.environ, {"COWRITER_TRUSTED_COMPILE": "0"}), \
+             patch.dict(os.environ, {"BEYONDEDITOR_TRUSTED_COMPILE": "0"}), \
              patch.object(app.latex_repair, "_convert_eps", return_value="Ghostscript failed"):
             with self.assertRaisesRegex(RuntimeError, "Ghostscript failed"):
                 app._get_figure_png_and_base64("logo.eps")
@@ -328,7 +328,7 @@ class SecurityTests(unittest.TestCase):
     def test_pdflatex_fails_closed_without_bwrap_unless_trusted(self):
         with patch.object(app.shutil, "which", side_effect=lambda x: None if x == "bwrap" else f"/usr/bin/{x}"), \
              patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("COWRITER_TRUSTED_COMPILE", None)
+            os.environ.pop("BEYONDEDITOR_TRUSTED_COMPILE", None)
             res = app.run_pdflatex_isolated("snippet", "", snippet_tex="x^2")
         self.assertFalse(res["success"])
         self.assertIn("bwrap", res["log"].lower())
@@ -338,7 +338,7 @@ class SecurityTests(unittest.TestCase):
             return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
 
         with patch.object(app.shutil, "which", side_effect=lambda x: None if x == "bwrap" else f"/usr/bin/{x}"), \
-             patch.dict(os.environ, {"COWRITER_TRUSTED_COMPILE": "1"}, clear=False), \
+             patch.dict(os.environ, {"BEYONDEDITOR_TRUSTED_COMPILE": "1"}, clear=False), \
              patch.object(app.subprocess, "run", side_effect=fake_run) as mock_run:
             res = app.run_pdflatex_isolated("snippet", "", snippet_tex="x^2")
         self.assertTrue(res["success"])
@@ -421,7 +421,7 @@ class SecurityTests(unittest.TestCase):
     def test_cross_project_isolation_and_private_permissions(self):
         llm_diag.record(task="test", provider="local_vllm")
         self.assertEqual(len(llm_diag.recent(5)), 1)
-        with patch.object(app, "_DATA_BASE", Path(self.tmp.name) / "cowriter_home"):
+        with patch.object(app, "_DATA_BASE", Path(self.tmp.name) / "beyondeditor_home"):
             app.set_project_root(self.root)
             self.assertEqual(llm_diag.recent(5), [])
             mode = stat.S_IMODE(app.STATE_DIR.stat().st_mode)

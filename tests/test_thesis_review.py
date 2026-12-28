@@ -19,7 +19,7 @@ def project(tmp_path, monkeypatch):
     monkeypatch.setattr(app, "STATE_FILE", tmp_path / "review.json")
     monkeypatch.setattr(app, "_thesis_review_run", None)
     monkeypatch.setattr(app, "get_effective_llm_config", lambda: {"provider": "local_vllm", "model": "test"})
-    monkeypatch.setenv("COWRITER_THESIS_REVIEW_CONTEXT_TOKENS", "2800")
+    monkeypatch.setenv("BEYONDEDITOR_THESIS_REVIEW_CONTEXT_TOKENS", "2800")
 
     def query(action="status", **fields):
         return app.thesis_review_request({"project": app.repository_id(), "action": action, **fields})
@@ -168,7 +168,7 @@ def test_project_question_export_is_opt_in_and_tracks_saved_answers(project, mon
     assert query("export")["export_result"] == {"path": app.REVIEW_EXPORT_FILE, "count": 1}
     assert query("export")["export_result"]["count"] == 1
     target.write_text("{}")
-    assert "not a Cowriter export" in query("export")["export_result"]["error"]
+    assert "not a BeyondEditor export" in query("export")["export_result"]["error"]
     assert target.read_text() == "{}"
 
 
@@ -419,8 +419,8 @@ def test_project_switch_does_not_attach_in_flight_results(project, monkeypatch, 
     release = threading.Event()
     for name in ("DATA_DIR", "STATE_DIR", "CACHE_DIR", "BUILD_DIR", "BACKUP_DIR", "LOGS_DIR", "FIG_PREVIEW_DIR", "QUESTIONS_FILE"):
         monkeypatch.setattr(app, name, getattr(app, name))
-    monkeypatch.setattr(app, "_DATA_BASE", tmp_path / "cowriter")
-    monkeypatch.setenv("COWRITER_PROJECT", "")
+    monkeypatch.setattr(app, "_DATA_BASE", tmp_path / "beyondeditor")
+    monkeypatch.setenv("BEYONDEDITOR_PROJECT", "")
     old_state = app.STATE_FILE
 
     def model(messages, **_):

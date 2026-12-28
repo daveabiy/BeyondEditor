@@ -1,11 +1,11 @@
-"""Build Cowriter's local index. Exit: 0 complete, 2 partial, 1 failed, 130 cancelled."""
+"""Build BeyondEditor's local index. Exit: 0 complete, 2 partial, 1 failed, 130 cancelled."""
 
 import argparse
 import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'cowriter'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'beyondeditor'))
 import knowledge
 
 

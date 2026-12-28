@@ -1,4 +1,4 @@
-# Cowriter knowledge graph: implementation plan
+# BeyondEditor knowledge graph: implementation plan
 
 **Status: first offline implementation, phases 0–3.** The [feasibility study](graphrag-feasibility.md) records the baseline. The [interactive research example](research-graph.html) remains a fixed-data prototype. The live browser renders a force-directed network from the saved index. The design sections below also describe future work.
 
@@ -12,7 +12,7 @@
 
 Hover or focus a passage for its full source. Drag circles to rearrange, drag the background to pan, or use the toolbar to switch to a list, fit the map, center the selection or zoom. At distant scales, file and selected labels remain visible. Zoom in or use the list to see the rest.
 
-The [renderer](../cowriter/knowledge-network.js) runs 160 stopped simulation ticks and draws straight SVG edges beneath keyboard-accessible buttons. The [local bundle](../cowriter/knowledge-vendor.min.js) includes D3 Force 3.0.0 and Lucide 0.468.0, bundled with esbuild 0.25.12 and upstream notices. Rendering requires no CDN, model or literature service. Restart an older server and reload the browser for the new queries; existing schema-3 indexes need no rebuild for this layout.
+The [renderer](../beyondeditor/knowledge-network.js) runs 160 stopped simulation ticks and draws straight SVG edges beneath keyboard-accessible buttons. The [local bundle](../beyondeditor/knowledge-vendor.min.js) includes D3 Force 3.0.0 and Lucide 0.468.0, bundled with esbuild 0.25.12 and upstream notices. Rendering requires no CDN, model or literature service. Restart an older server and reload the browser for the new queries; existing schema-3 indexes need no rebuild for this layout.
 
 ### Argument comparison
 
@@ -32,9 +32,9 @@ The equivalent command from the repository root is:
 .venv/bin/python scripts/create_kg.py --project demo/examples/research --root main.tex --offline --json
 ```
 
-Use the same project directory, relative root and profile in both interfaces. The [CLI](../scripts/create_kg.py) and [browser service](../cowriter/server.py) share the [offline engine](../cowriter/knowledge.py). Private JSON snapshots contain manuscript text under `COWRITER_HOME/knowledge` (default `~/.cowriter/knowledge`). Do not upload them. **Remove index** deletes the selected snapshot only. Refresh reuses a complete unchanged index; changed or partial inputs are reprocessed as a whole. **Rebuild** or `--rebuild` bypasses reuse. CLI build outcomes: 0 complete, 2 partial, 1 failure, 130 interrupted. `--offline` is always in effect.
+Use the same project directory, relative root and profile in both interfaces. The [CLI](../scripts/create_kg.py) and [browser service](../beyondeditor/server.py) share the [offline engine](../beyondeditor/knowledge.py). Private JSON snapshots contain manuscript text under `BEYONDEDITOR_HOME/knowledge` (default `~/.beyondeditor/knowledge`). Do not upload them. **Remove index** deletes the selected snapshot only. Refresh reuses a complete unchanged index; changed or partial inputs are reprocessed as a whole. **Rebuild** or `--rebuild` bypasses reuse. CLI build outcomes: 0 complete, 2 partial, 1 failure, 130 interrupted. `--offline` is always in effect.
 
-Static extraction does not execute TeX. Review coverage warnings and check macro-generated references manually. Limits: 512 inputs, 64 levels, 4 MiB per file and 16 MiB total, UTF-8. Stale and ambiguous passages cannot be opened as verified targets. The [browser](../cowriter/knowledge.js) keeps drafts out of requests and pauses navigation until they are saved. [Regression tests](../tests/test_knowledge.py) cover the two demos, cancellation across tabs, failed publication, stale inputs, duplicate keys and quotes, source return and mobile layout.
+Static extraction does not execute TeX. Review coverage warnings and check macro-generated references manually. Limits: 512 inputs, 64 levels, 4 MiB per file and 16 MiB total, UTF-8. Stale and ambiguous passages cannot be opened as verified targets. The [browser](../beyondeditor/knowledge.js) keeps drafts out of requests and pauses navigation until they are saved. [Regression tests](../tests/test_knowledge.py) cover the two demos, cancellation across tabs, failed publication, stale inputs, duplicate keys and quotes, source return and mobile layout.
 
 **Local measurement:** Linux x86-64, Python 3.14.4, synthetic 100-file / 5,000-passage project with repeated short prose. First progress callback 1.3 ms, cold publication 1.44 s, one-file refresh 1.02 s, peak process RSS 62 MiB. Twenty local claim traces including JSON load and freshness checks: median 66 ms, nearest-rank p95 83 ms. This excludes HTTP and rendering. Pages show at most 40 nodes. Polling is limited to visible builds. Idle CPU, larger heterogeneous projects and native desktop parity remain unmeasured. Phases 4–6 are future work.
 
@@ -101,7 +101,7 @@ On a separate 100-file synthetic workload with 5,000 passages (4,999 with math),
 
 For a separate structural check, run `.venv/bin/python scripts/evaluate_retrieval.py --local-file PATH` on a saved TeX file. Only that file is copied to an isolated temporary directory. Output is aggregate counts, not manuscript text, paths or IDs. Each paragraph is an anchor. Targets are distinct other passages with uniquely defined local labels referenced by that anchor. An anchor too large to fit is reported and excluded equally for every ranking. External dependencies are not resolved. This measures local reference retention, not scientific recall.
 
-**First release goal:** A writer opens a manuscript, chooses **Context > Knowledge graph > Build knowledge graph**, and follows a claim to the original passages that explain it. No terminal, package installation, account or internet connection is required for a user already running Cowriter. Building is a deliberate action. Opening a project, visiting Context, searching or asking a question must not trigger a build, a literature search or a model call.
+**First release goal:** A writer opens a manuscript, chooses **Context > Knowledge graph > Build knowledge graph**, and follows a claim to the original passages that explain it. No terminal, package installation, account or internet connection is required for a user already running BeyondEditor. Building is a deliberate action. Opening a project, visiting Context, searching or asking a question must not trigger a build, a literature search or a model call.
 
 ## 1. What the writer experiences
 
@@ -123,7 +123,7 @@ For a separate structural check, run `.venv/bin/python scripts/evaluate_retrieva
 | Cancelled, interrupted or failed | Concise reason and retry; previous good version still available | Retry without deleting notes or changing source files |
 | Project or root switched | Only the new scope's status and saved choice | Ignore late responses from the previous scope; never publish them into the new one |
 
-**Important distinction:** Cowriter's browser interface already has a local Python server. The button asks that server to call a library. It does not execute shell commands in the page. A standalone HTML export is a read-only snapshot; it cannot read a manuscript directory, refresh itself or make a live editor jump.
+**Important distinction:** BeyondEditor's browser interface already has a local Python server. The button asks that server to call a library. It does not execute shell commands in the page. A standalone HTML export is a read-only snapshot; it cannot read a manuscript directory, refresh itself or make a live editor jump.
 
 ### First useful journey
 
@@ -181,11 +181,11 @@ flowchart TD
 
 | Owner | Responsibility | Existing code to reuse or adapt |
 | --- | --- | --- |
-| Shared Python library | Build from explicit project, root, limits, progress and cancellation inputs. No server imports, mutable project globals, network clients or UI state. | [Root resolver](../cowriter/parser/resolver.py#L150), [review index](../cowriter/thesis_review.py#L45), [facts and links](../cowriter/manuscript_review.py#L167) |
-| Snapshot store | Project/root identity, immutable revisions, writer lock, atomic publication, freshness, cleanup and separate decisions | [Project identity](../cowriter/server.py#L469); extract shared identity logic without starting the server from the CLI |
-| QueryEngine | Local intents, lexical and exact indexes, bounded graph paths, grouping, omissions and evidence packets | [Claim trace](../cowriter/thesis_review.py#L216), [Explain grounding](../cowriter/explanation.py#L149) |
-| CLI and local server | Thin adapters around the same build and query operations. The server owns authorization, job lifecycle and request validation. | [Project graph](../cowriter/server.py#L6603), [document scope](../cowriter/server.py#L473), [background job pattern](../cowriter/server.py#L7335) |
-| Browser | Controls, progress, views, keyboard list, selection and navigation. Preserve the existing search and editor history. | [Context search](../cowriter/calm.js#L276), [source jump](../cowriter/index.html#L7772), [Explain reader](../cowriter/explanation.js) |
+| Shared Python library | Build from explicit project, root, limits, progress and cancellation inputs. No server imports, mutable project globals, network clients or UI state. | [Root resolver](../beyondeditor/parser/resolver.py#L150), [review index](../beyondeditor/thesis_review.py#L45), [facts and links](../beyondeditor/manuscript_review.py#L167) |
+| Snapshot store | Project/root identity, immutable revisions, writer lock, atomic publication, freshness, cleanup and separate decisions | [Project identity](../beyondeditor/server.py#L469); extract shared identity logic without starting the server from the CLI |
+| QueryEngine | Local intents, lexical and exact indexes, bounded graph paths, grouping, omissions and evidence packets | [Claim trace](../beyondeditor/thesis_review.py#L216), [Explain grounding](../beyondeditor/explanation.py#L149) |
+| CLI and local server | Thin adapters around the same build and query operations. The server owns authorization, job lifecycle and request validation. | [Project graph](../beyondeditor/server.py#L6603), [document scope](../beyondeditor/server.py#L473), [background job pattern](../beyondeditor/server.py#L7335) |
+| Browser | Controls, progress, views, keyboard list, selection and navigation. Preserve the existing search and editor history. | [Context search](../beyondeditor/calm.js#L276), [source jump](../beyondeditor/index.html#L7772), [Explain reader](../beyondeditor/explanation.js) |
 
 ### Proposed browser contract
 
@@ -208,7 +208,7 @@ Start with polling while visible, about once per second during a build. Stop on 
 - Capture the canonical project, root, profile, input limits and job identity at submission. Never read a newly selected global project midway through a build. A project switch detaches the UI; isolate any finishing job in its original scope. Protect publication across CLI and browser processes with a per-scope lock. A competing process can report busy and reload the published revision when available.
 - Discover reachable files from the selected root, including repeated include contexts, macro definitions and declared bibliographies. Check containment before every read, including indirect includes and symlinks. Record missing files, cycles, unsupported commands, encoding failures and size limits. No raw TeX execution. Do not scan sibling projects for evidence.
 - Capture saved source fingerprints, parser version and graph schema. Recheck inputs and include membership before publishing. If the manuscript changed during indexing, keep the previous revision, mark the attempt outdated and offer refresh. A readable root with unresolved includes may yield a labeled partial snapshot; an unreadable root or invalid graph must not replace a good one.
-- Write a temporary revision in private profile storage, validate node IDs, edge endpoints, quotes and coverage, then atomically switch the current revision. Keep long work outside [state transactions](../cowriter/server.py#L457). Check cancellation between files and phases and immediately before publication. Clean interrupted work on the next start. A parse failure, disk-full error or cancelled refresh must leave existing data usable.
+- Write a temporary revision in private profile storage, validate node IDs, edge endpoints, quotes and coverage, then atomically switch the current revision. Keep long work outside [state transactions](../beyondeditor/server.py#L457). Check cancellation between files and phases and immediately before publication. Clean interrupted work on the next start. A parse failure, disk-full error or cancelled refresh must leave existing data usable.
 - Initially rebuild the reachable graph on explicit refresh, reusing unchanged file extraction only where safe. Mark changed files on successful saves; check external changes on open, refresh, locate and evidence preview. Recompute affected cross-file links for label, bibliography, macro or include changes. A changed scope can invalidate an unchanged paragraph. Fall back to a full rebuild when dependencies are uncertain.
 
 ## 3. What gets indexed and queried

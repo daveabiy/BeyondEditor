@@ -1,4 +1,4 @@
-# Cowriter demo walkthrough
+# BeyondEditor demo walkthrough
 
 Start with the included manuscript about moving averages. You'll inspect an
 equation and a real citation, revise a claim about synthetic measurements,
@@ -22,15 +22,15 @@ paste private thesis text or private topic names into screenshots or recordings.
 ## 1. Launch a practice copy
 
 From the repository root, activate the Python environment, copy the demo
-to a temporary directory, and start Cowriter. The copy lets you edit and
+to a temporary directory, and start BeyondEditor. The copy lets you edit and
 restore files during the tutorial.
 
 ```bash
 source .venv/bin/activate
 practice_dir=$(mktemp -d)
 cp -R demo/. "$practice_dir"
-python -m cowriter.doctor --project "$practice_dir"
-COWRITER_PROJECT="$practice_dir" ./run.sh --fg
+python -m beyondeditor.doctor --project "$practice_dir"
+BEYONDEDITOR_PROJECT="$practice_dir" ./run.sh --fg
 ```
 
 If you haven't created `.venv` yet, start with the
@@ -168,7 +168,7 @@ for a short preview of its current draft. File/document builds use saved source,
 so save your edits first. Earlier output is labelled when you change target,
 passage, scope or loaded source. If preview fails, open the
 **Build log** and check the first reported error. A blocked Bubblewrap
-sandbox prevents Cowriter's default PDF build while editing stays
+sandbox prevents BeyondEditor's default PDF build while editing stays
 available. [PDF prerequisites](../docs/README.md#installation-options)
 
 In the PDF, compare the solid and outlined bars at sample 3, then find the
@@ -216,9 +216,9 @@ launch one project from the repository root with the environment activated.
 | [Advanced LaTeX](examples/advanced/main.tex) | Follow the theorem and proof in [theory.tex](examples/advanced/sections/theory.tex) into [comparison.tex](examples/advanced/sections/comparison.tex), then inspect the table, subfigures, and verbatim text. The PDF requires the TeX Live `subcaption` package. |
 
 ```bash
-COWRITER_PROJECT="$PWD/demo/examples/research" ./run.sh --fg
+BEYONDEDITOR_PROJECT="$PWD/demo/examples/research" ./run.sh --fg
 # Or, after stopping the research server:
-COWRITER_PROJECT="$PWD/demo/examples/advanced" ./run.sh --fg
+BEYONDEDITOR_PROJECT="$PWD/demo/examples/advanced" ./run.sh --fg
 ```
 
 To try a custom review, select the Methods paragraph that sets `\lambda=0.01`

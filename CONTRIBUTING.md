@@ -1,22 +1,22 @@
-# Contributing to Cowriter
+# Contributing to BeyondEditor
 
-Thanks for helping. Cowriter aims for simplicity: standard library only for the server and parser, and source files are never rewritten beyond the lines you edit.
+Thanks for helping. BeyondEditor aims for simplicity: standard library only for the server and parser, and source files are never rewritten beyond the lines you edit.
 
 ## Set up and test
 
 ```bash
-git clone https://github.com/daveabiy/cowriter && cd cowriter
+git clone https://github.com/daveabiy/beyondeditor && cd beyondeditor
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install pytest cryptography
 python -m pytest -q -rs
 ```
 
-Try it on the bundled project: `COWRITER_PROJECT=$PWD/demo ./run.sh --fg`, then open http://127.0.0.1:8765.
+Try it on the bundled project: `BEYONDEDITOR_PROJECT=$PWD/demo ./run.sh --fg`, then open http://127.0.0.1:8765.
 
 ## Ground rules
 
-- **No new runtime dependencies** for `cowriter/server.py` or `cowriter/parser/`. Optional features may use extra packages, but must degrade cleanly when missing.
+- **No new runtime dependencies** for `beyondeditor/server.py` or `beyondeditor/parser/`. Optional features may use extra packages, but must degrade cleanly when missing.
 - **Lossless edits.** Saves must change only the selected line span and keep CRLF and the final newline. Add a test for any new write path.
 - **Block ids.** A block id is `<file>::block_<raw parser chunk index>`; `index` is the card position. Never use the id number as a list position.
 - **Keep `kind` stable** (`heading`, `figure`, `table`, `algorithm`, `comment`, `paragraph`). Add finer distinctions as a separate `role`.
@@ -32,14 +32,14 @@ Keep them small and focused, explain what changed and why, and mention how you c
 
 ## Licensing & Contributor Agreement
 
-Cowriter Studio uses a hybrid open-source license:
+BeyondEditor Studio uses a hybrid open-source license:
 
-- `cowriter/parser/` is licensed under **Apache-2.0** (`SPDX-License-Identifier: Apache-2.0`).
-- The rest of Cowriter Studio (`cowriter/`, `bridge/`, `scripts/`, launcher scripts) is licensed under **AGPL-3.0-or-later** (`SPDX-License-Identifier: AGPL-3.0-or-later`).
+- `beyondeditor/parser/` is licensed under **Apache-2.0** (`SPDX-License-Identifier: Apache-2.0`).
+- The rest of BeyondEditor Studio (`beyondeditor/`, `bridge/`, `scripts/`, launcher scripts) is licensed under **AGPL-3.0-or-later** (`SPDX-License-Identifier: AGPL-3.0-or-later`).
 
 For substantive pull requests, please include this line in your PR description or a PR comment (you retain full copyright ownership):
 
-> `I have read and agree to the Cowriter Studio Contributor License Agreement (CONTRIBUTOR_CLA.md).`
+> `I have read and agree to the BeyondEditor Studio Contributor License Agreement (CONTRIBUTOR_CLA.md).`
 
 ## Find a contribution
 

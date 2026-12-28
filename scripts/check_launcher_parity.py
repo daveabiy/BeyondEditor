@@ -18,7 +18,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from cowriter.desktop.launcher import Profile, serve
+from beyondeditor.desktop.launcher import Profile, serve
 
 
 @contextmanager
@@ -56,14 +56,14 @@ def shell_server(directory):
     # run.sh sources a sibling .env. Keep real credentials and project settings out.
     directory.mkdir()
     shutil.copy2(ROOT / "run.sh", directory)
-    (directory / "cowriter").symlink_to(ROOT / "cowriter", target_is_directory=True)
+    (directory / "beyondeditor").symlink_to(ROOT / "beyondeditor", target_is_directory=True)
     shutil.copytree(ROOT / "demo", directory / "demo")
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}/"
-    env = dict(os.environ, COWRITER_PROJECT=str(directory / "demo"),
-               COWRITER_PYTHON=sys.executable, COWRITER_ENV=str(directory / ".env"))
+    env = dict(os.environ, BEYONDEDITOR_PROJECT=str(directory / "demo"),
+               BEYONDEDITOR_PYTHON=sys.executable, BEYONDEDITOR_ENV=str(directory / ".env"))
     process = subprocess.Popen(["./run.sh", "--fg", "--port", str(port)], cwd=directory, env=env)
     try:
         until = time.monotonic() + 15
@@ -122,7 +122,7 @@ def native(project):
     results = []
     profile = Profile()
     with serve(profile) as (httpd, url):
-        window = httpd.window = webview.create_window("Cowriter parity", url)
+        window = httpd.window = webview.create_window("BeyondEditor parity", url)
 
         def loaded():
             try:
@@ -143,7 +143,7 @@ def main():
         base = Path(tmp)
         os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path.home() / ".cache/ms-playwright"))
         for key in list(os.environ):
-            if key.startswith(("COWRITER_", "OPENROUTER_", "OVERLEAF_", "REFINER_", "VLLM_", "LLM_", "COPILOT_")):
+            if key.startswith(("BEYONDEDITOR_", "OPENROUTER_", "OVERLEAF_", "REFINER_", "VLLM_", "LLM_", "COPILOT_")):
                 del os.environ[key]
         for key in ("HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
             os.environ[key] = tmp

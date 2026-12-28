@@ -4,7 +4,7 @@ The current UI calls this **Project review** and opens with a model-free
 question summary. Cross-passage generation is optional under **Generation
 options**. The original generation requirements follow.
 
-Implement a project-wide review workflow in Cowriter. It should find questions
+Implement a project-wide review workflow in BeyondEditor. It should find questions
 that become meaningful when two or more parts of the thesis are read together.
 Keep passage-level **AI Review**, including **Personalized**, as a separate
 workflow. Do not restore the **Graph-informed questions** panel.
@@ -43,18 +43,18 @@ workflow. Do not restore the **Graph-informed questions** panel.
 
 ## Integration points
 
-- In [the manuscript toolbar](../cowriter/index.html#L1445), add the top action
+- In [the manuscript toolbar](../beyondeditor/index.html#L1445), add the top action
   alongside `dailyReviewTarget`. Update the AI Review question body and
-  [reading-margin typography](../cowriter/calm.css#L187).
-- Use [thesis discovery](../cowriter/server.py#L1718) to enumerate manuscript
+  [reading-margin typography](../beyondeditor/calm.css#L187).
+- Use [thesis discovery](../beyondeditor/server.py#L1718) to enumerate manuscript
   sources. Deduplicate files reachable through more than one include. Preserve
   document order where known; report files that could not be read or indexed.
-- Reuse the [manuscript indexer](../cowriter/manuscript_review.py#L60) for
+- Reuse the [manuscript indexer](../beyondeditor/manuscript_review.py#L60) for
   source-backed facts and the existing [question generation and storage
-  conventions](../cowriter/server.py#L4263) for provenance, anchors, and answers.
+  conventions](../beyondeditor/server.py#L4263) for provenance, anchors, and answers.
   Implement a separate project-level workflow rather than calling passage
   review for every paragraph or running its holistic lens on the first block.
-- Route requests through [the existing model client](../cowriter/server.py#L3605)
+- Route requests through [the existing model client](../beyondeditor/server.py#L3605)
   and the selected configuration in **Model**, including vLLM.
   Do not silently substitute another model or provider for this job. A selected
   provider's context limit and the run's token budget are separate constraints.

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {definitions, valid} = require('../cowriter/explanation-experiments');
+const {definitions, valid} = require('../beyondeditor/explanation-experiments');
 const close = (actual, expected, tolerance=1e-12) => assert.ok(Math.abs(actual-expected)<tolerance, `${actual} != ${expected}`);
 
 test('scale anchor changes factors but preserves the product', () => {

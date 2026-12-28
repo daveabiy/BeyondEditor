@@ -32,21 +32,21 @@ Verify these entry points in the current checkout before editing:
 
 | Area | Existing implementation |
 | --- | --- |
-| Header, tool selection and right inspector | `cowriter/index.html`: `toggleInspector`, `setInspector`, `closeInspector`, `updateToolNavigation`, `renderInspector` |
-| Existing passage tasks | `cowriter/index.html`: `addTodo`, `removeTodo`, the `todo` inspector branch, and `b.todos` |
-| Session UI and event wiring | `cowriter/calm.js`: `install`, `renderRail`, `applyPreferences` |
+| Header, tool selection and right inspector | `beyondeditor/index.html`: `toggleInspector`, `setInspector`, `closeInspector`, `updateToolNavigation`, `renderInspector` |
+| Existing passage tasks | `beyondeditor/index.html`: `addTodo`, `removeTodo`, the `todo` inspector branch, and `b.todos` |
+| Session UI and event wiring | `beyondeditor/calm.js`: `install`, `renderRail`, `applyPreferences` |
 | Return note and remembered passage | `saved.resume`, `remember`, `goToOrigin`, `calmNextNote` |
 | Recovery and answer drafts | `init`, `persist`, `flushPersistence`, `captureInputs`, `renderRecovery`, `answerRecord`, `saveAnswer` |
 | Reminder scheduling | `scheduleReminder`, `tickReminder`, `lastActivity`, `reminderDue`, desktop permission handlers |
 | Review counts | `progressCounts`, `renderRing`, `chapterProgress`, `calmProgressScope` |
-| Daily target | `getDailyCount`, `getDailyGoal`, `incrementDailyCount`, `adjustDailyGoal` in `cowriter/index.html`; wrappers in `cowriter/calm.js` |
-| Project persistence | `cowriter/server.py`: `load_state`, `state_transaction`, project-specific data directories and `RefinerHandler` |
-| Reading-area alignment | `cowriter/calm.css`: `--reading-stack-width`, `.focus-pane`, `#calmRail`, `.active-footer` |
+| Daily target | `getDailyCount`, `getDailyGoal`, `incrementDailyCount`, `adjustDailyGoal` in `beyondeditor/index.html`; wrappers in `beyondeditor/calm.js` |
+| Project persistence | `beyondeditor/server.py`: `load_state`, `state_transaction`, project-specific data directories and `RefinerHandler` |
+| Reading-area alignment | `beyondeditor/calm.css`: `--reading-stack-width`, `.focus-pane`, `#calmRail`, `.active-footer` |
 | Browser regression coverage | `tests/test_calm.cjs`: reminders, recovery, independent tabs, tool toggles, source/answer drafts and responsive geometry |
 | Documentation and demo | `docs/README.md`, `demo/README.md`, `demo/ch2_Body/main.tex` |
 
 Also trace `renderSteppingStones`, `renderContextCards`, and `renderActiveCard`
-in `cowriter/index.html`, and use `tests/test_manuscript.cjs` alongside the
+in `beyondeditor/index.html`, and use `tests/test_manuscript.cjs` alongside the
 browser regressions.
 
 Important implementation constraints:
@@ -126,7 +126,7 @@ beside **Workspace View**. Avoid an unexplained icon-only control.
 In Phase 1, move the existing return note, resume action, optional daily target,
 writing reminders, and recovery into this tool. Reuse their handlers and storage.
 Keep destructive actions in **Recovery** with confirmation. Show just one
-desktop-alert action appropriate to browser permission and Cowriter's current
+desktop-alert action appropriate to browser permission and BeyondEditor's current
 setting; enabling desktop alerts must not implicitly opt the author into
 writing reminders. Put review scope, exact counts, their explanation, and
 **Refresh counts** in a **Review progress** disclosure in this tool. If the
@@ -212,7 +212,7 @@ anchor excerpt using existing origin conventions. On return:
 ## 4. Focus and downtime
 
 Microsoft To Do informs task selection and gentle planning here. The timer and
-break design below are Cowriter additions, not claims about Microsoft features.
+break design below are BeyondEditor additions, not claims about Microsoft features.
 
 Offer **Start focus** from a selected task or an unassigned session.
 Provide editable defaults of **25 minutes writing** and **5 minutes break**.
@@ -251,7 +251,7 @@ Treat downtime as a positive boundary, not a negative productivity score:
 
 - Optional **Quiet hours** with start/end in the browser's displayed time zone.
 - Handle overnight intervals, for example 22:00–08:00.
-- Quiet hours suppress Cowriter reminders and desktop alerts, not saving,
+- Quiet hours suppress BeyondEditor reminders and desktop alerts, not saving,
   editing, an already-running timer's display, or recovery warnings.
 - Do not emit a burst of missed alerts when quiet hours end.
 - A one-off **Pause reminders until…** action is available.
@@ -279,7 +279,7 @@ Generate an RFC 5545-compatible download:
 - Use a safe `.ics` filename and `text/calendar;charset=utf-8`; revoke the download
   object URL after use.
 - Add a `VALARM` only when the author explicitly requests an exported reminder.
-  Calendar-app behavior is independent of Cowriter notification permissions.
+  Calendar-app behavior is independent of BeyondEditor notification permissions.
 
 Preview exported content. By default include the task title and duration only.
 Make notes and passage references opt-in because calendar imports can upload
@@ -312,7 +312,7 @@ browser, or Unavailable. Offer only the appropriate action for that state.
 Recheck permission when returning to the page; a saved boolean is not proof that
 permission remains granted.
 
-Explain near the controls: **Cowriter reminders require this page to remain open.
+Explain near the controls: **BeyondEditor reminders require this page to remain open.
 Browser sleep may delay alerts. Export a calendar event for calendar-managed
 reminders.** Never promise delivery after the browser closes.
 

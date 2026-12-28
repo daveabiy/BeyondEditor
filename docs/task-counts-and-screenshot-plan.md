@@ -1,4 +1,4 @@
-# Plan: task counts and current Cowriter screenshots
+# Plan: task counts and current BeyondEditor screenshots
 
 ## 1. Make collected tasks easy to find
 
@@ -12,7 +12,7 @@
   existing **Completed** disclosure and yesterday's suggestions separate
   until the user chooses them.
 - Use the task list and local-day logic already in
-  [the planner](../cowriter/writing-planner.js). Update counts after a
+  [the planner](../beyondeditor/writing-planner.js). Update counts after a
   successful add, complete, reopen, delete, Undo, or refresh. Do not increment
   on a failed save. Reset the display on project switch so another project's
   count never flashes. Show **0** only after a successful load; distinguish
@@ -32,7 +32,7 @@ browser regressions in [test_calm.cjs](../tests/test_calm.cjs).
 Use an isolated copy of the bundled demo with fresh project state. Seed only
 example tasks, answers, and review questions. Use an isolated loopback server
 and Playwright to capture the running application; do not restart another
-Cowriter instance, capture a personal project, or send manuscript data to a
+BeyondEditor instance, capture a personal project, or send manuscript data to a
 model for screenshots. Use consistent theme and zoom, one desktop viewport,
 and a 390 px viewport for the responsive example. Wait for assets and the
 relevant control state before capturing.

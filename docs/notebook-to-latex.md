@@ -1,6 +1,6 @@
 # Notebook to LaTeX
 
-Cowriter can export a notebook's saved content without starting its kernel or
+BeyondEditor can export a notebook's saved content without starting its kernel or
 importing the notebook's Python dependencies:
 
 ```sh
@@ -9,10 +9,10 @@ python notebook_to_latex.py \
   --output spider_latex --code appendix --tables latex
 ```
 
-Run the command from the Cowriter checkout, or use the full path to the CLI
+Run the command from the BeyondEditor checkout, or use the full path to the CLI
 script. Markdown image paths are resolved
 relative to the notebook; generated LaTeX asset paths remain relative to
-`main.tex`. The Cowriter project dialog also offers **Convert notebook to
+`main.tex`. The BeyondEditor project dialog also offers **Convert notebook to
 LaTeX** for `.ipynb` files in the root of the active project. Open the
 `ablations` folder itself to find the ablation notebooks. That action calls the same
 converter as the CLI, changes the active project to the output folder, and
@@ -57,7 +57,7 @@ common constructs but is not a complete Markdown renderer.
 
 ### Protecting edits
 
-Choose an empty directory or an existing Cowriter notebook export; the
+Choose an empty directory or an existing BeyondEditor notebook export; the
 converter refuses to write into unrelated nonempty directories. The manifest
 stores hashes for generated project files. On re-export, an
 unchanged generated file can be refreshed. If a managed file was edited, that

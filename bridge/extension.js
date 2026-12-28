@@ -11,11 +11,11 @@ const DEFAULT_PORT = 8003;
 const DEFAULT_MODEL = "gpt-4o-mini";
 let activePort = DEFAULT_PORT;
 let statusBarItem = null;
-// Random per-session bearer token; Cowriter reads it from the state file.
+// Random per-session bearer token; BeyondEditor reads it from the state file.
 const BRIDGE_TOKEN = crypto.randomBytes(24).toString("hex");
 
 function getStateFilePaths() {
-  return [path.join(os.homedir(), ".cowriter_copilot_bridge.json")];
+  return [path.join(os.homedir(), ".beyondeditor_copilot_bridge.json")];
 }
 
 function writeBridgeState(port, models) {
@@ -49,17 +49,17 @@ let authorizedModels = [];
 
 function pickModel(requestedId = DEFAULT_MODEL) {
   if (authorizedModels.length === 0) {
-    throw new Error("Run 'Cowriter: Authorize & Test GitHub Copilot Bridge' in VS Code and allow access.");
+    throw new Error("Run 'BeyondEditor: Authorize & Test GitHub Copilot Bridge' in VS Code and allow access.");
   }
   const exact = authorizedModels.find((model) => model.id === requestedId);
   const family = authorizedModels.find((model) => model.family === requestedId);
   if (exact || family) return exact || family;
-  throw new Error("Copilot model '" + requestedId + "' is unavailable. Select an available model in Cowriter.");
+  throw new Error("Copilot model '" + requestedId + "' is unavailable. Select an available model in BeyondEditor.");
 }
 
 function pickRoutineModel() {
   if (authorizedModels.length === 0) {
-    throw new Error("Run 'Cowriter: Authorize & Test GitHub Copilot Bridge' in VS Code and allow access.");
+    throw new Error("Run 'BeyondEditor: Authorize & Test GitHub Copilot Bridge' in VS Code and allow access.");
   }
   const candidates = [
     (model) => String(model.id || "").toLowerCase().includes("haiku-3.5"),
@@ -193,7 +193,7 @@ async function handleRequest(req, res) {
             lmMessages,
             {
               justification:
-                "Cowriter uses GitHub Copilot as your scientific Socratic writing partner, grammar/notation checker, and figure auditor.",
+                "BeyondEditor uses GitHub Copilot as your scientific Socratic writing partner, grammar/notation checker, and figure auditor.",
             },
             cts.token
           );
@@ -226,7 +226,7 @@ async function handleRequest(req, res) {
           msg.toLowerCase().includes("permission") ||
           msg.toLowerCase().includes("consent") ||
           msg.toLowerCase().includes("user action")
-            ? " (In VS Code, run command 'Cowriter: Authorize & Test GitHub Copilot Bridge' via Ctrl+Shift+P and click Allow.)"
+            ? " (In VS Code, run command 'BeyondEditor: Authorize & Test GitHub Copilot Bridge' via Ctrl+Shift+P and click Allow.)"
             : "";
         sendJson(res, 500, {
           error: {
@@ -278,7 +278,7 @@ async function authorizeInteractive() {
     try {
       const resp = await model.sendRequest(
         [vscode.LanguageModelChatMessage.User("Reply with 'OK'.")],
-        { justification: "Allow Cowriter to send scientific review prompts to GitHub Copilot." },
+        { justification: "Allow BeyondEditor to send scientific review prompts to GitHub Copilot." },
         cts.token
       );
       for await (const chunk of resp.text) out += chunk;
@@ -288,18 +288,18 @@ async function authorizeInteractive() {
     authorizedModels = models;
     writeBridgeState(activePort, authorizedModels);
     vscode.window.showInformationMessage(
-      `Cowriter Copilot Bridge authorized and ready on http://127.0.0.1:${activePort}/v1 (${models.length} Copilot models available, active test: ${model.id || model.family} -> ${out.trim().slice(0, 20)})`
+      `BeyondEditor Copilot Bridge authorized and ready on http://127.0.0.1:${activePort}/v1 (${models.length} Copilot models available, active test: ${model.id || model.family} -> ${out.trim().slice(0, 20)})`
     );
   } catch (err) {
     vscode.window.showErrorMessage(
-      `Cowriter Copilot Bridge authorization failed: ${err.message || err}`
+      `BeyondEditor Copilot Bridge authorization failed: ${err.message || err}`
     );
   }
 }
 
 async function activate(context) {
   const cfgPort =
-    vscode.workspace.getConfiguration("cowriterBridge").get("port") || DEFAULT_PORT;
+    vscode.workspace.getConfiguration("beyondEditorBridge").get("port") || DEFAULT_PORT;
   try {
     server = await startBridgeServer(Number(cfgPort));
     try {
@@ -308,7 +308,7 @@ async function activate(context) {
       }
     } catch (err) {
       authorizedModels = [];
-      console.warn("Cowriter Copilot model discovery needs sign-in or consent:", err);
+      console.warn("BeyondEditor Copilot model discovery needs sign-in or consent:", err);
     }
     writeBridgeState(activePort, authorizedModels);
 
@@ -316,9 +316,9 @@ async function activate(context) {
       vscode.StatusBarAlignment.Right,
       100
     );
-    statusBarItem.text = `$(hubot) Cowriter Copilot :${activePort}`;
-    statusBarItem.tooltip = `Cowriter GitHub Copilot Bridge active at http://127.0.0.1:${activePort}/v1 (Click to authorize/test)`;
-    statusBarItem.command = "cowriterBridge.authorize";
+    statusBarItem.text = `$(hubot) BeyondEditor Copilot :${activePort}`;
+    statusBarItem.tooltip = `BeyondEditor GitHub Copilot Bridge active at http://127.0.0.1:${activePort}/v1 (Click to authorize/test)`;
+    statusBarItem.command = "beyondEditorBridge.authorize";
     statusBarItem.show();
     context.subscriptions.push(statusBarItem);
 
@@ -338,15 +338,15 @@ async function activate(context) {
       dispose: () => retryTimers.forEach(clearTimeout),
     });
   } catch (err) {
-    console.error("Failed to start Cowriter Copilot Bridge:", err);
+    console.error("Failed to start BeyondEditor Copilot Bridge:", err);
   }
 
   context.subscriptions.push(
     vscode.commands.registerCommand(
-      "cowriterBridge.authorize",
+      "beyondEditorBridge.authorize",
       authorizeInteractive
     ),
-    vscode.commands.registerCommand("cowriterBridge.status", async () => {
+    vscode.commands.registerCommand("beyondEditorBridge.status", async () => {
       let models = authorizedModels;
       try {
         if (vscode.lm && typeof vscode.lm.selectChatModels === "function") {
@@ -360,7 +360,7 @@ async function activate(context) {
         writeBridgeState(activePort, []);
       }
       vscode.window.showInformationMessage(
-        `Cowriter Copilot Bridge listening on http://127.0.0.1:${activePort}/v1 — ${models.length} Copilot models detected: ${models.map((m) => m.id || m.family).join(", ")}`
+        `BeyondEditor Copilot Bridge listening on http://127.0.0.1:${activePort}/v1 — ${models.length} Copilot models detected: ${models.map((m) => m.id || m.family).join(", ")}`
       );
     })
   );

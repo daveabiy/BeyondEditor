@@ -47,9 +47,9 @@
 
 ### Getting started
 
-- Added Cowriter Doctor for local project, Python, TeX, sandbox, and port diagnostics.
+- Added BeyondEditor Doctor for local project, Python, TeX, sandbox, and port diagnostics.
 - Reworked the default demo into an illustrated LaTeX user guide. It includes
-  five Cowriter screenshots, a table of contents, and a moving-average exercise.
+  five BeyondEditor screenshots, a table of contents, and a moving-average exercise.
 - Added standalone research and advanced LaTeX examples for practicing a
   scientific review and exploring nested inputs, notation, and cross-references.
 
@@ -77,13 +77,13 @@
 - Existing project settings can override the new model defaults. Select
   **Local model** in **AI Partner → Log & Model** to use Ollama. For an
   existing vLLM server, keep its configured URL and model.
-- Reload the VS Code bridge and rerun **Cowriter: Authorize & Test GitHub
+- Reload the VS Code bridge and rerun **BeyondEditor: Authorize & Test GitHub
   Copilot Bridge** after updating it. Live Copilot access depends on the
   Modelsavailable to that VS Code session.
 
 ## 0.2.0 (2026-12-04)
 
-- **Hybrid open-source licensing:** Effective from `0.2.0` onward, the integrated Cowriter Studio (`cowriter/` excluding `cowriter/parser/`, `bridge/`, `scripts/`) is licensed under **GNU AGPL-3.0-or-later**, while the standalone LaTeX parser (`cowriter/parser/`) remains under **Apache-2.0**. Prior releases (`0.1.0` and earlier) remain available under Apache-2.0 (non-retroactive). Added `LICENSES/`, `CONTRIBUTOR_CLA.md` (non-assignment CLA), `RELEASE_CHECKLIST.md`, SPDX headers, and automated licensing compliance tests (`tests/test_licensing.py`).
+- **Hybrid open-source licensing:** Effective from `0.2.0` onward, the integrated BeyondEditor Studio (`beyondeditor/` excluding `beyondeditor/parser/`, `bridge/`, `scripts/`) is licensed under **GNU AGPL-3.0-or-later**, while the standalone LaTeX parser (`beyondeditor/parser/`) remains under **Apache-2.0**. Prior releases (`0.1.0` and earlier) remain available under Apache-2.0 (non-retroactive). Added `LICENSES/`, `CONTRIBUTOR_CLA.md` (non-assignment CLA), `RELEASE_CHECKLIST.md`, SPDX headers, and automated licensing compliance tests (`tests/test_licensing.py`).
 - **Security hardening:** Enforced canonical project-root confinement, fail-closed `bwrap`-sandboxed LaTeX compilation with `-no-shell-escape`, safe `GIT_ASKPASS` Overleaf authentication, loopback-only Host/CSRF/body-size/CSP protections, outbound SSRF/redirect guards, frontend XSS escaping + KaTeX SRI pinning, pinned CI actions, and `SECURITY.md`.
 
 - `serve_llm.sh` takes a Modelsfolder (`--models-dir`, `MODELS_DIR`/`VLLM_MODELS_DIR`) with automatic
@@ -102,7 +102,7 @@
 - New backend **Continue with ChatGPT**: documented OAuth + PKCE + OIDC sign-in, ID-token verification
   (optional `cryptography`), rotating-token refresh, revoke on sign-out, dynamic model list, streaming
   Responses API with typed errors and no billing fallback. Credentials live outside the project
-  (`~/.config/cowriter/chatgpt`, 0600). Added `chatgpt_login.py` for laptop sign-in, same-origin
+  (`~/.config/beyondeditor/chatgpt`, 0600). Added `chatgpt_login.py` for laptop sign-in, same-origin
   checks on POST routes, and an `/api/llm_cancel` route. Eligibility is unconfirmed; see README.
 
 - Smarter generated questions: the model first analyses claims, assumptions and gaps, then asks 5-6
@@ -125,7 +125,7 @@
   complete one, and saving it updates every member block.
 - **Σ Questions** summarizes the questions of a card, section or file (AI summary, or a plain
   grouped list if offline) and includes **＋ Add summary to this card** to save it onto the card.
-- `run.sh` now stops an existing Cowriter process on the requested port before checking port
+- `run.sh` now stops an existing BeyondEditor process on the requested port before checking port
   availability, so restarts stay on port `8765`.
 
 ## 0.1.0

@@ -121,7 +121,7 @@ def test_cli_http_end_to_end(batch_project):
         thread.start()
         base = f'http://127.0.0.1:{server.server_port}'
         def cli(*args):
-            return subprocess.run([sys.executable,'-m','cowriter.batch_cli','--url',base,'questions',*args],
+            return subprocess.run([sys.executable,'-m','beyondeditor.batch_cli','--url',base,'questions',*args],
                                   cwd=Path(__file__).resolve().parents[1], text=True, capture_output=True, timeout=30)
         try:
             result = cli('plan','--project',str(root),'--file','chapters/a.tex','--unit','section','--types','reader')

@@ -1,14 +1,14 @@
-# Cowriter Agent Environment v1
+# BeyondEditor Agent Environment v1
 
-All three connection modes are opt-in. Browser site tools are experimental and off by default. They run in a private local Cowriter tab with a compatible WebMCP host. The feature does not install an agent, enable a microphone, expose a remote server or make a cloud browser reach localhost.
+All three connection modes are opt-in. Browser site tools are experimental and off by default. They run in a private local BeyondEditor tab with a compatible WebMCP host. The feature does not install an agent, enable a microphone, expose a remote server or make a cloud browser reach localhost.
 
 ## Choose a connection
 
 Open **Tools → Agent access** on a private local project. All modes use the same permission levels, scientific tools, activity list and revision review. Only one session runs per tab. Disconnect before switching modes.
 
-- **Cowriter assistant** works without WebMCP. Configure a model under **Tools → Models**, select a saved Source passage or grant project access, and start a session. Ask a question and check the provider confirmation. The agent can request tools within the grant, including navigation. Each question sends the prompt, up to three recent conversation pairs and requested observations to the chosen provider. Clear conversation removes chat history. Disconnect to also clear tool grants and proposals.
+- **BeyondEditor assistant** works without WebMCP. Configure a model under **Tools → Models**, select a saved Source passage or grant project access, and start a session. Ask a question and check the provider confirmation. The agent can request tools within the grant, including navigation. Each question sends the prompt, up to three recent conversation pairs and requested observations to the chosen provider. Clear conversation removes chat history. Disconnect to also clear tool grants and proposals.
 - **Browser site tools** registers the selected tools with a compatible WebMCP host. Availability depends on the browser and agent. This is the only mode that registers browser tools.
-- **Another chat tab** is a manual exchange. Copy the displayed instructions into another chat. Paste one proposed JSON request back into Cowriter, review it and choose **Run request**. Inspect the result before copying it out. No browser extension, public tunnel or automatic link to ChatGPT.com is installed.
+- **Another chat tab** is a manual exchange. Copy the displayed instructions into another chat. Paste one proposed JSON request back into BeyondEditor, review it and choose **Run request**. Inspect the result before copying it out. No browser extension, public tunnel or automatic link to ChatGPT.com is installed.
 
 For example, try `{"name":"get_active_passage","args":{}}` in manual mode.
 
@@ -23,7 +23,7 @@ The built-in assistant accepts strict JSON decisions from configured local OpenA
 5. Open the agent indicator to inspect the original and suggested LaTeX, rationale and excerpts. Reject the suggestion or accept it into the current draft. Acceptance by itself does not schedule autosave. Subsequent editing follows the ordinary autosave preference. Review the draft before saving.
 6. Disconnect to revoke the callbacks and clear session records. Reloading or switching projects also ends access. Accepted drafts follow ordinary recovery rules. Stop any ongoing inference separately in Project review.
 
-A browser agent may see rendered text and operate ordinary controls independently of site tool permissions. A confirmation inside that same browser cannot establish who clicked it. Use a disposable project for testing. Content returned to an external agent may reach its provider, even when Cowriter performs only local lookup.
+A browser agent may see rendered text and operate ordinary controls independently of site tool permissions. A confirmation inside that same browser cannot establish who clicked it. Use a disposable project for testing. Content returned to an external agent may reach its provider, even when BeyondEditor performs only local lookup.
 
 ## Tool contract
 

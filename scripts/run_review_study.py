@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Run a paired review study on an isolated copy of Cowriter's research demo."""
+"""Run a paired review study on an isolated copy of BeyondEditor's research demo."""
 
 import argparse
 import json
@@ -157,11 +157,11 @@ def main():
     if args.provider == "chatgpt" and (not args.model or args.port is not None or args.output_cap is not None):
         parser.error("ChatGPT requires --model and does not support --port or --output-cap.")
     try:
-        with tempfile.TemporaryDirectory(prefix="cowriter-review-study-") as directory:
+        with tempfile.TemporaryDirectory(prefix="beyondeditor-review-study-") as directory:
             demo = Path(directory) / "research"
             shutil.copytree(ROOT / "demo/examples/research", demo)
-            os.environ.update(COWRITER_PROJECT=str(demo), COWRITER_HOME=str(Path(directory) / "private"))
-            sys.path.insert(0, str(ROOT / "cowriter"))
+            os.environ.update(BEYONDEDITOR_PROJECT=str(demo), BEYONDEDITOR_HOME=str(Path(directory) / "private"))
+            sys.path.insert(0, str(ROOT / "beyondeditor"))
             import server
 
             if args.provider == "chatgpt":

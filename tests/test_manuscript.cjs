@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const html = fs.readFileSync(__dirname + '/../cowriter/index.html', 'utf8');
+const html = fs.readFileSync(__dirname + '/../beyondeditor/index.html', 'utf8');
 const script = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 new vm.Script(script);
 const nodes = new Map();

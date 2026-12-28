@@ -177,11 +177,11 @@ def test_document_evidence_in_preview_and_followup(workspace, monkeypatch):
     assert request('preview', **fields)['existing'] == saved['id']
     with monkeypatch.context() as budget:
         estimate = preview['estimated_input']
-        budget.setenv('COWRITER_EXPLAIN_CONTEXT_TOKENS', str(estimate + min(2000, estimate // 2) - 3))
+        budget.setenv('BEYONDEDITOR_EXPLAIN_CONTEXT_TOKENS', str(estimate + min(2000, estimate // 2) - 3))
         bounded = request('preview', **fields)
         assert bounded['packet']['omitted'] > preview['packet']['omitted']
         assert bounded['supported'] and bounded['estimated_input'] + bounded['reserved_output'] <= bounded['context_limit']
-        budget.setenv('COWRITER_EXPLAIN_CONTEXT_TOKENS', '1024')
+        budget.setenv('BEYONDEDITOR_EXPLAIN_CONTEXT_TOKENS', '1024')
         oversized = request('preview', **fields)
         assert oversized['estimated_input'] + oversized['reserved_output'] > oversized['context_limit']
         assert not oversized['supported'] and 'exceeds' in oversized['reason']
@@ -377,13 +377,14 @@ $s$ denotes noise.
                 editor = page.locator("#sourceEditor")
                 editor.fill("Unsaved manuscript edit")
                 editor.evaluate("element => element.setSelectionRange(2, 8)")
-                page.locator("#navReview").click()
+                page.locator("#studioRail [title=Review]").click()
+                page.locator('#reviewDiscussion > summary').click()
                 discussion=page.locator('#discussionReader')
                 playwright.expect(discussion.locator('#explainFormat')).to_have_value('tex')
                 playwright.expect(discussion.locator('#explainGenerate')).to_have_text('Preview request')
                 discussion.locator('#explainQuestion').fill('Keep my passage question.')
-                page.locator('#navContext').click()
-                page.locator('#navReview').click()
+                page.locator('#studioCompanionTabs button').filter(has_text='Context').click()
+                page.locator('#studioRail [title=Review]').click()
                 playwright.expect(discussion.locator('#explainQuestion')).to_have_value('Keep my passage question.')
                 discussion.locator('#explainQuestion').fill('')
                 page.locator("#navExplain").click()
@@ -511,7 +512,8 @@ $s$ denotes noise.
                 page.route("**/api/llm_status", lambda route: route.fulfill(json={"online": True, "config": {"model": "offline-fixture"}}))
                 page.goto(url)
                 article = page.locator("#explainArticle")
-                page.get_by_role('button', name='AI Review', exact=True).first.click()
+                page.locator('#studioGuideToggle').click()
+                page.locator('#scholarGuide').get_by_role('button', name='Review', exact=True).click()
                 page.locator("#navExplain").click()
                 page.locator("#explainLibrary option").nth(1).wait_for(state="attached")
                 if not structured:
@@ -593,6 +595,8 @@ $s$ denotes noise.
                     assert 'Unsaved manuscript edit' not in fragment and len(calls)==4 and tex.read_bytes()==original
                     page.locator('#explainClose').click()
                     page.locator('#studioRail [title=Review]').click()
+                    if page.locator('#reviewDiscussion').get_attribute('open') is None:
+                        page.locator('#reviewDiscussion > summary').click()
                     discussion=page.locator('#discussionReader')
                     playwright.expect(discussion.locator('#explainFormat')).to_have_value('tex')
                     discussion.locator('#explainQuestion').fill('How is the section organised?')

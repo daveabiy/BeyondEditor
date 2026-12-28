@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Clone (or update) an Overleaf project via Overleaf Git and start Cowriter on it.
+# Clone (or update) an Overleaf project via Overleaf Git and start BeyondEditor on it.
 #
 # Usage: scripts/open_overleaf.sh <overleaf-project-url-or-id> [target-dir] [run.sh-args...]
 #   e.g. scripts/open_overleaf.sh https://www.overleaf.com/project/<project-id>
@@ -16,7 +16,7 @@
 #      git config --global credential.helper store
 #
 # Your Overleaf Git token is in Account Settings -> Git Integration.
-# The clone lives outside the Cowriter repo.
+# The clone lives outside the BeyondEditor repo.
 # Additional arguments are passed to run.sh (see run.sh --help for options).
 set -euo pipefail
 
@@ -26,7 +26,7 @@ if [[ ! "$ID" =~ ^[0-9a-f]{24}$ ]]; then
     echo "ERROR: could not find a 24-character Overleaf project id in '$ARG'." >&2
     exit 2
 fi
-DIR="${2:-$HOME/cowriter-projects/$ID}"
+DIR="${2:-$HOME/beyondeditor-projects/$ID}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Ensure TeX Live (Maxwell / HPC) is loaded
@@ -39,7 +39,7 @@ if [ -d "/opt/texlive/2022/bin/x86_64-linux" ] && [[ ":$PATH:" != *":/opt/texliv
 fi
 
 case "$DIR" in
-    "$ROOT"|"$ROOT"/*) echo "ERROR: target must be outside the Cowriter repo ($ROOT)." >&2; exit 2 ;;
+    "$ROOT"|"$ROOT"/*) echo "ERROR: target must be outside the BeyondEditor repo ($ROOT)." >&2; exit 2 ;;
 esac
 
 # Build git URL: use token if provided via env var
@@ -80,4 +80,4 @@ unset OVERLEAF_GIT_TOKEN GIT_ASKPASS
 rm -f "$ASKPASS_SCRIPT"
 
 echo "Project ready in $DIR"
-COWRITER_PROJECT="$DIR" exec "$ROOT/run.sh" "${@:3}"
+BEYONDEDITOR_PROJECT="$DIR" exec "$ROOT/run.sh" "${@:3}"

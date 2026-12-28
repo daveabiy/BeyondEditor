@@ -1,4 +1,4 @@
-# Cowriter Detailed Guide & Reference
+# BeyondEditor Detailed Guide & Reference
 
 [← Back to main README](../README.md)
 
@@ -43,7 +43,7 @@ In the desktop-width **Research workspace**, the explorer sits beside the manusc
 
 ## Installation Options
 
-Cowriter's core server and LaTeX parser use only the Python standard library (tested on Python 3.12). A TeX Live install (`pdflatex` and `bibtex`) is needed for PDF and compiled figure previews.
+BeyondEditor's core server and LaTeX parser use only the Python standard library (tested on Python 3.12). A TeX Live install (`pdflatex` and `bibtex`) is needed for PDF and compiled figure previews.
 
 Inline procedural/vector figure previews also require Poppler's `pdftoppm`
 (`poppler-utils` on Debian/Ubuntu). They compile locally without an AI request;
@@ -56,7 +56,7 @@ scrolling still scrolls the manuscript. **Open Figure Studio** opens the larger
 split view; Escape returns focus and reading position to the same figure and panel.
 Panel buttons use manuscript descriptions when available, otherwise filenames.
 These controls do not depend on AI analysis. Source remains unchanged.
-After backend updates, restart Cowriter as well as refreshing the browser.
+After backend updates, restart BeyondEditor as well as refreshing the browser.
 If a preview reports that the running server lacks the endpoint, it is an
 outdated server, not a LaTeX compilation error. Install any reported missing
 dependency, then use **Refresh preview**.
@@ -64,13 +64,13 @@ dependency, then use **Refresh preview**.
 ### Option A: Conda / Mamba (includes optional voice tools)
 
 ```bash
-git clone https://github.com/daveabiy/cowriter.git
-cd cowriter
+git clone https://github.com/daveabiy/beyondeditor.git
+cd beyondeditor
 
 mamba env create -f environment.yml
 mamba activate refiner
 
-COWRITER_PROJECT=$PWD/demo ./run.sh --fg
+BEYONDEDITOR_PROJECT=$PWD/demo ./run.sh --fg
 ```
 
 Open **`http://127.0.0.1:8765`** in your browser. This environment also installs the optional voice features (`faster-whisper` for dictation, `piper-tts` for read-aloud).
@@ -86,12 +86,12 @@ to follow the include ancestry to its root. Check the editing and compilation
 paths, then choose **Compile PDF**. File/document builds exclude unsaved drafts.
 **Close PDF** restores your passage and scroll position. Failed builds do not
 display an older PDF as their result; the manuscript preview stays usable without TeX.
-Cowriter converts required EPS images in its build cache using Ghostscript
+BeyondEditor converts required EPS images in its build cache using Ghostscript
 (`gs` or `libgs`), without enabling LaTeX shell escape (up to 16 images per build).
 
 For documents in a subdirectory, previews and repairs also search beside the selected document for local classes, inputs, figures and bibliography files; the project root remains the first search location.
 
-In Tools → LaTeX Diagnostics, review a validated repair's diff before applying it. Cowriter retains per-project backups from before the first and latest approved isolated repairs. The restore controls can restore the latest repair's files or all AI-repaired project files; they refuse to overwrite files edited since the repair or last restore. Quick AI suggestions are placed in the draft for review rather than applied automatically; manually saved drafts do not create these repair restore points.
+In Tools → LaTeX Diagnostics, review a validated repair's diff before applying it. BeyondEditor retains per-project backups from before the first and latest approved isolated repairs. The restore controls can restore the latest repair's files or all AI-repaired project files; they refuse to overwrite files edited since the repair or last restore. Quick AI suggestions are placed in the draft for review rather than applied automatically; manually saved drafts do not create these repair restore points.
 
 The document tabs and activity rail provide **Review**, **Context**, **References**, **PDF**, and **Tools**. In Research workspace, use **•••** to reveal passage controls.
 Click an active tool again to close its right-hand panel; click a different tool
@@ -142,12 +142,12 @@ stay in the main column. Select a marker to read its questions, choose **Answer*
 the saved answer folds under the question without changing the manuscript.
 On desktop, drag the divider next to an open tool to adjust the manuscript width.
 You can also focus it with Tab and use Left or Right. Double-click or press Enter
-on the divider to restore the default. Cowriter remembers the split in your browser.
+on the divider to restore the default. BeyondEditor remembers the split in your browser.
 If AI Review already shows the answer editor, **Answer** focuses it instead of
 opening a second copy. Switching tools retains the recovery draft.
 **AI Review** opens with **Review questions**. Choose a built-in perspective or
-select **Personalized** next to **Editor**, write what you want Cowriter to ask
-about, and select **Generate personalized questions**. Cowriter sends your
+select **Personalized** next to **Editor**, write what you want BeyondEditor to ask
+about, and select **Generate personalized questions**. BeyondEditor sends your
 prompt and passage context to the backend and model selected in **Models &
 Activity**, including a configured vLLM server. Generated questions are added to
 the existing question bank. Select an unmarked sentence for **Ask about this
@@ -172,7 +172,7 @@ The research-integrity policy is applied as a shared guardrail rather than a
 claim of automatic plagiarism or authorship detection.
 
 For a targeted scientific review, select a sentence in a saved paragraph and
-choose **Trace evidence** in the reading margin. Cowriter checks a small set of
+choose **Trace evidence** in the reading margin. BeyondEditor checks a small set of
 related excerpts using your configured local endpoint, OpenRouter, or ChatGPT sign-in.
 It saves at most one question in **Project review**, with a collapsed evidence
 trail beside the sentence. Relationships are inferred, not proof of scientific
@@ -199,13 +199,13 @@ excerpts. Cross-passage questions keep both source links, and the author can
 confirm or reject proposed relationships. Cross-passage generation and **Trace
 evidence** work with a local OpenAI-compatible endpoint (such as Ollama or vLLM),
 OpenRouter, or **Continue with ChatGPT**. On ChatGPT, confirm before sending
-saved excerpts using your plan. Cowriter still limits input, calls, and saved
+saved excerpts using your plan. BeyondEditor still limits input, calls, and saved
 questions, but ChatGPT sign-in does not enforce an output-token cap. Custom
 trace tone still requires a local endpoint or OpenRouter. The VS Code bridge
-does not support cross-passage generation. Cowriter does not switch providers.
+does not support cross-passage generation. BeyondEditor does not switch providers.
 The run compares related claims, assumptions, and parameter choices in saved
 LaTeX, including nested literal `\input`, `\include`, and `\subfile` targets.
-Duplicate labels do not resolve to a unique passage, and Cowriter does not run
+Duplicate labels do not resolve to a unique passage, and BeyondEditor does not run
 TeX to expand custom macros. If an include is missing or a file is unreadable,
 the run reports partial coverage and skips reference-based comparisons. A shared
 reference or a different parameter value only proposes a comparison; it does
@@ -213,13 +213,13 @@ not establish scientific support or a contradiction.
 Project review allows up to 96,000 estimated input and 16,000 reserved output
 tokens per run for the local endpoint, versus 32,000 and 7,200 for OpenRouter.
 The default per-request context ceilings are 16,384 and 8,192 respectively.
-Set `COWRITER_THESIS_REVIEW_CONTEXT_TOKENS` to your server's actual context
+Set `BEYONDEDITOR_THESIS_REVIEW_CONTEXT_TOKENS` to your server's actual context
 window if it is smaller. Passage review is unchanged.
 See the [Phase 4 evaluation protocol](scientific-review-evaluation.md) for a
 controlled comparison of passage questions and evidence tracing.
 
 To share saved review questions, open **Project review → Share questions with
-Git → Export now**. Cowriter writes `cowriter-questions.json` in the LaTeX
+Git → Export now**. BeyondEditor writes `beyondeditor-questions.json` in the LaTeX
 project root with questions, saved answers, and relative source locations.
 **Enable auto-export** to refresh it when questions are generated or answers
 are saved. Review the diff before committing and pushing, especially on a
@@ -231,7 +231,7 @@ For a Figure block, choose **Inspect figure → Figure & caption review**, or
 **Figure review** below the caption, to open **Tools → Figures** without
 calling a model. Select **Analyze Figure & Caption** to get clarifying
 questions, caption checks, and suggestions for connecting the figure to the
-prose. Cowriter labels text-only results when the image was not sent.
+prose. BeyondEditor labels text-only results when the image was not sent.
 
 This prototype places local questions only when their saved quote matches uniquely.
 Insertions before the quote do not change its identity. Missing or ambiguous targets
@@ -286,7 +286,7 @@ recovery remain below My Day. **Turn into a task** prefills a title for you to
 review; the note itself stays in browser recovery. Click **Writing session**
 again to close it without losing your draft. Review counts show marked content
 blocks, not writing completeness. Desktop alerts require browser permission
-and enabled reminders; Cowriter must remain open.
+and enabled reminders; BeyondEditor must remain open.
 
 Open **focus** from the manuscript (or **Writing session → Focus**)
 for an unassigned timer, or choose **Focus on task** from My Day or Planned.
@@ -311,7 +311,7 @@ reminder are excluded unless you opt in for that export.
 
 ![Calendar preview showing local start, time zone and the download button](images/current-calendar.png)
 
-The same panel can install a named Python package with pip after explicit confirmation. Cowriter must itself be running in the desired virtualenv or active Conda environment; system-wide installs are not available in the interface. Python packages and TeX packages are distinct.
+The same panel can install a named Python package with pip after explicit confirmation. BeyondEditor must itself be running in the desired virtualenv or active Conda environment; system-wide installs are not available in the interface. Python packages and TeX packages are distinct.
 
 #### Dependencies by feature
 
@@ -339,13 +339,13 @@ only if `python3 --version` reports a supported version.
 ```bash
 python3.12 -m venv .venv &&
 source .venv/bin/activate &&
-export COWRITER_PROJECT=/path/to/your/thesis &&
-PYTHONPATH=cowriter python3 cowriter/server.py --port 8765
+export BEYONDEDITOR_PROJECT=/path/to/your/thesis &&
+PYTHONPATH=beyondeditor python3 beyondeditor/server.py --port 8765
 ```
 
 Activate the existing environment with `source .venv/bin/activate` and verify
 it with `python -c "import sys; print(sys.executable)"`. Diagnose the demo before
-launch with `python -m cowriter.doctor --project demo`. Doctor checks the active
+launch with `python -m beyondeditor.doctor --project demo`. Doctor checks the active
 environment and local tools. It leaves project files alone and only attempts
 a loopback inference connection when asked with `--probe-local-ai`.
 
@@ -356,25 +356,25 @@ launcher and sandbox path here. On Debian/Ubuntu, install the system packages
 `texlive-latex-extra` and `bubblewrap` for the example documents and PDF preview.
 Install Ghostscript separately for EPS conversion.
 
-For updates, stop Cowriter, preserve a backup of your manuscript and
-`COWRITER_HOME`, and update the code checkout separately. When a stable tag
-is available, use `git clone --branch TAG https://github.com/daveabiy/cowriter.git`
+For updates, stop BeyondEditor, preserve a backup of your manuscript and
+`BEYONDEDITOR_HOME`, and update the code checkout separately. When a stable tag
+is available, use `git clone --branch TAG https://github.com/daveabiy/beyondeditor.git`
 with the tag listed by the project.
 
 ### Option C: HPC / DESY Maxwell Cluster
 
-On RHEL / Slurm cluster nodes (such as DESY Maxwell), Cowriter detects and loads TeX Live modules automatically:
+On RHEL / Slurm cluster nodes (such as DESY Maxwell), BeyondEditor detects and loads TeX Live modules automatically:
 
 ```bash
 module load maxwell mamba
 module load maxwell texlive
 mamba activate refiner
 
-python --version   # Must be 3.12 or newer before launching Cowriter.
-COWRITER_PROJECT=/path/to/your/thesis ./run.sh --fg
+python --version   # Must be 3.12 or newer before launching BeyondEditor.
+BEYONDEDITOR_PROJECT=/path/to/your/thesis ./run.sh --fg
 ```
 
-**Working on a remote machine or login node?** Cowriter listens only on `127.0.0.1`. Forward port `8765` instead of exposing it publicly—either with VS Code's **Ports** panel or via SSH:
+**Working on a remote machine or login node?** BeyondEditor listens only on `127.0.0.1`. Forward port `8765` instead of exposing it publicly—either with VS Code's **Ports** panel or via SSH:
 
 ```bash
 ssh -L 8765:127.0.0.1:8765 user@host
@@ -382,12 +382,12 @@ ssh -L 8765:127.0.0.1:8765 user@host
 
 Then open **`http://127.0.0.1:8765`** in your local browser.
 
-From outside DESY, including when you start Cowriter in a FastX4 session, you
-can ask Cowriter to print a forwarding command through a DESY SSH jump host.
-Start Cowriter on the node hosting your project session:
+From outside DESY, including when you start BeyondEditor in a FastX4 session, you
+can ask BeyondEditor to print a forwarding command through a DESY SSH jump host.
+Start BeyondEditor on the node hosting your project session:
 
 ```bash
-COWRITER_PROJECT=/path/to/your/thesis ./run.sh --ssh-jump YOUR_DESY_USER@bastion.desy.de
+BEYONDEDITOR_PROJECT=/path/to/your/thesis ./run.sh --ssh-jump YOUR_DESY_USER@bastion.desy.de
 ```
 
 Run the printed SSH command in a terminal on your own computer, keep it
@@ -400,7 +400,7 @@ See [DESY's external access instructions](https://it.desy.de/services/uco/docume
 
 ## Choose & Set Up an AI Backend
 
-Choose your backend and model in **Model**. Cowriter sends
+Choose your backend and model in **Model**. BeyondEditor sends
 model-based requests to your selected backend, including a configured vLLM
 server. “OpenAI-compatible” describes the API format; it does not mean
 requests go to OpenAI. AI Review also links to **Model**.
@@ -415,7 +415,7 @@ requests go to OpenAI. AI Review also links to **Model**.
 ### OpenRouter (Step by Step)
 
 1. Create an account and API key at [openrouter.ai](https://openrouter.ai) (Keys page; add credit for paid models).
-2. Start Cowriter and open the web UI (press `Ctrl+Shift+R` if you just updated Cowriter).
+2. Start BeyondEditor and open the web UI (press `Ctrl+Shift+R` if you just updated BeyondEditor).
 3. Open **Model**.
 4. Set *Active LLM Backend* to **OpenRouter**.
 5. Click **Log in with OpenRouter**, or paste your key into the password box and click **Save key**.
@@ -428,28 +428,28 @@ export OPENROUTER_API_KEY=sk-or-v1-...        # takes priority over a saved key
 ./run.sh --fg --provider openrouter --model anthropic/claude-sonnet-4
 ```
 
-Your key is stored in `~/.cowriter/<project>-<hash>/state/openrouter_key.json` with owner-only permissions (`0600`) and is never sent back to the browser. Click **Log out** in the same box to delete it. If OAuth login is rejected on a forwarded or non-standard port, paste your key directly—it works the same way.
+Your key is stored in `~/.beyondeditor/<project>-<hash>/state/openrouter_key.json` with owner-only permissions (`0600`) and is never sent back to the browser. Click **Log out** in the same box to delete it. If OAuth login is rejected on a forwarded or non-standard port, paste your key directly—it works the same way.
 
 ### Continue with ChatGPT (experimental)
 
-This integration uses an OAuth flow implemented in Cowriter. Provider support for
+This integration uses an OAuth flow implemented in BeyondEditor. Provider support for
 this application and account eligibility remain unverified. A ChatGPT subscription
 and OpenAI API billing are separate. [OpenAI billing documentation](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform)
 
-When this route is enabled, Cowriter sends inference requests to OpenAI and asks
+When this route is enabled, BeyondEditor sends inference requests to OpenAI and asks
 the Responses API for `store:false`. The request flag alone establishes no broader
 retention guarantee. This route surfaces authorization and usage-limit errors
 instead of switching to a paid API key.
 
-1. Install `cryptography` so Cowriter can verify the ID-token signature: `pip install cryptography`.
+1. Install `cryptography` so BeyondEditor can verify the ID-token signature: `pip install cryptography`.
 2. Open **Model**, select **Continue with ChatGPT**, click **Continue with ChatGPT**, and allow plan usage.
 3. Pick a model from the list. Headless launch: `./run.sh --provider chatgpt`.
 
-Credentials live in `~/.config/cowriter/chatgpt/` (override with `COWRITER_CHATGPT_DIR`) with `0700` folder / `0600` file permissions, outside your LaTeX project and Git, and are never sent to the browser, logs, or prompts. **Sign out** revokes the refresh token at OpenAI and clears local tokens.
+Credentials live in `~/.config/beyondeditor/chatgpt/` (override with `BEYONDEDITOR_CHATGPT_DIR`) with `0700` folder / `0600` file permissions, outside your LaTeX project and Git, and are never sent to the browser, logs, or prompts. **Sign out** revokes the refresh token at OpenAI and clears local tokens.
 
 **Remote host (cluster / VM):** Sign-in redirects to `http://127.0.0.1:<port>/auth/callback` on the machine running your browser. Either:
 - forward the callback port: `ssh -L 1455:127.0.0.1:1455 user@host` (the UI displays the exact port and link), then click the button; or
-- sign in on your laptop: copy `cowriter/chatgpt_auth.py` and `cowriter/chatgpt_login.py` to your laptop, run `python chatgpt_login.py USER@host`, and run the printed `scp` commands.
+- sign in on your laptop: copy `beyondeditor/chatgpt_auth.py` and `beyondeditor/chatgpt_login.py` to your laptop, run `python chatgpt_login.py USER@host`, and run the printed `scp` commands.
 
 *Notes & limits:* The provider documents a flow for eligible open-source local apps.
 [OpenAI sign-in documentation](https://developers.openai.com/siwc/token-sharing-open-source)
@@ -463,22 +463,22 @@ eligible account to sign in, list models, request a question, and sign out.
 
 1. Install and sign in to **GitHub Copilot Chat** in the VS Code host that will
    run the bridge. In Remote WSL, use the WSL window and install the extensions
-   on that side so the bridge and Cowriter share loopback and the home directory.
+   on that side so the bridge and BeyondEditor share loopback and the home directory.
 2. Open `bridge/` as a folder in the WSL VS Code window, then press **F5**
    to launch the extension in an Extension Development Host. Keep both windows
    open. For a permanent installation, package the extension as a VSIX and use
    **Extensions → ... → Install from VSIX** in the WSL window.
 3. Use **Developer: Show Running Extensions** in the WSL window to verify
-   **Cowriter Copilot Bridge** and **GitHub Copilot** run in the WSL host.
+   **BeyondEditor Copilot Bridge** and **GitHub Copilot** run in the WSL host.
    The bridge is separate from Copilot Chat; installing Chat alone does not
-   register the Cowriter commands. Use **Cowriter: Show Copilot Bridge Status**
+   register the BeyondEditor commands. Use **BeyondEditor: Show Copilot Bridge Status**
    to see the actual loopback port (8003 by default, higher if busy).
-4. When ready, run **Cowriter: Authorize & Test GitHub Copilot Bridge** in
+4. When ready, run **BeyondEditor: Authorize & Test GitHub Copilot Bridge** in
 that window and complete sign-in/consent. This command can send a short
 live test prompt to the cheapest available supported model; just checking
 status refreshes model discovery and sends no prompt.
 5. Launch with `./run.sh --fg --copilot`, or choose **GitHub Copilot** in
-   **Model**. Cowriter requests a selected model or detected lightweight fallback.
+   **Model**. BeyondEditor requests a selected model or detected lightweight fallback.
    Model access and usage limits depend on your account. If it is unavailable,
    select a model explicitly after checking your plan.
 
@@ -490,13 +490,13 @@ not a live price comparison. `selected` uses your interview model instead.
 **If it still shows offline:** A missing command means you should check
 installation/enablement under **WSL: Installed**, reload that window, and
 inspect **Output → Log (Remote Extension Host)** for activation errors.
-Cowriter and the bridge must use the same WSL home: the extension registers
-its selected port and private bearer in `~/.cowriter_copilot_bridge.json`.
+BeyondEditor and the bridge must use the same WSL home: the extension registers
+its selected port and private bearer in `~/.beyondeditor_copilot_bridge.json`.
 Do not print, copy or share this file. Connection refused means there is no
 listener at the attempted address; compare it with **Show Copilot Bridge Status**.
 A 401 means a listener responded but rejected the credentials. Remove stale
 `COPILOT_BRIDGE_URL` / `COPILOT_BRIDGE_TOKEN` overrides and use the registered
-endpoint. Restart Cowriter if you changed its environment, then **Save & Probe**.
+endpoint. Restart BeyondEditor if you changed its environment, then **Save & Probe**.
 An authenticated empty model list means transport works but no models are
 available to the bridge yet; authorize and check the account and organization
 policy. A missing selected model is not a network failure: choose an advertised
@@ -508,7 +508,7 @@ that a different port or bearer is needed. Ollama remains the local default.
 
 ### Local vLLM, Ollama, or LM Studio
 
-The default is [`qwen3:1.7b`](https://ollama.com/library/qwen3:1.7b) through Ollama on `127.0.0.1:11434`. The quantized download is approximately 1.4 GB and can run on a CPU if sufficient memory is available. Local inference does not incur provider API charges. Cowriter requests non-thinking mode for Qwen3 models on the default Ollama endpoint to keep responses within the output budget. Existing saved model choices and environment overrides are retained. For a smaller download, select `qwen3:0.6b` in Models. If you run Cowriter in WSL2,
+The default is [`qwen3:1.7b`](https://ollama.com/library/qwen3:1.7b) through Ollama on `127.0.0.1:11434`. The quantized download is approximately 1.4 GB and can run on a CPU if sufficient memory is available. Local inference does not incur provider API charges. BeyondEditor requests non-thinking mode for Qwen3 models on the default Ollama endpoint to keep responses within the output budget. Existing saved model choices and environment overrides are retained. For a smaller download, select `qwen3:0.6b` in Models. If you run BeyondEditor in WSL2,
 run these commands in the same WSL distribution.
 
 #### Set up Ollama on Linux or WSL2
@@ -549,18 +549,18 @@ the Copilot bridge instead. Editing and LaTeX compilation do not require Ollama.
    model is loaded. **100% CPU** is expected on CPU-only machines.
    [Ollama model card](https://ollama.com/library/qwen3:1.7b) · [Ollama CPU and GPU status](https://docs.ollama.com/faq#how-can-i-tell-if-my-model-was-loaded-onto-the-gpu)
 
-4. Start Cowriter from the repository root.
+4. Start BeyondEditor from the repository root.
 
    ```bash
    source .venv/bin/activate
-   COWRITER_PROJECT="$PWD/demo" ./run.sh --fg
+   BEYONDEDITOR_PROJECT="$PWD/demo" ./run.sh --fg
    ```
 
    Open **Model** and select **Local model**. Click
    **Use local Ollama defaults** to fill in `http://127.0.0.1:11434/v1`
    and `qwen3:1.7b` without saving. Leave the API key field blank and
    click **Save & Probe**. This address is for Ollama running on the same
-   machine as Cowriter. For a shared server, use its own URL and API key;
+   machine as BeyondEditor. For a shared server, use its own URL and API key;
    a **401 Unauthorized** means that endpoint rejected the credentials. When the local
    model shows **Online**, select a paragraph and request a question in
    **AI Review**.
@@ -568,7 +568,7 @@ the Copilot bridge instead. Editing and LaTeX compilation do not require Ollama.
 #### Connect vLLM or LM Studio
 
 To connect an existing vLLM or LM Studio instance, set `LLM_BASE_URL` and
-`LLM_MODEL` in `.env` or in the Cowriter UI. A default `serve_llm.sh`
+`LLM_MODEL` in `.env` or in the BeyondEditor UI. A default `serve_llm.sh`
 instance uses `http://127.0.0.1:8001/v1`.
 
 To serve a model yourself with vLLM on a GPU machine, use `serve_llm.sh` (requires a Python environment with `vllm`).
@@ -609,7 +609,7 @@ You can also set `MODELS_DIR` or `VLLM_MODELS_DIR` in `.env`. Both Hugging Face 
 MODEL=Qwen/Qwen3-32B TP=2 GPU=0,1 ./serve_llm.sh --share
 ```
 
-`--share` binds `0.0.0.0`, requires an API key, and creates or reuses a `0600` key file at `~/.cowriter/vllm_api_key` (never inside the repo). The key is passed via the `VLLM_API_KEY` environment variable so it stays hidden from `ps`. Colleagues point Cowriter at `http://<gpu-node>:8001/v1` and enter the key in **Model** (or in their git-ignored `.env` as `LLM_BASE_URL` and `LLM_API_KEY`). Never commit internal hostnames or API keys to Git.
+`--share` binds `0.0.0.0`, requires an API key, and creates or reuses a `0600` key file at `~/.beyondeditor/vllm_api_key` (never inside the repo). The key is passed via the `VLLM_API_KEY` environment variable so it stays hidden from `ps`. Colleagues point BeyondEditor at `http://<gpu-node>:8001/v1` and enter the key in **Model** (or in their git-ignored `.env` as `LLM_BASE_URL` and `LLM_API_KEY`). Never commit internal hostnames or API keys to Git.
 
 ---
 
@@ -619,10 +619,10 @@ Copy `.env.example` to `.env` (git-ignored). Every variable is optional.
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `COWRITER_PROJECT` | current directory | Folder containing your `main.tex` |
-| `COWRITER_HOME` | `~/.cowriter` | Stores review state, backups, logs, and saved keys |
-| `COWRITER_HOST` / `COWRITER_PORT` | `127.0.0.1` / `8765` | Server bind address and port |
-| `COWRITER_CONTACT` | unset | Contact email sent to OpenAlex / Crossref polite pool |
+| `BEYONDEDITOR_PROJECT` | current directory | Folder containing your `main.tex` |
+| `BEYONDEDITOR_HOME` | `~/.beyondeditor` | Stores review state, backups, logs, and saved keys |
+| `BEYONDEDITOR_HOST` / `BEYONDEDITOR_PORT` | `127.0.0.1` / `8765` | Server bind address and port |
+| `BEYONDEDITOR_CONTACT` | unset | Contact email sent to OpenAlex / Crossref polite pool |
 | `TEXLIVE_BIN` | from `PATH` | Directory containing `pdflatex` and `bibtex` |
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | `http://127.0.0.1:11434/v1`, `local`, `qwen3:1.7b` | Local OpenAI-compatible server settings |
 | `LLM_MAX_TOKENS`, `LLM_TEMPERATURE` | `1400`, `0.25` | Response length and creativity limits |
@@ -630,22 +630,22 @@ Copy `.env.example` to `.env` (git-ignored). Every variable is optional.
 
 `run.sh` flags: `--fg`, `--stop`, `--port N`, `--copilot`, `--vllm`, `--provider local_vllm|vscode_bridge|openrouter|chatgpt`, `--model ID`, `--base-url URL`.
 
-To open two projects side by side, run these commands from the Cowriter checkout:
+To open two projects side by side, run these commands from the BeyondEditor checkout:
 
 ```bash
-COWRITER_PROJECT=/path/to/project-a ./run.sh --port 8765
-COWRITER_PROJECT=/path/to/project-b ./run.sh --port 2222
+BEYONDEDITOR_PROJECT=/path/to/project-a ./run.sh --port 8765
+BEYONDEDITOR_PROJECT=/path/to/project-b ./run.sh --port 2222
 ```
 
 Open `http://127.0.0.1:8765` and `http://127.0.0.1:2222` in separate tabs. Use
 `./run.sh --stop --port 2222` to stop the second server.
 
-On a loopback-only server, starting without `COWRITER_PROJECT` reopens the last
+On a loopback-only server, starting without `BEYONDEDITOR_PROJECT` reopens the last
 project used on that port. A project configured in `.env` provides a fallback.
-A `COWRITER_PROJECT` passed to the launcher takes precedence. Opening the bundled
+A `BEYONDEDITOR_PROJECT` passed to the launcher takes precedence. Opening the bundled
 demo keeps the last manuscript available for the next launch.
 The Project menu keeps recent folders in that browser profile for that port.
-Cowriter stores the startup path in its private data directory outside the
+BeyondEditor stores the startup path in its private data directory outside the
 manuscript. Network-shared instances skip project history.
 
 ---
@@ -655,16 +655,16 @@ manuscript. Network-shared instances skip project history.
 | Problem | How to fix it |
 | :--- | :--- |
 | Page does not open | Check the terminal output for the active URL and port. On a remote host, forward the port via SSH or VS Code. |
-| `Address already in use` | A process is already listening on that port. Stop the Cowriter instance for that port with `./run.sh --stop --port N` or choose a free port, for example `--port 8770`. |
+| `Address already in use` | A process is already listening on that port. Stop the BeyondEditor instance for that port with `./run.sh --stop --port N` or choose a free port, for example `--port 8770`. |
 | The OpenRouter box is missing | Select **OpenRouter** in *Active LLM Backend* first. If the option is missing completely, restart the server and press `Ctrl+Shift+R`. |
 | Local model offline | Start Ollama and pull the default model, or confirm that your configured endpoint and model are available. |
 | *OpenRouter: log in* badge after saving a key | The key was rejected or has no remaining credit. Check it at [openrouter.ai](https://openrouter.ai). |
 | Questions or grammar checks fail with a model error | The chosen model ID is unavailable for your current backend. Pick another model from the dropdown. |
 | PDF preview says `pdflatex not found` | Install TeX Live, run `module load maxwell texlive` on Maxwell, or set `TEXLIVE_BIN` in `.env`. |
-| Updates not visible after `git pull` | Restart the Cowriter server; Python code is loaded once at startup. |
+| Updates not visible after `git pull` | Restart the BeyondEditor server; Python code is loaded once at startup. |
 
 | Python or environment command fails | Run `python3 --version`. Install a supported interpreter and its venv package, create `.venv`, then run `source .venv/bin/activate` from the repository root. |
-| Outline is empty or shows a different project | Run `python -m cowriter.doctor --project /path/to/your/paper`, check for a root document, and relaunch with that directory in `COWRITER_PROJECT`. |
+| Outline is empty or shows a different project | Run `python -m beyondeditor.doctor --project /path/to/your/paper`, check for a root document, and relaunch with that directory in `BEYONDEDITOR_PROJECT`. |
 | PDF shows earlier content | Check the editing path, compilation path and scope in **PDF**. Save edits before compiling a file/document. Recompile when the output is labelled earlier or the target changes. |
 | BibTeX fails or citations stay unresolved | Check **Build log** for missing BibTeX, database or style files, invalid entries, or mismatched citation keys. |
 | Bubblewrap is missing or installed but blocked | Run Doctor. Install the system package or use a Linux host that permits the required namespaces. Editing is still available. |
@@ -677,7 +677,7 @@ manuscript. Network-shared instances skip project history.
 
 ## System Architecture
 
-Cowriter separates its **zero-dependency LaTeX parser** (`cowriter/parser/`) from the **local web app** (`cowriter/server.py`, `cowriter/index.html`, `cowriter/calm.js`).
+BeyondEditor separates its **zero-dependency LaTeX parser** (`beyondeditor/parser/`) from the **local web app** (`beyondeditor/server.py`, `beyondeditor/index.html`, `beyondeditor/calm.js`).
 
 ```mermaid
 flowchart TB
@@ -685,17 +685,17 @@ flowchart TB
         TEX["📄 LaTeX<br/>(main.tex + chapters/*.tex)"]
         BIB["📚 Bibliography<br/>(references.bib)"]
         CORPUS["📑 Paper Corpus<br/>(OpenAlex CSV Exports)"]
-        STATE["💾 Review State &amp; Backups<br/>(~/.cowriter/&lt;project&gt;-&lt;hash&gt;/)"]
+        STATE["💾 Review State &amp; Backups<br/>(~/.beyondeditor/&lt;project&gt;-&lt;hash&gt;/)"]
     end
 
-    subgraph Parser ["⚡ Exact-Line LaTeX Parser (cowriter/parser/)"]
+    subgraph Parser ["⚡ Exact-Line LaTeX Parser (beyondeditor/parser/)"]
         LEXER["Lexer &amp; Tokenizer<br/>(Nested Braces &amp; Verbatim Guard)"]
         SEGMENTER["Block Splitter<br/>(Exact Line Ranges [start, end])"]
         RESOLVER["Include Resolver<br/>(\\input Trees &amp; Cycle Guard)"]
         GRAPH["Project Graph<br/>(Labels, Refs &amp; BibTeX)"]
     end
 
-    subgraph Studio ["🖥️ Cowriter Web App (http://127.0.0.1:8765)"]
+    subgraph Studio ["🖥️ BeyondEditor Web App (http://127.0.0.1:8765)"]
         OUTLINE["📑 Outline<br/>(Chapters &amp; Progress)"]
         FOCUS["🎯 Stepping-Stone Editor<br/>(One Card at a Time)"]
         INSPECTOR["Right Panel<br/>(LaTeX, PDF, AI Review, Citations)"]
@@ -723,14 +723,14 @@ flowchart TB
 
 ## Standalone LaTeX Parser & CLI
 
-You can run Cowriter's parser directly from the terminal or in CI pipelines with zero external packages.
+You can run BeyondEditor's parser directly from the terminal or in CI pipelines with zero external packages.
 
 ### 1. Cross-Reference & Citation Check (`check`)
 
 Follows `\input` trees and checks every `\label`, `\ref`, `\eqref`, and `\cite` across files:
 
 ```bash
-PYTHONPATH=cowriter python3 -m cowriter.parser.cli check /path/to/your/thesis
+PYTHONPATH=beyondeditor python3 -m beyondeditor.parser.cli check /path/to/your/thesis
 ```
 
 Example output when issues are found:
@@ -745,10 +745,10 @@ Example output when issues are found:
 
 ```bash
 # Pretty table of parsed blocks with 1-based line ranges
-PYTHONPATH=cowriter python3 -m cowriter.parser.cli blocks path/to/chapter.tex
+PYTHONPATH=beyondeditor python3 -m beyondeditor.parser.cli blocks path/to/chapter.tex
 
 # JSON export for scripts or pipelines
-PYTHONPATH=cowriter python3 -m cowriter.parser.cli blocks path/to/chapter.tex --json
+PYTHONPATH=beyondeditor python3 -m beyondeditor.parser.cli blocks path/to/chapter.tex --json
 ```
 
 In the web UI, a section heading is grouped with its opening paragraph so one-line titles never sit alone. Abstracts, theorems, and proofs stay together as single cards with a `role` (`abstract`, `theorem`, `proof`, `frontmatter`).
@@ -758,7 +758,7 @@ In the web UI, a section heading is grouped with its opening paragraph so one-li
 Checks nested braces, `@string` macros, and required fields (`title`, `author`, `year`):
 
 ```bash
-PYTHONPATH=cowriter python3 -m cowriter.parser.cli bib-check references.bib
+PYTHONPATH=beyondeditor python3 -m beyondeditor.parser.cli bib-check references.bib
 ```
 
 ### 4. Exact Round-Trip Check (`roundtrip`)
@@ -766,14 +766,14 @@ PYTHONPATH=cowriter python3 -m cowriter.parser.cli bib-check references.bib
 Verifies that splitting a `.tex` file accounts for every single non-blank line without dropping comments or formatting:
 
 ```bash
-PYTHONPATH=cowriter python3 -m cowriter.parser.cli roundtrip main.tex
+PYTHONPATH=beyondeditor python3 -m beyondeditor.parser.cli roundtrip main.tex
 ```
 
 ---
 
 ## Literature & Citation Engine
 
-Cowriter uses a local BM25 ranker to suggest relevant papers as you edit—combining two grounded sources so it never invents fake references:
+BeyondEditor uses a local BM25 ranker to suggest relevant papers as you edit—combining two grounded sources so it never invents fake references:
 
 ```mermaid
 graph LR
@@ -792,7 +792,7 @@ graph LR
 
 ## Overleaf Git Sync
 
-Cowriter edits files directly on disk, so it pairs cleanly with Overleaf's Git bridge:
+BeyondEditor edits files directly on disk, so it pairs cleanly with Overleaf's Git bridge:
 
 ```bash
 # 1. Clone your Overleaf project (paste your Overleaf Git Token when prompted)
@@ -806,25 +806,25 @@ Day-to-day workflow:
 
 ```bash
 # Pull latest changes from Overleaf
-git -C ~/cowriter-projects/<project-id> pull --rebase
+git -C ~/beyondeditor-projects/<project-id> pull --rebase
 
-# Open in Cowriter
-COWRITER_PROJECT=~/cowriter-projects/<project-id> ./run.sh --fg
+# Open in BeyondEditor
+BEYONDEDITOR_PROJECT=~/beyondeditor-projects/<project-id> ./run.sh --fg
 
 # Push your edits back to Overleaf
-git -C ~/cowriter-projects/<project-id> commit -am "Refine Chapter 2 methods"
-git -C ~/cowriter-projects/<project-id> push origin main
+git -C ~/beyondeditor-projects/<project-id> commit -am "Refine Chapter 2 methods"
+git -C ~/beyondeditor-projects/<project-id> push origin main
 ```
 
 ---
 
 ## Privacy, Security & Backups
 
-- **Localhost by default:** Cowriter binds strictly to `127.0.0.1`.
-- **Private working state:** Review state, the question store, chat logs, and backups stay in `~/.cowriter/<project>-<hash>/`. The optional `cowriter-questions.json` export is a separate, Git-trackable project file.
-- **Safe line-range saves & conflict checks:** Before saving, Cowriter verifies the file hasn't changed on disk since you loaded it. If it has, it asks before overwriting.
-- **Automatic rolling backups:** Every save creates a timestamped backup in `~/.cowriter/<project>-<hash>/state/backups/` named `YYYYMMDD_HHMMSS__<path with / replaced by __>` (keeping the newest 50 per file). To restore one, copy it over the file in your project.
-- **Where your text goes:** When you request AI assistance, Cowriter sends the task
+- **Localhost by default:** BeyondEditor binds strictly to `127.0.0.1`.
+- **Private working state:** Review state, the question store, chat logs, and backups stay in `~/.beyondeditor/<project>-<hash>/`. The optional `beyondeditor-questions.json` export is a separate, Git-trackable project file.
+- **Safe line-range saves & conflict checks:** Before saving, BeyondEditor verifies the file hasn't changed on disk since you loaded it. If it has, it asks before overwriting.
+- **Automatic rolling backups:** Every save creates a timestamped backup in `~/.beyondeditor/<project>-<hash>/state/backups/` named `YYYYMMDD_HHMMSS__<path with / replaced by __>` (keeping the newest 50 per file). To restore one, copy it over the file in your project.
+- **Where your text goes:** When you request AI assistance, BeyondEditor sends the task
   prompt to the selected backend. A prompt can include the active text, nearby
   manuscript context, previous discussion, and an image for figure analysis.
   Local inference stays on the configured host. OpenRouter and its selected
@@ -878,9 +878,9 @@ Open **Project → Import PDF**, select a PDF, and choose **Inspect PDF**.
 
 ### Preserve Layout (edit text directly)
 
-For a Linux or WSL source install, install the optional editor in Cowriter's
+For a Linux or WSL source install, install the optional editor in BeyondEditor's
 environment with `.venv/bin/python -m pip install 'PyMuPDF>=1.26.5,<2'` and
-the local PDF import tools listed below. Restart Cowriter. Select **Preserve
+the local PDF import tools listed below. Restart BeyondEditor. Select **Preserve
 Layout → Open Preserve Layout**. No LaTeX project is generated.
 
 Select a paragraph on the rendered page. **Smart Fit** joins soft line breaks
@@ -905,7 +905,7 @@ to reset a block.
 doesn't download it automatically, click the displayed filename or use
 **Save PDF as…** in supported browsers. Verify the file before closing.
 The link stays available until you apply another edit or close the editor. Changes live
-only in memory until export. Cowriter retains the uploaded original locally.
+only in memory until export. BeyondEditor retains the uploaded original locally.
 
 The editor starts with the original line positions, size and colour. Embedded font
 subsets may lack a usable character map or glyphs. If the original font is
@@ -917,22 +917,22 @@ secure redaction tool.
 ### Reconstruct as a LaTeX project
 
 Choose the document profile, output columns, and page range, then select **Generate LaTeX project**.
-Open the result in Cowriter to edit it and use the PDF pane to compile it.
+Open the result in BeyondEditor to edit it and use the PDF pane to compile it.
 Use the report's page links to compare detected issues against your original.
 The Project menu includes the original PDF, source map, and an export of the
 current LaTeX project after you open it.
 
 PDF import runs locally. Install Poppler utilities (`pdfinfo`, `pdfimages`,
 `pdftotext`, and `pdftoppm`), util-linux (`prlimit`), and bubblewrap (`bwrap`).
-Use Cowriter's loopback server directly or through an SSH tunnel. If a
-machine cannot run bubblewrap, `COWRITER_TRUSTED_PDF_IMPORT=1` is available for
+Use BeyondEditor's loopback server directly or through an SSH tunnel. If a
+machine cannot run bubblewrap, `BEYONDEDITOR_TRUSTED_PDF_IMPORT=1` is available for
 PDFs you trust. It runs the parser without filesystem and network isolation.
-The regular Cowriter LaTeX toolchain handles compilation separately.
+The regular BeyondEditor LaTeX toolchain handles compilation separately.
 
 The default mode reconstructs text and infers headings and reading order.
 Article, thesis, book, and report profiles select a LaTeX class. The page-size
 mode also estimates the paper size. The visual mode uses page images, and the
-selective mode accepts page ranges. Cowriter retains page images for scans
+selective mode accepts page ranges. BeyondEditor retains page images for scans
 and pages flagged for visual review. The source map records detected blocks,
 source page coordinates, generated files and their line numbers at import. Compare numbers,
 symbols, and column order against the original before relying on them.
@@ -944,7 +944,7 @@ reading order, and does not use OCR or external AI providers.
 
 ### Reuse an academic template
 
-Open **Project → Templates** on a local Cowriter session. Choose a generic
+Open **Project → Templates** on a local BeyondEditor session. Choose a generic
 article, report, book, or thesis template and optionally override the column
 count. **Create project copy** applies the template to the current LaTeX root
 in a separate folder. Open the copy and compile it for review. The original
@@ -954,7 +954,7 @@ to create an empty LaTeX document instead.
 Under **Import a template**, choose a ZIP or a standalone `.tex`, `.cls`,
 `.sty`, or `.bst` file smaller than 3 MiB. The import panel links to the
 publishers' official sources. If a ZIP contains several standalone examples,
-enter the example's path inside the archive. Cowriter retains the original
+enter the example's path inside the archive. BeyondEditor retains the original
 import privately and applies the detected class, supported package declarations,
 and companion files. Review publisher-specific author metadata, bibliography
 commands, and submission settings before compiling or submitting.

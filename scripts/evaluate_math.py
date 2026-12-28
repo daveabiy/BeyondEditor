@@ -138,7 +138,7 @@ def evaluate(sources, *, controls=None):
             raise ValueError('Incomplete file coverage')
         nodes = graph['nodes']
         cases = list(annotate(nodes, sources)) if controls is None else controls(nodes)
-        with patch.dict(os.environ, COWRITER_HOME=str(folder / 'profile'), COWRITER_PROJECT=str(root)):
+        with patch.dict(os.environ, BEYONDEDITOR_HOME=str(folder / 'profile'), BEYONDEDITOR_PROJECT=str(root)):
             import server as app
         with patch.object(app, 'THESIS_ROOT', root), patch.object(app, 'STATE_FILE', folder / 'empty.json'), \
                 patch.object(app, 'get_grouping_mode', return_value='zoomed'), \

@@ -7,7 +7,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 async function main() {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "cowriter-bridge-"));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "beyondeditor-bridge-"));
   const commands = new Map();
   let listener;
   let selections = 0;
@@ -91,7 +91,7 @@ async function main() {
   const bridge = bridgeModule.exports;
   try {
     await bridge.activate({ subscriptions: [] });
-    const state = JSON.parse(fs.readFileSync(path.join(temp, ".cowriter_copilot_bridge.json")));
+    const state = JSON.parse(fs.readFileSync(path.join(temp, ".beyondeditor_copilot_bridge.json")));
     const endpoint = "http://127.0.0.1:" + listener.address().port + "/v1";
     const headers = { Authorization: "Bearer " + state.token };
     const list = async () => (await fetch(endpoint + "/models", { headers })).json();
@@ -103,7 +103,7 @@ async function main() {
 
     assert.equal((await list()).data.length, 2);
     assert.equal(selections, 1);
-    await commands.get("cowriterBridge.authorize")();
+    await commands.get("beyondEditorBridge.authorize")();
     assert.deepEqual(diagnostics, []);
     assert.equal(selections, 2);
     assert.equal(requests, 1);

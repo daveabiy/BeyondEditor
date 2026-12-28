@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   publish:
-    if: github.repository == 'daveabiy/cowriter' && github.event.created
+    if: github.repository == 'daveabiy/beyondeditor' && github.event.created
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

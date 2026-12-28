@@ -7,9 +7,9 @@ import threading
 
 import pytest
 
-from cowriter.pdf_import.extract import Extractor, Page, Region
-from cowriter.pdf_import.pipeline import convert, selected_pages
-from cowriter.pdf_import.reconstruct import reading_order
+from beyondeditor.pdf_import.extract import Extractor, Page, Region
+from beyondeditor.pdf_import.pipeline import convert, selected_pages
+from beyondeditor.pdf_import.reconstruct import reading_order
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ("pdflatex", "pdfinfo", "pdftotext", "pdftoppm", "pdfimages", "prlimit")
@@ -312,7 +312,7 @@ def test_preserve_layout_browser(layout_pdf, tmp_path, monkeypatch):
     monkeypatch.setattr(app, "THESIS_ROOT", root)
     monkeypatch.setattr(app, "_DATA_BASE", tmp_path / "profile")
     monkeypatch.setattr(app, "STATE_FILE", tmp_path / "state.json")
-    monkeypatch.setenv("COWRITER_TRUSTED_PDF_IMPORT", "1")
+    monkeypatch.setenv("BEYONDEDITOR_TRUSTED_PDF_IMPORT", "1")
     with playwright.sync_playwright() as runtime, app.ThreadedHTTPServer(("127.0.0.1", 0), app.RefinerHandler) as server:
         if not Path(runtime.chromium.executable_path).exists():
             pytest.skip("Playwright Chromium is not installed")

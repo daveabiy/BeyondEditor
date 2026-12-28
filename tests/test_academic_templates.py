@@ -7,7 +7,7 @@ import zipfile
 
 import pytest
 
-from cowriter.academic_templates import apply_template, import_template, registry_entries
+from beyondeditor.academic_templates import apply_template, import_template, registry_entries
 
 BODY = b"""\\begin{document}
 \\section{Experiment}\\label{sec:experiment}
@@ -99,7 +99,7 @@ def test_new_project_and_standalone_class_import(tmp_path):
 
 def test_measured_pdf_template_is_reusable_without_pdf_or_manuscript(tmp_path):
     import json
-    from cowriter.academic_templates import save_pdf_style
+    from beyondeditor.academic_templates import save_pdf_style
 
     report = tmp_path / "source-map.json"
     report.write_text(json.dumps({"page_style": [

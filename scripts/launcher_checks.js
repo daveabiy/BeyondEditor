@@ -58,7 +58,7 @@ async function checkWorkspace(project) {
     await openAdjacentSection(-1);
     check('return', first === currentFile);
     toggleTheme();
-    check('preferences', workspaceStorage.getItem('cowriter_dark') !== null);
+    check('preferences', workspaceStorage.getItem('beyondeditor_dark') !== null);
     toggleTheme();
     document.getElementById('writingFocusSetup').requestSubmit();
     await until(() => WritingFocus.hasSession(), 'Start writing timer');

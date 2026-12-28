@@ -7,7 +7,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cowriter.desktop.launcher import Profile, serve
+from beyondeditor.desktop.launcher import Profile, serve
 
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as playwright:
     for key in ("XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "APPDATA", "LOCALAPPDATA"):

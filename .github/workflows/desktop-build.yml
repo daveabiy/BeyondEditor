@@ -48,7 +48,7 @@ jobs:
           PYTHONPATH=/usr/lib/python3/dist-packages python scripts/build_desktop.py
           dpkg-deb --info dist/*.deb
           dist/*.AppImage --appimage-extract-and-run --smoke
-          timeout 60 xvfb-run -a dist/Cowriter/Cowriter --gui-smoke
+          timeout 60 xvfb-run -a dist/BeyondEditor/BeyondEditor --gui-smoke
       - if: runner.os == 'Windows'
         run: |
           python scripts/build_desktop.py
@@ -77,12 +77,12 @@ jobs:
           merge-multiple: true
           path: dist
       - run: |
-          version=$(python -c 'from cowriter.desktop import __version__; print(__version__)')
+          version=$(python -c 'from beyondeditor.desktop import __version__; print(__version__)')
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
           cd dist
           sha256sum *.deb *.AppImage *.exe *.zip > SHA256SUMS
           sha256sum -c SHA256SUMS
-          printf 'Cowriter Studio %s\n\nExperimental unsigned candidates. Clean-machine validation required.\nSource https://github.com/%s/tree/%s\n' "$version" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > RELEASE_NOTES.md
+          printf 'BeyondEditor Studio %s\n\nExperimental unsigned candidates. Clean-machine validation required.\nSource https://github.com/%s/tree/%s\n' "$version" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > RELEASE_NOTES.md
       - uses: actions/upload-artifact@v5
         with:
           name: desktop-candidates

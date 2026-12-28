@@ -37,7 +37,7 @@ const server = http.createServer((req,res) => {
   const filename = req.url === '/' ? 'index.html' : req.url.slice(1).split('?')[0];
   if (!['index.html','calm.js','calm.css','writing-planner.js','writing-focus.js','writing-calendar.js','thesis-review.js','pdf-layout.js','explanation.js','explanation.css','agent-environment.js','agent-webmcp.js','agent-panel.css','agent-chat.js','workspace.js','workspace-voice.js','workspace.css','studio-history.js','vendor/explain/markdown-it.min.js','vendor/explain/katex.min.js'].includes(filename)) {res.writeHead(404);res.end();return;}
   res.setHeader('Content-Type', filename.endsWith('.js') ? 'text/javascript' : filename.endsWith('.css') ? 'text/css' : 'text/html');
-  res.end(fs.readFileSync(path.join(__dirname, '..', 'cowriter', filename)));
+  res.end(fs.readFileSync(path.join(__dirname, '..', 'beyondeditor', filename)));
 });
 async function main() {
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
@@ -93,7 +93,7 @@ async function main() {
       if (input.action === 'set_auto_export') autoExportQuestions = input.enabled;
       data = {count:thesisQuestions.length,questions:thesisQuestions,run:null,provider:thesisProvider,model:'fixture',supported:true,context:4096,
         limits:{input:96000,output:16000,call_input:3400,call_output:682,calls:8},auto_export_questions:autoExportQuestions};
-      if (input.action === 'export') data.export_result = {path:'cowriter-questions.json',count:1};
+      if (input.action === 'export') data.export_result = {path:'beyondeditor-questions.json',count:1};
       if (input.action === 'trace') {
         assert.equal(input.quote,'The stepping stone represents a paragraph.');
         assert.equal(input.hash, blocks[0].content_hash);
@@ -371,7 +371,7 @@ async function main() {
     assert.deepEqual([...new Set(thesisActions)],['status','inventory']);
     await page.getByText('Share questions with Git',{exact:true}).click();
     await page.getByRole('button',{name:'Export now',exact:true}).click();
-    await page.getByText('Saved 1 questions to cowriter-questions.json.',{exact:true}).waitFor();
+    await page.getByText('Saved 1 questions to beyondeditor-questions.json.',{exact:true}).waitFor();
     await page.getByRole('button',{name:'Enable auto-export',exact:true}).click();
     await page.getByRole('button',{name:'Disable auto-export',exact:true}).waitFor();
     assert.equal(autoExportQuestions,true);
@@ -422,7 +422,7 @@ async function main() {
     assert.ok(await fontPicker.evaluate(el => el.previousElementSibling.id === 'navContext'));
     await fontPicker.selectOption('georgia');
     assert.match(await activeCard.locator('#proseContainer').evaluate(el => getComputedStyle(el).fontFamily), /^Georgia/);
-    assert.equal(await page.evaluate(() => localStorage.getItem('cowriter_prose_font')), 'georgia');
+    assert.equal(await page.evaluate(() => localStorage.getItem('beyondeditor_prose_font')), 'georgia');
     await fontPicker.selectOption('lora');
     const arrowPosition = await page.evaluate(() => {
       const pane = document.getElementById('manuscriptPane');
@@ -894,7 +894,7 @@ async function main() {
     await page.evaluate(() => setFilter('figure'));
     assert.equal(await page.locator('#steppingStones button').textContent(),'F!');
     await page.evaluate(() => closeInspector());
-    await page.waitForFunction(() => document.querySelector('#proseContainer .figure-visual')?.textContent.includes('Restart Cowriter'));
+    await page.waitForFunction(() => document.querySelector('#proseContainer .figure-visual')?.textContent.includes('Restart BeyondEditor'));
     assert.doesNotMatch(await page.locator('#proseContainer .figure-visual').textContent(),/Unexpected token|DOCTYPE/);
     figureReply = 'image';
     const figure = page.locator('#proseContainer .manuscript-figure'), stage = figure.locator('.fig-interactive-stage');
@@ -1224,7 +1224,7 @@ async function main() {
     await page.evaluate(() => {
       window.fixtureSetItem = Storage.prototype.setItem;
       Storage.prototype.setItem = function(key,value) {
-        if (key.startsWith('cowriter:focus:')) throw new DOMException('Fixture denied timer storage','QuotaExceededError');
+        if (key.startsWith('beyondeditor:focus:')) throw new DOMException('Fixture denied timer storage','QuotaExceededError');
         return window.fixtureSetItem.call(this,key,value);
       };
     });

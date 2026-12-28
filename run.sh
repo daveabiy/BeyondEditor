@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Cowriter launcher. Starts (or restarts) the server in the background.
+# BeyondEditor launcher. Starts (or restarts) the server in the background.
 #
-# Usage: COWRITER_PROJECT=/path/to/latex/project ./run.sh [--fg] [--share] [--stop] [--restart]
+# Usage: BEYONDEDITOR_PROJECT=/path/to/latex/project ./run.sh [--fg] [--share] [--stop] [--restart]
 #                [--copilot|--vllm] [--port N] [--model M] [--base-url URL]
 #                [--ssh-jump [USER@]HOST]
-# Environment: see .env.example. Python: COWRITER_PYTHON (default: python3 on PATH).
+# Environment: see .env.example. Python: BEYONDEDITOR_PYTHON (default: python3 on PATH).
 #
 # If the specified port is in use, automatically tries up to 5 random ports.
 set -u
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REQUESTED_PROJECT="${COWRITER_PROJECT:-}"
+REQUESTED_PROJECT="${BEYONDEDITOR_PROJECT:-}"
 if [[ -f "$DIR/.env" ]]; then set -a; . "$DIR/.env"; set +a; fi
 if [[ -n "$REQUESTED_PROJECT" ]]; then
-    export COWRITER_PROJECT="$REQUESTED_PROJECT"
+    export BEYONDEDITOR_PROJECT="$REQUESTED_PROJECT"
 else
     # A configured default is used only when there is no remembered project.
-    export COWRITER_DEFAULT_PROJECT="${COWRITER_PROJECT:-${COWRITER_DEFAULT_PROJECT:-}}"
-    unset COWRITER_PROJECT
+    export BEYONDEDITOR_DEFAULT_PROJECT="${BEYONDEDITOR_PROJECT:-${BEYONDEDITOR_DEFAULT_PROJECT:-}}"
+    unset BEYONDEDITOR_PROJECT
 fi
-PORT="${COWRITER_PORT:-8765}"
-DATA_HOME="${COWRITER_HOME:-$HOME/.cowriter}"
+PORT="${BEYONDEDITOR_PORT:-8765}"
+DATA_HOME="${BEYONDEDITOR_HOME:-$HOME/.beyondeditor}"
 mkdir -p "$DATA_HOME"
 
 # Ensure DESY Maxwell / HPC TeX Live is loaded for pdflatex and packages
@@ -79,7 +79,7 @@ while [[ $# -gt 0 ]]; do
         --copilot|--vscode) SERVER_ARGS+=(--provider vscode_bridge); shift ;;
         --vllm) SERVER_ARGS+=(--provider local_vllm); shift ;;
         --provider|--model|--base-url) SERVER_ARGS+=("$1" "${2:-}"); shift 2 ;;
-        --port) PORT="${2:-$PORT}"; EXPLICIT_PORT=1; export COWRITER_PORT="$PORT"; SERVER_ARGS+=(--port "$PORT"); shift 2 ;;
+        --port) PORT="${2:-$PORT}"; EXPLICIT_PORT=1; export BEYONDEDITOR_PORT="$PORT"; SERVER_ARGS+=(--port "$PORT"); shift 2 ;;
         --fg) FG_MODE=1; shift ;;
         *) SERVER_ARGS+=("$1"); shift ;;
     esac
@@ -96,7 +96,7 @@ stop_server() {
             kill -TERM "$pid" 2>/dev/null || true
             for _ in $(seq 1 25); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
             kill -KILL "$pid" 2>/dev/null || true
-            echo "Stopped Cowriter (PID $pid)."
+            echo "Stopped BeyondEditor (PID $pid)."
         fi
         rm -f "$PID_FILE"
     fi
@@ -104,7 +104,7 @@ stop_server() {
 
 if [[ "$STOP_ONLY" -eq 1 ]]; then stop_server; exit 0; fi
 
-# Stop any previous Cowriter server on the requested port before checking availability
+# Stop any previous BeyondEditor server on the requested port before checking availability
 stop_server
 
 # If port is still in use (by another process) and was not explicitly set, find a free one
@@ -116,21 +116,21 @@ if [[ "$EXPLICIT_PORT" -eq 0 ]]; then
         LOG="$DATA_HOME/server-$PORT.log"
         # Update SERVER_ARGS to use the new port
         SERVER_ARGS=(--port "$PORT" "${SERVER_ARGS[@]}")
-        export COWRITER_PORT="$PORT"
+        export BEYONDEDITOR_PORT="$PORT"
     fi
 fi
 
-PYTHON_BIN="${COWRITER_PYTHON:-$(command -v python3 || true)}"
+PYTHON_BIN="${BEYONDEDITOR_PYTHON:-$(command -v python3 || true)}"
 if [[ -z "$PYTHON_BIN" || ! -x "$PYTHON_BIN" ]]; then
-    echo "ERROR: python3 not found. Set COWRITER_PYTHON." >&2
+    echo "ERROR: python3 not found. Set BEYONDEDITOR_PYTHON." >&2
     exit 1
 fi
 
 if [[ "$FG_MODE" -eq 1 ]]; then
-    exec "$PYTHON_BIN" -u "$DIR/cowriter/server.py" "${SERVER_ARGS[@]}"
+    exec "$PYTHON_BIN" -u "$DIR/beyondeditor/server.py" "${SERVER_ARGS[@]}"
 fi
 
-nohup "$PYTHON_BIN" -u "$DIR/cowriter/server.py" "${SERVER_ARGS[@]}" > "$LOG" 2>&1 < /dev/null &
+nohup "$PYTHON_BIN" -u "$DIR/beyondeditor/server.py" "${SERVER_ARGS[@]}" > "$LOG" 2>&1 < /dev/null &
 SERVER_PID=$!
 echo "$SERVER_PID" > "$PID_FILE"
 disown "$SERVER_PID" 2>/dev/null || true
@@ -146,14 +146,14 @@ while kill -0 "$SERVER_PID" 2>/dev/null; do
         exit 0
     fi
     if (( SECONDS >= deadline )); then
-        echo "ERROR: Cowriter did not finish starting within 30 seconds." >&2
+        echo "ERROR: BeyondEditor did not finish starting within 30 seconds." >&2
         kill -TERM "$SERVER_PID" 2>/dev/null || true
         break
     fi
     sleep 0.2
 done
 
-echo "ERROR: Cowriter startup failed. Log: $LOG" >&2
+echo "ERROR: BeyondEditor startup failed. Log: $LOG" >&2
 cat "$LOG" >&2
 rm -f "$PID_FILE"
 exit 1

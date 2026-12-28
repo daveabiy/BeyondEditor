@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Optional: start a local vLLM server (OpenAI-compatible) for Cowriter.
+# Optional: start a local vLLM server (OpenAI-compatible) for BeyondEditor.
 # Requires a Python environment with vLLM installed (VLLM_PYTHON, default: python3 on PATH).
 #
 # Usage: MODEL=<hf-model-id> [TP=1] [GPU=0] ./serve_llm.sh [--models-dir DIR] [--share] [--list|--fg|--status|--stop]
 # All settings can also be placed in .env (see .env.example).
 #
 # Sharing on a cluster/LAN: pass --share (or set VLLM_HOST=0.0.0.0 and VLLM_API_KEY=...).
-# --share binds 0.0.0.0 and generates/reuses a private 0600 key at $COWRITER_HOME/vllm_api_key.
+# --share binds 0.0.0.0 and generates/reuses a private 0600 key at $BEYONDEDITOR_HOME/vllm_api_key.
 #
 # Local models: point --models-dir (or MODELS_DIR / VLLM_MODELS_DIR) at a folder of already-downloaded
 # models. Two layouts are auto-detected: a Hugging Face cache (models--Org--Name/...) or plain model
@@ -17,7 +17,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -f "$DIR/.env" ]]; then set -a; . "$DIR/.env"; set +a; fi
 
-DATA_HOME="${COWRITER_HOME:-$HOME/.cowriter}"
+DATA_HOME="${BEYONDEDITOR_HOME:-$HOME/.beyondeditor}"
 mkdir -p "$DATA_HOME"
 LOG_FILE="$DATA_HOME/vllm.log"
 PID_FILE="$DATA_HOME/vllm.pid"
@@ -37,7 +37,7 @@ MAX_NUM_SEQS="${VLLM_MAX_NUM_SEQS:-16}"
 GPU_MEM_UTIL="${GPU_MEM_UTIL:-${VLLM_GPU_MEM_UTIL:-0.85}}"
 PYTHON_BIN="${VLLM_PYTHON:-$(command -v python3 || true)}"
 # Optional default models folder configured via environment (never hardcoded to an institutional path).
-DEFAULT_MODELS_DIR="${COWRITER_DEFAULT_MODELS_DIR:-}"
+DEFAULT_MODELS_DIR="${BEYONDEDITOR_DEFAULT_MODELS_DIR:-}"
 MODELS_DIR="${MODELS_DIR:-${VLLM_MODELS_DIR:-}}"
 MODE="bg"
 
@@ -389,7 +389,7 @@ fi
 export CUDA_VISIBLE_DEVICES="$GPU"
 
 # Keep vLLM/Triton/FlashInfer/DeepGEMM/TorchInductor JIT caches off $HOME (avoids HPC home disk quota errors).
-CACHE_BASE="${VLLM_CACHE_DIR:-/tmp/cowriter-vllm-cache-${USER:-$(id -u)}}"
+CACHE_BASE="${VLLM_CACHE_DIR:-/tmp/beyondeditor-vllm-cache-${USER:-$(id -u)}}"
 mkdir -p "$CACHE_BASE"/{vllm,xdg,triton,inductor,flashinfer,deep_gemm}
 export VLLM_CACHE_ROOT="${VLLM_CACHE_ROOT:-$CACHE_BASE/vllm}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$CACHE_BASE/xdg}"

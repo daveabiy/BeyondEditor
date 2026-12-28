@@ -21,7 +21,7 @@ body:
     id: actual
     attributes:
       label: What happened
-      description: Line ranges of the cards you saw, or the output of `PYTHONPATH=cowriter python3 -m cowriter.parser.cli blocks <file> --json`.
+      description: Line ranges of the cards you saw, or the output of `PYTHONPATH=beyondeditor python3 -m beyondeditor.parser.cli blocks <file> --json`.
     validations:
       required: true
   - type: input

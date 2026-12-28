@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 EVALUATION_DEMO = ROOT / "tests/fixtures/knowledge-demo"
-sys.path.insert(0, str(ROOT / 'cowriter'))
+sys.path.insert(0, str(ROOT / 'beyondeditor'))
 
 import knowledge
 import manuscript_review
@@ -148,7 +148,7 @@ def local_reference_audit(source):
         graph = knowledge.build(root, 'main.tex')
         nodes = graph['nodes']
         totals = {limit: dict(oversized=0, anchors=0, targets=0, methods={}) for limit in BUDGETS}
-        with patch.dict(os.environ, COWRITER_HOME=str(folder / 'profile'), COWRITER_PROJECT=str(root)):
+        with patch.dict(os.environ, BEYONDEDITOR_HOME=str(folder / 'profile'), BEYONDEDITOR_PROJECT=str(root)):
             import server as app
         with patch.object(app, 'THESIS_ROOT', root), patch.object(app, 'STATE_FILE', folder / 'empty.json'), \
                 patch.object(app, 'get_grouping_mode', return_value='zoomed'), \
@@ -186,7 +186,7 @@ def evaluate(*, held_out=False):
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
         cases = list(holdouts(folder) if held_out else fixtures(folder))
-        with patch.dict(os.environ, COWRITER_HOME=str(folder / 'profile'), COWRITER_PROJECT=str(cases[0][1])):
+        with patch.dict(os.environ, BEYONDEDITOR_HOME=str(folder / 'profile'), BEYONDEDITOR_PROJECT=str(cases[0][1])):
             import server as app
         for name, root, location, targets, figure in cases:
             graph = knowledge.build(root, 'main.tex')

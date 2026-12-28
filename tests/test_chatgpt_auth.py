@@ -74,7 +74,7 @@ def test_authorize_url_first_signin_and_reauth():
     first = urllib.parse.parse_qs(urllib.parse.urlparse(ca.build_authorize_url(
         client_id=ca.DYNAMIC_CLIENT, redirect_uri="http://127.0.0.1:1455/auth/callback", state="s", nonce="n",
         challenge="c", host_id="urn:uuid:x", new_registration=True)).query)
-    assert first["client_id"] == [ca.DYNAMIC_CLIENT] and first["agent_name_hint"] == ["Cowriter"]
+    assert first["client_id"] == [ca.DYNAMIC_CLIENT] and first["agent_name_hint"] == ["BeyondEditor"]
     assert first["code_challenge_method"] == ["S256"] and first["resource"] == [ca.RESOURCE]
     assert ca.SHARING_SCOPE in first["scope"][0]
     re_ = urllib.parse.parse_qs(urllib.parse.urlparse(ca.build_authorize_url(
@@ -115,7 +115,7 @@ def mgr(tmp_path):
 
 def _start(mgr, **kw):
     # These three tests require a real loopback callback listener.
-    from cowriter.doctor import check_port
+    from beyondeditor.doctor import check_port
 
     available, message = check_port(0)
     if not available:

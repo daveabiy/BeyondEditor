@@ -38,7 +38,7 @@ jobs:
       - run: node tests/test_copilot_bridge.cjs
       - name: Run Calm Mode browser regressions
         run: |
-          npm install --prefix "$RUNNER_TEMP/cowriter-browser" playwright@1.56.1
-          export NODE_PATH="$RUNNER_TEMP/cowriter-browser/node_modules"
-          "$RUNNER_TEMP/cowriter-browser/node_modules/.bin/playwright" install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/beyondeditor-browser" playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/beyondeditor-browser/node_modules"
+          "$RUNNER_TEMP/beyondeditor-browser/node_modules/.bin/playwright" install --with-deps chromium
           node tests/test_calm.cjs

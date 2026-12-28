@@ -59,7 +59,7 @@ Hello from flat document.
         original_root = app.THESIS_ROOT
         self.addCleanup(lambda: app.set_project_root(original_root))
         with tempfile.TemporaryDirectory() as tmpdir, \
-             patch.object(app, "_DATA_BASE", Path(tmpdir) / "cowriter-data"):
+             patch.object(app, "_DATA_BASE", Path(tmpdir) / "beyondeditor-data"):
             project = Path(tmpdir) / "source"
             project.mkdir()
             (project / "fixture.ipynb").write_text(json.dumps({
@@ -218,10 +218,10 @@ def test_startup_project_prefers_port_history_to_configured_default(tmp_path, mo
     default, remembered, explicit = projects
     monkeypatch.setattr(app, "_DATA_BASE", tmp_path / "private")
     monkeypatch.setattr(app, "THESIS_ROOT", default)
-    monkeypatch.delenv("COWRITER_PROJECT", raising=False)
+    monkeypatch.delenv("BEYONDEDITOR_PROJECT", raising=False)
     app._remember_project(8765, remembered)
     assert app._startup_project(8765, True) == remembered
     assert app._startup_project(2222, True) == default
     assert app._startup_project(8765, False) == default
-    monkeypatch.setenv("COWRITER_PROJECT", str(explicit))
+    monkeypatch.setenv("BEYONDEDITOR_PROJECT", str(explicit))
     assert app._startup_project(8765, True) == explicit

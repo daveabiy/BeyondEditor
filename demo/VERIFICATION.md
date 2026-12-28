@@ -4,7 +4,7 @@ The illustrated demo comprises 13 LaTeX source files in three standalone project
 
 ## Live session reported on 23 December
 
-The session exercised ten layout presets, six palettes and seven bottom panels. It built the local knowledge graph, explored claim tracing and citation identification, inspected figure zoom and panel selection, and opened source navigation, the command palette and an Explain request preview. The three document roots compiled through Cowriter.
+The session exercised ten layout presets, six palettes and seven bottom panels. It built the local knowledge graph, explored claim tracing and citation identification, inspected figure zoom and panel selection, and opened source navigation, the command palette and an Explain request preview. The three document roots compiled through BeyondEditor.
 
 The browser PDF viewer displayed a blank page, so the session did not establish that the generated pages rendered correctly in that viewer. A local Qwen explanation request was cancelled before it returned an answer. Voice controls and agent controls were inspected, but a voice session, remote model generation and autonomous manuscript edits were not exercised. No paid model was activated during that session.
 

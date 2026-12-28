@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=BeyondEditor Studio
+Exec=BeyondEditor
+Icon=beyondeditor
+Terminal=false
+Categories=Office;Science;WordProcessor;

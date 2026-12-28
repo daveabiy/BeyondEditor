@@ -1,12 +1,12 @@
-Cowriter Studio
-Copyright 2026 daveabiy (https://github.com/daveabiy/cowriter)
+BeyondEditor Studio
+Copyright 2026 daveabiy (https://github.com/daveabiy/beyondeditor)
 
-This product includes software developed by the Cowriter authors.
+This product includes software developed by the BeyondEditor authors.
 
 Licensing boundaries (effective from v0.2.0 onward):
-- Standalone LaTeX parser (`cowriter/parser/`): Apache License 2.0
-  (see `LICENSES/Apache-2.0.txt` and `cowriter/parser/LICENSE`).
-- Integrated Cowriter Studio (Cowriter outside the standalone parser, plus
+- Standalone LaTeX parser (`beyondeditor/parser/`): Apache License 2.0
+  (see `LICENSES/Apache-2.0.txt` and `beyondeditor/parser/LICENSE`).
+- Integrated BeyondEditor Studio (BeyondEditor outside the standalone parser, plus
   the bridge, scripts, launchers, and original demo sources): GNU Affero General Public
   License v3.0 or later (`AGPL-3.0-or-later`, see `LICENSE` and
   `LICENSES/AGPL-3.0-or-later.txt`).
@@ -14,14 +14,14 @@ Licensing boundaries (effective from v0.2.0 onward):
 Prior releases (v0.1.0 and earlier commits) remain available under the
 Apache License 2.0 (non-retroactive). Redistributions and derivative works
 of Apache-2.0 components must retain this NOTICE file (Apache License 2.0,
-Section 4d). If you use Cowriter in academic work, please cite it as
+Section 4d). If you use BeyondEditor in academic work, please cite it as
 described in CITATION.cff.
 
 Third-party assets:
 - Windows builds include PyMuPDF and MuPDF by Artifex Software, Inc.,
   under the GNU Affero General Public License v3. See LICENSE and
   https://github.com/pymupdf/PyMuPDF/tree/1.28.2.
-- Cowriter Studio loads KaTeX 0.16.9 from jsDelivr at runtime. KaTeX is
+- BeyondEditor Studio loads KaTeX 0.16.9 from jsDelivr at runtime. KaTeX is
   distributed under the MIT license by its authors.
   See https://github.com/KaTeX/KaTeX/blob/v0.16.9/LICENSE.
 - TeX Live, Bubblewrap, Ghostscript, and optional AI backends are separate

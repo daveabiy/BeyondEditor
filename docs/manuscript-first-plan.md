@@ -3,21 +3,21 @@
 ## Verified entry points
 
 - Launch a disposable copy of `demo/` with
-  `COWRITER_PROJECT=/path/to/copy ./run.sh --fg`.
+  `BEYONDEDITOR_PROJECT=/path/to/copy ./run.sh --fg`.
   The quickstart's `demo/main.tex`, not `demo/examples/*` or screenshots,
   is the starter document.
-- `cowriter/server.py`: `discover_thesis_structure`, `parse_tex_into_blocks`,
+- `beyondeditor/server.py`: `discover_thesis_structure`, `parse_tex_into_blocks`,
   `/api/file`, and `run_pdflatex_isolated` own discovery, source spans, and PDF builds.
-- `cowriter/parser/segmenter.py` and `cowriter/journal_blocks.py` own segmentation
+- `beyondeditor/parser/segmenter.py` and `beyondeditor/journal_blocks.py` own segmentation
   and review grouping. Preserve their block identities and line coordinates.
-- `cowriter/index.html`: `initApp`, `onChapterChange`, `renderActiveCard`,
+- `beyondeditor/index.html`: `initApp`, `onChapterChange`, `renderActiveCard`,
   `renderInteractiveProseHtml`, `latexToReadableHtml`, and `renderOutline` own
   startup and reading presentation. `setInspector` and `compileLatex` own PDF UI.
-- `cowriter/calm.js` wraps reload, rendering, editing and saving. It owns
+- `beyondeditor/calm.js` wraps reload, rendering, editing and saving. It owns
   IndexedDB recovery, Resume, preferences and background PDF checks.
   Changes to reload/save must account for these wrappers.
-- `cowriter/calm.css` owns continuity styles; the main layout is inline in
-  `cowriter/index.html`.
+- `beyondeditor/calm.css` owns continuity styles; the main layout is inline in
+  `beyondeditor/index.html`.
 
 ## Baseline diagnosis
 
@@ -55,9 +55,9 @@ fresh/returning states and compare at the same viewport.
 
 ## Updated implementation prompt
 
-Implement a manuscript-first Cowriter experience in the entry points above.
+Implement a manuscript-first BeyondEditor experience in the entry points above.
 Do not edit the supplied graph snapshot or pasted attachment. Treat
-`.cowriter/code-knowledge/graph.json` as a navigation hint, not runtime truth.
+`.beyondeditor/code-knowledge/graph.json` as a navigation hint, not runtime truth.
 
 Use the root document's title and abstract as the opening surface, with one
 complete paragraph and **Edit title** visible without scrolling at 1366 x 768,
@@ -100,12 +100,12 @@ before/after screenshots, and unverified limitations in the completion report.
 
 - Startup now uses `/api/structure`'s `initial_file` and `file_info`.
 - `latexCommands`, `titleControls`, `onTitleInput`, and `undoDraftEdit` in
-  `cowriter/index.html` preserve exact draft spans and share the normal save path.
+  `beyondeditor/index.html` preserve exact draft spans and share the normal save path.
   The parser's block IDs and sentence indexing are unchanged.
-- `document_compile_target` in `cowriter/server.py` is shared by the displayed
+- `document_compile_target` in `beyondeditor/server.py` is shared by the displayed
   `/api/file` target and actual full-document compilation. It follows include
   ancestry; a matching filename alone is insufficient.
-- `cowriter/calm.js` validates Resume against the saved source hash, retains
+- `beyondeditor/calm.js` validates Resume against the saved source hash, retains
   recovery/preferences, and consumes grouping metadata when reloading a file.
 - Tests cover title/source preservation, question anchors, PDF request races,
   changed PDF file/scope, duplicate chapter basenames, and Calm selection geometry.
@@ -114,6 +114,6 @@ before/after screenshots, and unverified limitations in the completion report.
   At 1366 x 768 the complete opening abstract ended at approximately y=621.
 
 An existing launcher limitation was observed: its startup cleanup can stop other
-Cowriter processes regardless of port. This is outside the UI change. Initial
+BeyondEditor processes regardless of port. This is outside the UI change. Initial
 walkthroughs used `run.sh --fg`; final simultaneous before/after captures disabled
 only that cleanup function in the test harness to avoid cross-instance shutdown.

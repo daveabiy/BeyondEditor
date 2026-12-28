@@ -1,24 +1,24 @@
 <div align="center">
 
-# Cowriter Studio
+# BeyondEditor Studio
 
 ### Think critically. Write independently.
 
 **An open-source workspace for scientific writing, critical review, and manuscript preparation.**
 
-[Download the Windows preview](https://github.com/daveabiy/cowriter/releases) · [Getting started](#quickstart) · [Explore the demo](demo/README.md) · [Documentation](docs/README.md)
+[Download the Windows preview](https://github.com/daveabiy/beyondeditor/releases) · [Getting started](#quickstart) · [Explore the demo](demo/README.md) · [Documentation](docs/README.md)
 
 </div>
 
 Turn a Jupyter notebook into an editable LaTeX manuscript, or open a paper or thesis you’re already writing. Follow a result from the figure that shows it to the equation that explains it and the claim you make in your discussion.
 
-Cowriter’s optional AI reviewer asks questions grounded in your manuscript. Where does an assumption enter the derivation? Does the evidence support the conclusion? You decide what to investigate and how to revise the argument in your own words.
+BeyondEditor’s optional AI reviewer asks questions grounded in your manuscript. Where does an assumption enter the derivation? Does the evidence support the conclusion? You decide what to investigate and how to revise the argument in your own words.
 
 **Work directly with your files. Choose your AI model. Keep control of your research.**
 
-<img src="demo/figures/palette-scholar-midnight.jpg" alt="Cowriter Research workspace with the manuscript, explorer and passage guide" width="100%"/>
+<img src="demo/figures/palette-scholar-midnight.jpg" alt="BeyondEditor Research workspace with the manuscript, explorer and passage guide" width="100%"/>
 
-## Why Cowriter?
+## Why BeyondEditor?
 
 ### Better scientific writing begins with better questions.
 
@@ -26,7 +26,7 @@ Consider a sentence from a draft paper.
 
 > The proposed reconstruction method significantly improves image quality under low-photon conditions.
 
-What would a reader need to know to evaluate that claim? Here are five questions you might explore with Cowriter’s AI reviewer.
+What would a reader need to know to evaluate that claim? Here are five questions you might explore with BeyondEditor’s AI reviewer.
 
 | Perspective | Illustrative review question |
 | --- | --- |
@@ -40,7 +40,7 @@ You might return to the notebook to check the uncertainty, compare the methods s
 
 ## From computation to publication.
 
-| Research task | What you can do in Cowriter |
+| Research task | What you can do in BeyondEditor |
 | --- | --- |
 | Computational publishing | [Convert a notebook](docs/notebook-to-latex.md) into a LaTeX project using saved outputs. Bring figures, tables and code into the manuscript without rerunning the analysis. |
 | Scientific writing | Edit a passage alongside its LaTeX source, preview equations in the browser and compile a PDF when TeX and the sandbox are available. |
@@ -49,35 +49,35 @@ You might return to the notebook to check the uncertainty, compare the methods s
 | Critical review | Compare claims across chapters, tailor review questions to your field and revisit saved answers as the draft evolves. |
 | Research organization | Link a revision task to a passage, start a focus session, export a calendar event and track what still needs review. |
 
-Cowriter is local-first and works directly with your existing LaTeX files. You can keep using VS Code, Overleaf Git Sync or another editor. Core editing works without an AI account. For question-driven review, [choose a local or remote model](#-pick-your-ai-backend).
+BeyondEditor is local-first and works directly with your existing LaTeX files. You can keep using VS Code, Overleaf Git Sync or another editor. Core editing works without an AI account. For question-driven review, [choose a local or remote model](#-pick-your-ai-backend).
 
 [Find your way around](#find-your-way-around) · [Explore the demo](#explore-the-demo) · [Detailed guide](docs/README.md)
 
 ## Quickstart
 
-[Desktop installation and verification](docs/desktop.md) · [Windows release guide](https://github.com/daveabiy/cowriter/releases/tag/v0.4.1.dev0) · [Privacy](PRIVACY.md) · [Code signing](CODE_SIGNING.md)
+[Desktop installation and verification](docs/desktop.md) · [Windows release guide](https://github.com/daveabiy/beyondeditor/releases/tag/v0.4.1.dev0) · [Privacy](PRIVACY.md) · [Code signing](CODE_SIGNING.md)
 
-The first Windows preview is **unsigned**. Check [GitHub Releases](https://github.com/daveabiy/cowriter/releases) for available downloads and SHA-256 checksums.
+The first Windows preview is **unsigned**. Check [GitHub Releases](https://github.com/daveabiy/beyondeditor/releases) for available downloads and SHA-256 checksums.
 
 ### Source installation
 
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![TeX Live](https://img.shields.io/badge/LaTeX-TeX%20Live-008080?style=for-the-badge&logo=latex&logoColor=white)](https://www.tug.org/texlive/)
-[![CI](https://github.com/daveabiy/cowriter/actions/workflows/ci.yml/badge.svg)](https://github.com/daveabiy/cowriter/actions/workflows/ci.yml)
+[![CI](https://github.com/daveabiy/beyondeditor/actions/workflows/ci.yml/badge.svg)](https://github.com/daveabiy/beyondeditor/actions/workflows/ci.yml)
 [![Zero Dependencies](https://img.shields.io/badge/core-python%20stdlib%20only-blueviolet?style=for-the-badge)](docs/README.md#system-architecture)
 [![License: AGPL-3.0 / Apache-2.0](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20Apache--2.0-blue?style=for-the-badge)](LICENSE)
 
-Cowriter requires Python 3.12 or newer. A virtual environment uses the interpreter
+BeyondEditor requires Python 3.12 or newer. A virtual environment uses the interpreter
 that creates it; it does not upgrade Python. The example uses `python3.12`.
 If `python3 --version` already reports 3.12 or newer, you can use `python3` instead.
 
 ```bash
-git clone https://github.com/daveabiy/cowriter.git &&
-cd cowriter &&
+git clone https://github.com/daveabiy/beyondeditor.git &&
+cd beyondeditor &&
 python3.12 -m venv .venv &&
 source .venv/bin/activate &&
-python -m cowriter.doctor --project demo &&
-COWRITER_PROJECT="$PWD/demo" ./run.sh --fg
+python -m beyondeditor.doctor --project demo &&
+BEYONDEDITOR_PROJECT="$PWD/demo" ./run.sh --fg
 ```
 
 Open the URL printed by the launcher (normally http://127.0.0.1:8765). The demo
@@ -88,13 +88,13 @@ review the synthetic example, and save a practice edit. Core editing works witho
 an AI account. For PDF preview, install the [optional TeX and sandbox tools](docs/README.md#installation-options).
 
 Stop the foreground server with Ctrl+C. To open a personal project, set
-`COWRITER_PROJECT=/path/to/your/paper` when launching Cowriter.
+`BEYONDEDITOR_PROJECT=/path/to/your/paper` when launching BeyondEditor.
 
-To convert EPS images separately, run `python cowriter/eps_to_pdf.py path/to/image.eps`. The PDF is created alongside the EPS; existing PDFs are not overwritten. Ghostscript and bubblewrap are required.
+To convert EPS images separately, run `python beyondeditor/eps_to_pdf.py path/to/image.eps`. The PDF is created alongside the EPS; existing PDFs are not overwritten. Ghostscript and bubblewrap are required.
 
-To turn a notebook's saved outputs into an editable, portable LaTeX project, run `python notebook_to_latex.py qr.ipynb --output qr_latex`. Cowriter also offers **Convert notebook to LaTeX** from the project dialog when the active folder contains notebooks. See the [notebook export guide](docs/notebook-to-latex.md) for table/code options and edit-preservation behavior.
+To turn a notebook's saved outputs into an editable, portable LaTeX project, run `python notebook_to_latex.py qr.ipynb --output qr_latex`. BeyondEditor also offers **Convert notebook to LaTeX** from the project dialog when the active folder contains notebooks. See the [notebook export guide](docs/notebook-to-latex.md) for table/code options and edit-preservation behavior.
 
-In **Tools → LaTeX Diagnostics**, review repairs before applying them and restore approved repairs to their previous or original versions. Python package installs require confirmation and run only in Cowriter's active virtualenv or Conda environment.
+In **Tools → LaTeX Diagnostics**, review repairs before applying them and restore approved repairs to their previous or original versions. Python package installs require confirmation and run only in BeyondEditor's active virtualenv or Conda environment.
 
 > Need Conda/Mamba, HPC / DESY Maxwell setup, or remote SSH port forwarding? See **[Installation Options](docs/README.md#installation-options)** in the Detailed Guide.
 
@@ -166,7 +166,7 @@ Everything else lives in the **[Detailed Guide (`docs/README.md`)](docs/README.m
 - **[Configuration Reference](docs/README.md#configuration-reference)** — `.env` variables and `run.sh` flags
 - **[Troubleshooting](docs/README.md#troubleshooting)** — quick fixes for common port, model, and TeX Live issues
 - **[Standalone LaTeX CLI](docs/README.md#standalone-latex-parser--cli)** — `check`, `blocks`, `bib-check`, and `roundtrip` commands
-- **[Overleaf Git Sync](docs/README.md#overleaf-git-sync)** — pull, refine in Cowriter, and push back to Overleaf
+- **[Overleaf Git Sync](docs/README.md#overleaf-git-sync)** — pull, refine in BeyondEditor, and push back to Overleaf
 - **[Privacy, Security & Backups](docs/README.md#privacy-security--backups)** — how state is stored and how to restore backups
 - **[System Architecture & Tests](docs/README.md#system-architecture)** — diagrams and running `pytest`
 
@@ -174,24 +174,24 @@ Everything else lives in the **[Detailed Guide (`docs/README.md`)](docs/README.m
 
 ## 📜 License & Citation
 
-Cowriter uses a hybrid open-source license designed to maximize academic reuse while keeping the integrated studio open:
+BeyondEditor uses a hybrid open-source license designed to maximize academic reuse while keeping the integrated studio open:
 
-- **Cowriter Studio** (`cowriter/` outside the standalone parser, plus the bridge, scripts, launchers, and original demo): **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)** — free for academic and commercial use; distribution and modified network services have source-sharing obligations under the license ([LICENSE](LICENSE), [LICENSES/AGPL-3.0-or-later.txt](LICENSES/AGPL-3.0-or-later.txt)).
-- **Standalone LaTeX Parser** (`cowriter/parser/`): **Apache License 2.0 (`Apache-2.0`)** — permissive reuse in academic pipelines and external tools ([cowriter/parser/LICENSE](cowriter/parser/LICENSE), [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt), [NOTICE](NOTICE)).
+- **BeyondEditor Studio** (`beyondeditor/` outside the standalone parser, plus the bridge, scripts, launchers, and original demo): **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)** — free for academic and commercial use; distribution and modified network services have source-sharing obligations under the license ([LICENSE](LICENSE), [LICENSES/AGPL-3.0-or-later.txt](LICENSES/AGPL-3.0-or-later.txt)).
+- **Standalone LaTeX Parser** (`beyondeditor/parser/`): **Apache License 2.0 (`Apache-2.0`)** — permissive reuse in academic pipelines and external tools ([beyondeditor/parser/LICENSE](beyondeditor/parser/LICENSE), [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt), [NOTICE](NOTICE)).
 - Prior releases (`v0.1.0` and earlier) remain available under `Apache-2.0`.
 
-Editing a manuscript with Cowriter leaves its existing license and ownership with its rights holders.
+Editing a manuscript with BeyondEditor leaves its existing license and ownership with its rights holders.
 
 Contributions are welcome under [CONTRIBUTING.md](CONTRIBUTING.md) and [CONTRIBUTOR_CLA.md](CONTRIBUTOR_CLA.md). See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ```bibtex
-@software{cowriter2026,
+@software{beyondeditor2026,
   author    = {{daveabiy}},
-  title     = {Cowriter: a question-driven LaTeX co-writing studio},
+  title     = {BeyondEditor: a question-driven LaTeX co-writing studio},
   year      = {2026},
   version   = {0.3.0},
   publisher = {GitHub},
-  url       = {https://github.com/daveabiy/cowriter}
+  url       = {https://github.com/daveabiy/beyondeditor}
 }
 ```
 

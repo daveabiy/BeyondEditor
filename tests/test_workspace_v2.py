@@ -67,7 +67,9 @@ A & B\\
                 page.click("#scholarSearch")
                 page.press("#projectSearchQuery","Escape")
                 pw.expect(page.locator("#projectSearch")).to_be_hidden()
-                page.dblclick("#studioPanels button",strict=False)
+                pw.expect(page.locator("#studioDrawer")).to_be_hidden()
+                page.select_option("#studioOutputSelect", "Problems")
+                page.click("#studioHide")
                 pw.expect(page.locator("#studioOutput")).to_be_hidden()
                 page.click("#explorerFiles summary:text-is('chapter_one')")
                 page.click("#explorerFiles summary:text-is('sections')")
@@ -170,7 +172,7 @@ A & B\\
                 page.click("#studioRail [title=History]")
                 pw.expect(page.locator("#studioOutput")).to_contain_text("Passage note saved")
                 assert not page.evaluate("""() => Object.keys(localStorage).some(k=>
-                  k.startsWith('cowriter.work.v1.') && localStorage[k].includes('Private synthetic note'))""")
+                  k.startsWith('beyondeditor.work.v1.') && localStorage[k].includes('Private synthetic note'))""")
                 page.click("#studioHide")
                 page.set_viewport_size({"width":390,"height":844})
                 page.screenshot(path=str(tmp_path/"narrow.png"))
@@ -245,6 +247,122 @@ def test_passage_tabs_navigation_and_shortcuts(manuscript, monkeypatch, tmp_path
                 pw.expect(page.locator("#projectModal")).to_be_hidden()
                 assert manuscript.read_bytes() == original
                 assert not errors, errors
+                browser.close()
+        finally:
+            server.shutdown()
+
+
+def test_shared_shell_layouts_and_reading_space(manuscript, monkeypatch):
+    """Layout changes preserve drafts/palette and keep prose reachable on phones."""
+    pw = pytest.importorskip("playwright.sync_api")
+    monkeypatch.setattr(app, "get_grouping_mode", real_grouping)
+    original = manuscript.read_bytes()
+    with app.ThreadedHTTPServer(("127.0.0.1", 0), app.RefinerHandler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with pw.sync_playwright() as runtime:
+                browser = runtime.chromium.launch()
+                page = browser.new_page(viewport={"width":1440, "height":900})
+                page.set_default_timeout(5000)
+                errors = []
+                page.on("pageerror", lambda e: errors.append(str(e)))
+                page.route("https://**", lambda route: route.abort())
+                page.route("**/api/llm_status", lambda route: route.fulfill(json={"online":False,"config":{"model":"offline-fixture"}}))
+                page.goto(f"http://127.0.0.1:{server.server_port}")
+                page.wait_for_function("() => getActiveBlock() && window.StudioWorkspace")
+                page.evaluate("() => jumpToThesisBlock(currentFile, allBlocks.find(b => b.content.includes('We compare')).index)")
+                page.select_option("#quickTheme", "parchment")
+                for name in ["Writing", "Classic", "LaTeX editing", "Scientific review", "Research",
+                             "PDF editing", "Literature review", "Discussion", "Thesis defence", "Research workspace"]:
+                    page.select_option("#studioLayout", label=name)
+                    pw.expect(page.locator("body")).to_have_attribute("data-focus-theme", "parchment")
+                    pw.expect(page.locator("#studioDrawer")).to_be_hidden()
+                    assert page.locator("body > header").bounding_box()["height"] == 48
+                    assert page.locator("#studioStatus").bounding_box()["height"] == 32
+                    assert page.locator("#manuscriptPane").bounding_box()["width"] >= 600, name
+                page.select_option("#studioOutputSelect", "History")
+                pw.expect(page.locator("#studioDrawer")).to_be_visible()
+                page.reload()
+                pw.expect(page.locator("#studioOutputSelect")).to_have_value("History")
+                pw.expect(page.locator("#studioDrawer")).to_be_visible()
+                page.click("#studioHide")
+                page.click("#navSource")
+                editor = page.locator("#sourceEditor")
+                draft = editor.input_value() + "\nAn unsaved layout test."
+                editor.fill(draft)
+                page.once("dialog", lambda d: d.accept("My source layout"))
+                page.select_option("#studioLayout", "save")
+                page.select_option("#studioLayout", "Writing")
+                pw.expect(page.locator("#scholarGuide")).to_be_hidden()
+                page.select_option("#studioLayout", label="My source layout")
+                pw.expect(editor).to_have_value(draft)
+                page.evaluate("() => RefinerUX.flushPersistence()")
+                page.reload()
+                pw.expect(page.locator("#studioLayout")).to_have_value("My source layout")
+                pw.expect(editor).to_have_value(draft)
+                page.select_option("#studioLayout", "Research workspace")
+                before = page.locator("#scholarGuide").bounding_box()["width"]
+                page.locator("#guideResize").focus()
+                page.keyboard.press("ArrowLeft")
+                assert page.locator("#scholarGuide").bounding_box()["width"] > before
+                page.get_by_role("button", name="Close passage guide", exact=True).click()
+                pw.expect(page.locator("#studioGuideToggle")).to_be_focused()
+                pw.expect(page.locator("#scholarGuide")).to_be_hidden()
+                for width, height in [(1280,800), (900,700), (720,450), (390,844)]:
+                    page.set_viewport_size({"width":width,"height":height})
+                    page.select_option("#studioLayout", "Writing")
+                    page.locator("#manuscriptPane").evaluate("e => e.scrollTop=0")
+                    prose = page.locator("#proseContainer").bounding_box()
+                    assert prose and prose["y"] < height - 100
+                    assert page.locator("html").evaluate("e => e.scrollWidth") <= width
+                    assert page.locator("#studioSaved").is_visible()
+                    pw.expect(page.locator("#studioDrawer")).to_be_hidden()
+                    page.keyboard.press("Control+Shift+p")
+                    pw.expect(page.locator("#studioPalette")).to_be_visible()
+                    page.keyboard.press("Escape")
+                    page.click("#studioGuideToggle")
+                    pw.expect(page.locator("#scholarGuide")).to_be_visible()
+                    page.get_by_role("button", name="Close passage guide", exact=True).click()
+                assert not errors, errors
+                assert manuscript.read_bytes() == original
+                browser.close()
+        finally:
+            server.shutdown()
+
+
+def test_surface_templates_keep_one_source_text_layer(manuscript, monkeypatch):
+    """The textarea supplies editing/caret; only the mirror paints syntax text."""
+    pw = pytest.importorskip("playwright.sync_api")
+    monkeypatch.setattr(app, "get_grouping_mode", real_grouping)
+    with app.ThreadedHTTPServer(("127.0.0.1", 0), app.RefinerHandler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with pw.sync_playwright() as runtime:
+                browser = runtime.chromium.launch()
+                page = browser.new_page(viewport={"width":1440,"height":900}, reduced_motion="reduce")
+                page.route("https://**", lambda route: route.abort())
+                page.goto(f"http://127.0.0.1:{server.server_port}")
+                page.wait_for_function("() => getActiveBlock() && window.StudioWorkspace")
+                page.select_option("#studioLayout", "LaTeX editing")
+                editor = page.locator("#sourceEditor")
+                text = editor.input_value() + "\n" + (r"\section{Test} $s=t+1$ % comment" + "\n") * 35
+                editor.fill(text)
+                for theme in ["white", "forest", "midnight"]:
+                    page.select_option("#quickTheme", theme)
+                    for surface in ["unified", "template-midnight", "template-forest", "template-paper", "template-contrast"]:
+                        page.locator('.workspace-options summary').click()
+                        page.select_option('#panelSurfaces', surface)
+                        page.locator('.workspace-options summary').click()
+                        pw.expect(editor).to_have_css("color", "rgba(0, 0, 0, 0)")
+                        pw.expect(editor).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+                        pw.expect(editor).to_have_value(text)
+                        pw.expect(page.locator('.source-code-mirror')).to_be_visible()
+                        assert page.locator('.source-code-mirror pre').text_content() == text + "\n"
+                        editor.evaluate("e => {e.scrollTop=120;e.dispatchEvent(new Event('scroll'));}")
+                        assert editor.evaluate("e => e.scrollTop === e.previousElementSibling.scrollTop")
+                page.emulate_media(forced_colors="active")
+                pw.expect(page.locator('.source-code-mirror')).to_be_hidden()
+                assert editor.evaluate("e => getComputedStyle(e).color") != "rgba(0, 0, 0, 0)"
                 browser.close()
         finally:
             server.shutdown()

@@ -60,7 +60,7 @@ def test_trace(research):
 
 
 def test_snapshot(research, tmp_path, monkeypatch):
-    monkeypatch.setenv('COWRITER_HOME', str(tmp_path / 'profile'))
+    monkeypatch.setenv('BEYONDEDITOR_HOME', str(tmp_path / 'profile'))
     before = {path: path.read_bytes() for path in research.rglob('*') if path.is_file()}
     output = subprocess.check_output([sys.executable, 'scripts/create_kg.py', '--project', str(research),
                                       '--offline', '--json'], cwd=DEMO.parent)
@@ -488,6 +488,7 @@ def test_browser(session, research, monkeypatch, tmp_path):
                 editor = page.locator('#sourceEditor')
                 saved = editor.input_value()
                 editor.fill('Unsaved test draft')
+                page.locator('#writingToolsToggle').click()
                 page.locator('#navContext').click()
                 page.on('request', lambda request: builds.append(request.post_data) if request.url.endswith('/knowledge/build') else None)
                 page.locator('#kgOpen').click()
@@ -643,7 +644,7 @@ def test_browser(session, research, monkeypatch, tmp_path):
                 page.locator('#kgReturn').click()
                 playwright.expect(detail).to_contain_text('appendix_rationale/main.tex')
                 page.locator('#kgClose').click()
-                page.locator('#navReview').click()
+                page.locator('#studioRail').get_by_role('button', name='Review', exact=True).click()
                 page.locator('#navExplain').click()
                 page.locator('#explainQuestion').fill('Which assumption fixes the penalty?')
                 page.locator('#explainArgument').click()
@@ -670,6 +671,7 @@ def test_browser(session, research, monkeypatch, tmp_path):
                 second.route('**/api/llm_status', lambda route: route.fulfill(json={'online': False}))
                 second.goto(page.url)
                 second.select_option('#studioLayout', 'Classic')
+                second.locator('#writingToolsToggle').click()
                 second.locator('#navContext').click()
                 second.locator('#kgOpen').click()
                 second.locator('#kgCancel').click()

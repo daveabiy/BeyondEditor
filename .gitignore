@@ -6,10 +6,10 @@
 *.key
 SECURITY_STATUS.md
 
-# Per-user data (normally lives in ~/.cowriter, never in the repo)
+# Per-user data (normally lives in ~/.beyondeditor, never in the repo)
 .state/
 .cache/
-.cowriter/
+.beyondeditor/
 .venv/
 questions.json
 *.log
@@ -33,4 +33,8 @@ node_modules/
 
 /build/
 /dist/
+/BeyondEditor.spec
+
+# Keep legacy local data and build artifacts ignored.
+.cowriter/
 /Cowriter.spec

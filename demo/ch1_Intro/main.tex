@@ -1,7 +1,7 @@
 % SPDX-License-Identifier: AGPL-3.0-or-later
 \section{Get started}
-\subsection{What Cowriter does}
-Cowriter is a local-first writing and review studio for research manuscripts in
+\subsection{What BeyondEditor does}
+BeyondEditor is a local-first writing and review studio for research manuscripts in
 LaTeX. It turns the source into editable cards and follows document inputs,
 labels, and figure references. Use the outline to navigate an existing paper,
 inspect the math and bibliography, and revise the source in your own words.
@@ -26,27 +26,27 @@ environment once. If it already exists, start with the activation command.
 \begin{verbatim}
 python3 -m venv .venv
 source .venv/bin/activate
-python -m cowriter.doctor --project demo
-COWRITER_PROJECT="$PWD/demo" ./run.sh --fg
+python -m beyondeditor.doctor --project demo
+BEYONDEDITOR_PROJECT="$PWD/demo" ./run.sh --fg
 \end{verbatim}
-Open the local URL printed by the launcher. Cowriter normally uses
+Open the local URL printed by the launcher. BeyondEditor normally uses
 \url{http://127.0.0.1:8765}. Select the root \texttt{main.tex} from the
 outline. Press Ctrl+C to stop the server. To open another manuscript, set
-\verb|COWRITER_PROJECT| to its project directory when launching Cowriter.
+\verb|BEYONDEDITOR_PROJECT| to its project directory when launching BeyondEditor.
 
 For practice edits, copy the demo and select that copy as the project.
 The copy includes the figures used in this PDF.
 \begin{verbatim}
 practice_dir=$(mktemp -d)
 cp -R demo/. "$practice_dir"
-COWRITER_PROJECT="$practice_dir" ./run.sh --fg
+BEYONDEDITOR_PROJECT="$practice_dir" ./run.sh --fg
 \end{verbatim}
 The editor and local bibliography work without AI credentials. PDF preview
 uses TeX Live, BibTeX for this manuscript, and a supported sandbox.
 
 \subsection{Turn a Jupyter notebook into a LaTeX project}
 Open the folder containing the notebook, then choose
-\textbf{Convert notebook to LaTeX} in the project dialog. Cowriter opens the
+\textbf{Convert notebook to LaTeX} in the project dialog. BeyondEditor opens the
 generated project for editing and PDF compilation. From the repository root,
 the same conversion is available on the command line:
 \begin{verbatim}
@@ -55,7 +55,7 @@ python notebook_to_latex.py analysis.ipynb \
 \end{verbatim}
 The exporter uses saved notebook content without running cells or sending
 the notebook to a model. It writes editable LaTeX, saved figures and tables,
-code files, and a manifest. Use an empty folder or an existing Cowriter
+code files, and a manifest. Use an empty folder or an existing BeyondEditor
 export. Re-export preserves hand edits by writing new drafts alongside them.
 
 \subsection{Orient yourself in the current workspace}\label{sec:orientation}

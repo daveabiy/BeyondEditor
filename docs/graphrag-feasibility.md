@@ -1,6 +1,6 @@
-# A manuscript knowledge graph for Cowriter
+# A manuscript knowledge graph for BeyondEditor
 
-**Decision: build a local query engine over Cowriter's existing source links.** Start with citation coverage and a trace from a claim to a formula, its assumptions, parameter choice and observations. Keep full-text search alongside the graph. Make generation a separate, optional step over the sources the writer chooses. Neither an AI account nor a graph server should be necessary to build, explore or query a manuscript.
+**Decision: build a local query engine over BeyondEditor's existing source links.** Start with citation coverage and a trace from a claim to a formula, its assumptions, parameter choice and observations. Keep full-text search alongside the graph. Make generation a separate, optional step over the sources the writer chooses. Neither an AI account nor a graph server should be necessary to build, explore or query a manuscript.
 
 **[Explore the offline research graph](research-graph.html)**. This hand-curated walkthrough has four fixed views, numbered source excerpts and a numerical check. It is not a generated index, a live editor or a natural-language query engine.
 
@@ -34,7 +34,7 @@ Both rows of S4 reproduce exactly. At $e=-0.1$ both estimates are zero, a tie. A
 
 ## What works today
 
-Baseline: local working tree based on `04c6314`. Follow the root's ordered `include_tree` from [build_document_graph](../cowriter/parser/resolver.py#L150). For each reached TeX file, call [index](../cowriter/thesis_review.py#L45) with relative path, first path component, SHA-256 and text. Pass the resulting nodes to [build](../cowriter/manuscript_review.py#L167). These are different representations; a parser block is not necessarily a review node or an individual formula.
+Baseline: local working tree based on `04c6314`. Follow the root's ordered `include_tree` from [build_document_graph](../beyondeditor/parser/resolver.py#L150). For each reached TeX file, call [index](../beyondeditor/thesis_review.py#L45) with relative path, first path component, SHA-256 and text. Pass the resulting nodes to [build](../beyondeditor/manuscript_review.py#L167). These are different representations; a parser block is not necessarily a review node or an individual formula.
 
 | Root | Reachable TeX files including root | Parser blocks | Review nodes | Labels / references | Citation uses / BibTeX entries | Resolver diagnostics |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -43,7 +43,7 @@ Baseline: local working tree based on `04c6314`. Follow the root's ordered `incl
 
 Three implementation details change the design:
 
-- `DocumentGraph.all_files` was empty for **both** roots even though the include tree and block files covered each root plus four inputs. Test the inventory against the root and include edges before trusting a coverage badge. Do not recursively index unrelated folder contents. [Explain's document selection](../cowriter/server.py#L473) already checks ambiguous roots and partial coverage separately.
+- `DocumentGraph.all_files` was empty for **both** roots even though the include tree and block files covered each root plus four inputs. Test the inventory against the root and include edges before trusting a coverage badge. Do not recursively index unrelated folder contents. [Explain's document selection](../beyondeditor/server.py#L473) already checks ambiguous roots and partial coverage separately.
 - The research index produced six links, but two `explains choice` links included an appendix-to-itself match. Suppress self-matches and cycles during traversal; preserve distinct directed relationships between the same passages. A reference and an inferred application are not two pieces of evidence.
 - The entire Methods passage is one review node. The objective yielded `A`, `y` and `\lambda`, but `\vecx`, `\norm` and `\mathbf` were opaque there. A block starting at line 3 is not the precise location of the label at line 8 or the citation at line 10. Keep block anchors **and** subspans.
 
@@ -53,8 +53,8 @@ Start from the Results paragraph containing `whenever`, including its caveat. Th
 
 | Probe | Observed passages, in order |
 | --- | --- |
-| [Claim trace](../cowriter/thesis_review.py#L216), input limit 12,000 | Only Methods as a related passage, by label. The selection is already present. |
-| [Explain grounding](../cowriter/explanation.py#L149), just the selected indexed record, `question_mode=True` | Only Methods as a related passage. No resolved symbol definitions. |
+| [Claim trace](../beyondeditor/thesis_review.py#L216), input limit 12,000 | Only Methods as a related passage, by label. The selection is already present. |
+| [Explain grounding](../beyondeditor/explanation.py#L149), just the selected indexed record, `question_mode=True` | Only Methods as a related passage. No resolved symbol definitions. |
 | Follow `references` then `explains choice` in the existing link set | Results claim to Methods to appendix. No claim-to-table edge. |
 | SQLite FTS5: `noisy OR improve OR estimates` | Claim, table. No Methods or appendix. |
 | FTS5: `lambda` | Methods, appendix. |
@@ -113,7 +113,7 @@ On the research root: **one citation use, one distinct key, one local match, zer
 
 For discovery, preview the destination and minimal outbound fields. Resolve an approved DOI with `GET /works/doi:<doi>`; otherwise search `/works?search=<approved terms>` and compare title, year, authors and version. For an identified work, `referenced_works` points backwards; `filter=cites:<work-id>` finds later citing works. Limit expansion to a page selected by the writer. Keep the DOI alongside the returned ID, source, timestamp and match basis. Citation counts help navigation, not validity.
 
-[Cowriter's existing search](../cowriter/server.py#L1994) requests five works and can retry through Crossref. A graph search should disclose and separately authorize any second destination. No automatic searches on build, selection or hover. Even a DOI can reveal an interest. Cache locally, honor rate and budget headers, stop on exhausted budget and distinguish service failure from no hits. OpenAlex documents basic keyless access with a shared network budget and keys for greater capacity and cursor paging. No key belongs in a graph export or log.
+[BeyondEditor's existing search](../beyondeditor/server.py#L1994) requests five works and can retry through Crossref. A graph search should disclose and separately authorize any second destination. No automatic searches on build, selection or hover. Even a DOI can reveal an interest. Cache locally, honor rate and budget headers, stop on exhausted budget and distinguish service failure from no hits. OpenAlex documents basic keyless access with a shared network budget and keys for greater capacity and cursor paging. No key belongs in a graph export or log.
 
 ## Shared query engine
 
@@ -154,11 +154,11 @@ Illustrative request and abbreviated result, not a recorded API response. The ta
 | AI Review | Look for the narrowest tested claim, conditions, counterexamples and the writer's existing caveats. Group shared evidence. Show one unresolved question and why it matters, not another request for a caveat already present. |
 | Develop an argument | Connect a claim to an assumption, metric and observation; accept, reject or qualify proposed links. Show gaps as "no evidence located in this scope". When a dependency changes, present a review queue, not automatic edits. |
 
-Use color for type, labels and line styles for relationship status. Preview on hover, focus or tap. In Cowriter, a source action should re-resolve a unique current passage using [reattachment](../cowriter/thesis_review.py#L55), check unsaved changes and call `jumpToThesisBlock`. An ambiguous or stale match needs review, never a guessed jump. An offline HTML export can show numbered excerpts but cannot guarantee live editor navigation. Escape all titles, excerpts and external metadata, bundle assets locally and warn before sharing embedded text.
+Use color for type, labels and line styles for relationship status. Preview on hover, focus or tap. In BeyondEditor, a source action should re-resolve a unique current passage using [reattachment](../beyondeditor/thesis_review.py#L55), check unsaved changes and call `jumpToThesisBlock`. An ambiguous or stale match needs review, never a guessed jump. An offline HTML export can show numbered excerpts but cannot guarantee live editor navigation. Escape all titles, excerpts and external metadata, bundle assets locally and warn before sharing embedded text.
 
 ## Technology choices
 
-Two research results suggest **different tests** for Cowriter:
+Two research results suggest **different tests** for BeyondEditor:
 
 - [Edge et al., From Local to Global](https://arxiv.org/abs/2404.16130) report more comprehensive and diverse answers to global questions on corpora around a million tokens. Test "What assumptions recur across chapters?" against an outline plus chapter summaries. This result does not show that generated communities are better for finding a specific equation or checking a citation.
 - [Jimenez Gutierrez et al., HippoRAG](https://arxiv.org/abs/2405.14831) combine knowledge graphs and Personalized PageRank for multi-hop question answering. Test whether ranking from the selected claim recovers distant conditions that typed two-hop paths miss. Include frequently cited works as distractors. A higher rank is not stronger evidence, and the paper's costs and performance do not transfer automatically to this application.
@@ -168,7 +168,7 @@ Two research results suggest **different tests** for Cowriter:
 | [SQLite FTS5](https://sqlite.org/fts5.html) and typed adjacency | First comparison baseline. BM25 finds prose that lacks a link. Default tokenization loses punctuation and case distinctions, so it cannot own symbol identity. No new database service. |
 | [LlamaIndex property graphs](https://developers.llamaindex.ai/python/framework/module_guides/indexing/lpg_index_guide/) | Optional adapter. Map existing IDs to `EntityNode` and `Relation`, upsert source-backed edges and test a `CustomPGRetriever`. Default construction includes an LLM extractor; default retrieval can use LLM synonyms and vectors. `ImplicitPathExtractor` alone needs neither, but does not disable other stages. Explicitly configure and test every stage before exposing `as_query_engine`. The simple store persists locally but does not support Cypher. |
 | [Microsoft GraphRAG](https://microsoft.github.io/graphrag/index/overview/) | Graph-guided retrieval is the design pattern. Microsoft's standard pipeline adds model extraction, community reports and embeddings. Consider hierarchical reports later for global questions that chapter structure cannot answer. Measure rebuild costs and preserve dissenting evidence before adopting it. |
-| [PyVis](https://pyvis.readthedocs.io/en/latest/documentation.html) | Good optional Python-to-HTML experiment for directed, colored neighborhoods. Verify generated assets work with networking disabled. For the live Context pane prefer a local renderer controlled by Cowriter, following the [existing walkthrough](argument-map-example.html), so keyboard access, safe math, drafts and navigation stay under app control. |
+| [PyVis](https://pyvis.readthedocs.io/en/latest/documentation.html) | Good optional Python-to-HTML experiment for directed, colored neighborhoods. Verify generated assets work with networking disabled. For the live Context pane prefer a local renderer controlled by BeyondEditor, following the [existing walkthrough](argument-map-example.html), so keyboard access, safe math, drafts and navigation stay under app control. |
 | [OpenAlex IDs](https://help.openalex.org/api/get-single-entities/), [works](https://help.openalex.org/data/works/attributes/) and [access limits](https://help.openalex.org/api/authentication/) | Optional, consent-based metadata and citation discovery. Never part of the offline build. Recheck policy when integrating; there was no live metadata validation in this study. |
 
 ## Delivery and decision gates

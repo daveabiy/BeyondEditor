@@ -1,8 +1,8 @@
-# Cowriter Studio code signing policy
+# BeyondEditor Studio code signing policy
 
 ## Current status
 
-The first Windows preview, v0.4.1.dev0, is **unsigned**. Neither the Cowriter executable nor its installer has a verified Cowriter publisher signature. No signing service sponsorship or certificate is claimed. A Windows SmartScreen warning is possible. Keep security controls enabled and respect your organization's installation policy.
+The first Windows preview, v0.4.1.dev0, is **unsigned**. Neither the BeyondEditor executable nor its installer has a verified BeyondEditor publisher signature. No signing service sponsorship or certificate is claimed. A Windows SmartScreen warning is possible. Keep security controls enabled and respect your organization's installation policy.
 
 ## Release controls
 
@@ -14,6 +14,6 @@ The first Windows preview, v0.4.1.dev0, is **unsigned**. Neither the Cowriter ex
 
 Before advertising any build as signed, restrict signing to reviewed release revisions and authorized approvers. Keep keys outside the repository and build logs. Use a protected release environment, scoped access and a timestamped signature. Never sign arbitrary uploaded binaries or run signing jobs on untrusted pull requests.
 
-Sign Cowriter.exe before packaging, verify it inside the portable ZIP, then sign and verify the installer. Preserve third-party signatures. Check the expected publisher, certificate chain and timestamp. Stop publication on any failure. Generate checksums after signing.
+Sign BeyondEditor.exe before packaging, verify it inside the portable ZIP, then sign and verify the installer. Preserve third-party signatures. Check the expected publisher, certificate chain and timestamp. Stop publication on any failure. Generate checksums after signing.
 
 If a signing identity or release credential may have been compromised, suspend publication, revoke affected access, contact the certificate provider where applicable, investigate build logs and notify users through the repository. See [SECURITY.md](SECURITY.md).
