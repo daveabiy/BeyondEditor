@@ -1,0 +1,27 @@
+#setupPanel { box-sizing:border-box; width:min(680px,calc(100vw - 28px)); max-height:calc(100dvh - 32px); overflow:auto; padding:26px; border:1px solid var(--border,#d9d5ca); border-radius:18px; background:var(--card,#fffdf7); color:var(--text,#292e2a); box-shadow:0 20px 70px #0003; line-height:1.55; }
+#setupPanel::backdrop { background:#162b2855; }
+#setupPanel .setup-heading { display:flex; align-items:start; justify-content:space-between; gap:20px; }
+#setupPanel h2 { margin:5px 0 12px; font-size:25px; }
+#setupPanel small { letter-spacing:.12em; font-size:10px; }
+#setupPanel h3 { margin:10px 0; }
+#setupPanel select { display:block; box-sizing:border-box; width:100%; margin:8px 0 18px; padding:10px; background:var(--bg,#f7f6f1); color:inherit; border:1px solid var(--border,#d9d5ca); border-radius:8px; }
+#setupPanel button, #setupPanel a { display:inline-block; margin:4px 8px 4px 0; font-size:14px; }
+#setupPanel button { min-height:36px; }
+#setupPanel a { color:var(--accent,#246557); text-decoration:underline; }
+#setupResult .setup-check { padding:18px; border:1px solid var(--border,#d9d5ca); border-radius:12px; margin:16px 0; }
+#setupPanel [hidden] { display:none !important; }
+#setupPanel .setup-badge { border-radius:20px; background:#f6e8cd; color:#684916; padding:4px 9px; font-size:12px; }
+#setupPanel .setup-badge[data-status=passed] { background:#e2eee7; color:#285f45; }
+#setupHost, #setupStatus, #setupPanel .setup-note { font-size:13px; }
+#setupPanel :focus-visible { outline:3px solid var(--accent,#246557); outline-offset:3px; }
+#setupPanel p { overflow-wrap:anywhere; }
+@media(max-width:500px) { #setupPanel { padding:18px; } }
+
+#setupPanel h4 { margin:0 0 8px; }
+#setupPanel pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:220px; overflow:auto; padding:12px; border-radius:8px; font:12px/1.6 ui-monospace,monospace; }
+#setupPanel .setup-command { background:var(--bg,#f4f3ec); border:1px solid var(--border,#d9d5ca); }
+#setupPanel .setup-output { background:#192b25; color:#e4f0e9; }
+#setupPanel .setup-check-result:not(:empty) { margin-top:14px; }
+
+#setupAssistant { border-top:1px solid var(--border,#d9d5ca); margin-top:24px; padding-top:12px; }
+#setupAdviceText { max-height:400px !important; background:var(--bg,#f4f3ec); font:inherit !important; }

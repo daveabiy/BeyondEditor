@@ -42,6 +42,24 @@ In the desktop-width **Research workspace**, the explorer sits beside the manusc
 
 ## Installation Options
 
+For a first installation, open `start.html` from the downloaded repository; no
+Python server is needed to read it. In a running session use **Tools → Setup &
+help**. Review a listed command and choose **Run check** to see its output, exit
+code and next step. Checks run on the server, with bounded output and a ten-second
+limit. They do not install packages or run arbitrary pasted commands.
+
+An optional **Explain this with Qwen** action uses the Qwen model already selected
+under Local vLLM / Ollama in Models & Activity. Review the structured summary before
+sending it. Raw logs, paths and manuscript text are excluded; advice cannot execute
+commands. Diagnostics remain available if the model is offline.
+
+If installing voice tools fails in `av/logging.pyx` with Cython/`noexcept` errors,
+check the Python/PyAV versions, architecture and dependency constraints before
+retrying. Prefer a compatible prebuilt wheel rather than editing PyAV source or
+installing compilers blindly. See [PyAV installation guidance](https://github.com/PyAV-Org/PyAV/blob/master/docs/overview/installation.rst)
+and the [matching reported build error](https://github.com/PyAV-Org/PyAV/issues/1177).
+Voice dependencies are optional and do not provide the PDF compiler.
+
 BeyondEditor's core server and LaTeX parser use only the Python standard library (Python 3.9 or newer). A TeX Live install (`pdflatex` and `bibtex`) is needed for PDF and compiled figure previews.
 
 Inline procedural/vector figure previews also require Poppler's `pdftoppm`

@@ -4,6 +4,7 @@ BeyondEditor helps researchers write and critically review scientific manuscript
 
 Read only the section needed for the current request. These are portable Markdown guides. If your tool has no skill discovery, open the relevant SKILL.md directly.
 
+- [Install Python, start BeyondEditor and repair feature setup](skills/beyondeditor-setup/SKILL.md)
 - [Conserve daily AI credits and prepare short checkpoints](skills/beyondeditor-budget/SKILL.md)
 - [Focus an Explain question using Context passages, scoped definitions and citations](.github/skills/beyondeditor-question-graph/SKILL.md)
 - [Explore GraphRAG and Context](.github/skills/beyondeditor-graphrag-context/SKILL.md) · [Compare explanations and check arguments](.github/skills/beyondeditor-explanation/SKILL.md)

@@ -1529,6 +1529,7 @@
     <details id="toolsMenu" class="tools-menu">
       <summary id="toolsBtn">Tools</summary>
       <div class="tools-menu-body">
+        <button id="setupHelpBtn" data-setup-feature="editing">Setup &amp; help</button>
         <button type="button" id="navAgent" aria-haspopup="dialog">Agent access</button>
         <button id="navModels" onclick="toggleInspector('partner','log')">Models</button>
         <button id="navCitations" onclick="toggleInspector('cite')">Citations <span id="citeCount">0</span></button>
@@ -3237,6 +3238,9 @@
       pdfReconstructForm.hidden = false;
     } catch (error) {
       pdfImportStatus.textContent = error.message;
+      const setup = document.createElement("button");
+      setup.type = "button"; setup.textContent = "Help me set this up"; setup.dataset.setupFeature = "pdf";
+      pdfImportStatus.append(" ", setup);
     } finally {
       button.disabled = false;
     }
@@ -3312,6 +3316,9 @@
       pdfImportResults.replaceChildren(open, saveStyle, archive, original, diagnostics);
     } catch (error) {
       pdfImportStatus.textContent = error.message;
+      const setup = document.createElement("button");
+      setup.type = "button"; setup.textContent = "Help me set this up"; setup.dataset.setupFeature = "pdf";
+      pdfImportStatus.append(" ", setup);
     } finally {
       button.disabled = false;
       document.querySelector("#pdfImportForm button").disabled = false;
@@ -6794,6 +6801,7 @@
     const error = !lastPdfResult.success && compileError ? `
         <div role="status" style="padding:6px;color:var(--red);font-size:12px;">
           <strong>${escapeHtml(compileError.message || "PDF build failed.")}</strong>
+          <button data-setup-feature="compile">Check PDF setup</button>
           ${compileError.quick_hint ? `<div>${escapeHtml(compileError.quick_hint)}</div>` : ""}
         </div>
       ` : "";
@@ -6804,6 +6812,7 @@
       ` : `
         <div style="flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;border:1.5px dashed var(--border);border-radius:10px;padding:24px;color:var(--muted);">
           <div>No PDF was produced.</div>
+          <button data-setup-feature="compile">Check PDF setup</button>
           <button class="primary" onclick="openLatexFixInPartner()">🧠 Diagnose &amp; Fix in AI Partner →</button>
         </div>
       `;
@@ -6984,6 +6993,7 @@
       const pgNote = lastPdfResult.active_page ? ` · Active section on p.${lastPdfResult.active_page}` : "";
       showToast(`✓ Compiled ${mode} PDF in ${lastPdfResult.elapsed_sec}s${pgNote}`);
       } else {
+        if (result.setup_feature) window.BeyondEditorSetup?.open(result.setup_feature);
         showToast("PDF compilation failed. See the error beside Compile PDF; Live Render remains available.");
       }
     } catch (error) {
@@ -9431,6 +9441,8 @@
 <script src="/studio-history.js"></script>
 <script src="/workspace.js"></script>
 <script src="/workspace-voice.js"></script>
+<link rel="stylesheet" href="/setup-panel.css">
+<script src="/setup-panel.js"></script>
 <script>
   initApp().catch(error => showToast("Could not load workspace: " + error.message));
 </script>

@@ -20,6 +20,13 @@ changes. Core editing works without an account or AI service.
 
 ## Quickstart
 
+New to Python or setting up a new machine? Open **[start.html](start.html)** from
+the downloaded folder in your browser. It works before Python is installed.
+Once the app is running, choose **Tools → Setup & help** to review and run diagnostic commands.
+Commands run on the server and show their output in the panel; they do not install software.
+After a check, optionally ask the Qwen model already selected under Local vLLM / Ollama
+to explain a reviewed summary. Raw logs and manuscript text are not sent.
+
 Core editing requires **Python 3.9+** and uses only the standard library.
 
 ### Linux / macOS

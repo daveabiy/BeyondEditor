@@ -9,6 +9,7 @@
     <p><button class="primary" data-action="demo">Explore the example manuscript</button></p>
     <p><button data-action="folder">Open a LaTeX project…</button>
        <button data-action="notebook">Convert a notebook…</button></p>
+    <p><button data-action="guided">Guided feature setup</button></p>
     <details><summary>Installation &amp; Setup</summary>
       <p>Editor, parser, bibliography and notebook conversion are ready offline.</p>
       <strong>PDF compilation</strong>
@@ -53,6 +54,7 @@
     find('[data-action=check]').disabled = event.target.value === 'off';
   };
   async function act(action) {
+    if (action === 'guided') { panel.close(); window.BeyondEditorSetup?.open(); return; }
     if (action === 'inspect') return inspect();
     if (action === 'check') {
       const result = await call(action);

@@ -15,7 +15,7 @@ cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed",
        "--name", "BeyondEditor", "--paths", "beyondeditor", "--collect-data", "webview"]
 for package in ("playwright", "faster_whisper", "piper", "torch", "numpy", "pytest", "IPython", "matplotlib", "scipy"):
     cmd.extend(["--exclude-module", package])
-for path in ("beyondeditor/*.js", "beyondeditor/*.css", "beyondeditor/index.html", "beyondeditor/desktop/setup.js",
+for path in ("start.html", "beyondeditor/*.js", "beyondeditor/*.css", "beyondeditor/index.html", "beyondeditor/desktop/setup.js",
              "beyondeditor/fonts", "beyondeditor/vendor/explain", "demo", "LICENSE", "LICENSES", "NOTICE"):
     target = path if Path(path).is_dir() else str(Path(path).parent)
     cmd.extend(["--add-data", f"{path}:{target}"])

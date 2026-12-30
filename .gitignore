@@ -39,3 +39,7 @@ node_modules/
 # Keep legacy local data and build artifacts ignored.
 .cowriter/
 /Cowriter.spec
+
+# Disposable first-start workspace
+.first-start-demo/
+.beyondeditor-first-start/

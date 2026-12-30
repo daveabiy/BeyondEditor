@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Start here · BeyondEditor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#263e37;font:16px/1.6 system-ui,sans-serif}main{max-width:1020px;margin:0 auto;padding:40px 24px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:42px}.brand{font-weight:750;letter-spacing:-.03em;font-size:23px}.tag{font-size:12px;border:1px solid #cad7ce;padding:5px 12px;border-radius:20px}h1{font:normal clamp(32px,5vw,48px)/1.15 Georgia,serif;letter-spacing:-.03em;max-width:650px;margin:10px 0 18px}.intro{max-width:650px;color:#52655e}small.eyebrow{letter-spacing:.13em;font-size:11px;font-weight:650}.layout{display:grid;grid-template-columns:215px 1fr;gap:30px;margin-top:35px}nav ol{padding:0;list-style:none}nav li{padding:13px 10px;margin-bottom:6px;border-radius:10px;color:#65756d}nav li[aria-current=step]{background:#e2eadd;color:#23483c;font-weight:650}article{padding:30px;background:#fffef9;border:1px solid #dedfd3;border-radius:18px;min-height:350px;box-shadow:0 10px 30px #263e3706}h2{font-size:24px;line-height:1.3;margin:0 0 16px}h3{font-size:17px}p{margin:12px 0}label{display:block;font-weight:600}select{font:inherit;width:100%;margin:12px 0;padding:12px;border-radius:8px;border:1px solid #b9c9bf;background:white;color:inherit}button,.action{font:inherit;display:inline-block;padding:10px 17px;border-radius:9px;border:1px solid #bac9bf;background:#fffef9;color:#285341;text-decoration:none;cursor:pointer;margin:8px 8px 8px 0}button.primary,.action.primary{background:#285b46;color:white;border-color:#285b46}button:disabled{opacity:.5;cursor:default}a{color:#246448}a:hover{text-decoration:underline}pre{background:#f0f3ed;color:#243b31;border:1px solid #dfe5dc;padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:9px;font:13px/1.6 ui-monospace,monospace}.copy{font-size:12px;padding:5px 10px;margin-top:0}.note{font-size:13px;color:#5a6e63}.controls{border-top:1px solid #e4e6dc;margin-top:25px;padding-top:12px}#feedback{min-height:1.5em;font-size:13px}footer{margin-top:30px;font-size:13px;color:#586b61}:focus-visible{outline:3px solid #3c8160;outline-offset:3px}[hidden]{display:none!important}@media(max-width:680px){main{padding:22px 16px}header{margin-bottom:26px}.layout{grid-template-columns:1fr;gap:10px;margin-top:20px}nav ol{display:flex;gap:4px;margin:0;flex-wrap:wrap}nav li{font-size:12px;padding:7px}article{padding:22px}.tag{display:none}}
+</style>
+</head>
+<body><main>
+<header><span class="brand">BeyondEditor</span><span class="tag">Local first · No account required</span></header>
+<small class="eyebrow">A LITTLE HELP GETTING STARTED</small>
+<h1>Your ideas. Your workspace.<br>Let’s get it ready.</h1>
+<p class="intro">New to Python or terminals? We’ll take this one step at a time. This guide opens directly in your browser, even before BeyondEditor is installed.</p>
+<noscript><p>Enable JavaScript for the guided steps, or open <a href="README.md">README.md</a> in the downloaded folder for installation instructions.</p></noscript>
+<div class="layout"><nav aria-label="Setup progress"><ol><li>1 · Your device</li><li>2 · Python</li><li>3 · Your workspace</li><li>4 · Open BeyondEditor</li></ol></nav>
+<article><div id="step"></div><p id="feedback" role="status" aria-live="polite"></p>
+<div class="controls"><button id="back">Back</button><button id="next" class="primary">Continue</button></div></article></div>
+<footer>This page does not install software or inspect your device. You choose which steps to run. No AI, account, or internet connection is needed to read the guide; downloading software needs internet access.</footer>
+</main>
+<script>
+(() => {
+  const content=document.getElementById('step'), feedback=document.getElementById('feedback');
+  const next=document.getElementById('next'), back=document.getElementById('back');
+  let step=0, device='';
+  const systems={windows:'Windows',mac:'macOS',ubuntu:'Ubuntu Linux',linux:'Another Linux distribution',remote:'A remote or managed machine',unknown:'I’m not sure'};
+  function add(tag,text,parent=content){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;}
+  function link(text,url){const el=add('a',text);el.href=url;el.target='_blank';el.rel='noopener';el.className='action';return el;}
+  function command(text){
+    const pre=add('pre',text);pre.tabIndex=0;
+    const copy=add('button','Copy command');copy.className='copy';copy.type='button';
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(text);feedback.textContent='Copied. Paste into the terminal and press Enter.';}
+      catch(_){const range=document.createRange();range.selectNodeContents(pre);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);feedback.textContent='Command selected. Press Ctrl+C (Command+C on Mac), then paste into your terminal.';}};
+  }
+  const windows=()=>device==='windows';
+  function render(){
+    content.replaceChildren();feedback.textContent='';back.disabled=step===0;next.hidden=step===3;next.disabled=false;
+    next.textContent=step===1?'I see a Python version':step===2?'The workspace check finished':'Continue';
+    document.querySelectorAll('nav li').forEach((el,i)=>{if(i===step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});
+    if(step===0){
+      add('h2','Where will BeyondEditor run?');
+      add('p','Choose the machine that will run the app. If you connect to a university server, its setup may be different from your laptop.');
+      const label=add('label','Choose your device');label.htmlFor='device';const select=add('select','');select.id='device';
+      const blank=add('option','Select a device',select);blank.value='';
+      for(const [id,title] of Object.entries(systems)){const option=add('option',title,select);option.value=id;}
+      select.value=device;next.disabled=!device;select.onchange=()=>{device=select.value;next.disabled=!device;};
+      add('p','Already using the packaged desktop app? Open it and choose Setup → Guided feature setup. It may already include Python.').className='note';
+    }else if(step===1){
+      add('h2','First, let’s check Python');
+      if(device==='remote'||device==='unknown'){
+        add('p',device==='unknown'?'On Windows, open Settings → System → About. On Mac, use Apple menu → About This Mac. On Linux, look for About in Settings. Then go back and choose that system.':'Ask the machine’s administrator which Python environment and launch command to use. Install on the server only with the appropriate permission.');
+        link('Open the installation guide','https://github.com/daveabiy/beyondeditor/blob/main/docs/README.md#installation-options');
+        next.disabled=true;return;
+      }
+      add('p',windows()?'Open the Start menu, search for PowerShell, and open it. This is where you can paste the commands below.':device==='mac'?'Open Spotlight with Command+Space, type Terminal, and open it.':'Open the Terminal app from your application menu.');
+      add('p','Python runs BeyondEditor. It may already be installed. Paste this command and press Enter:');command(windows()?'python --version':'python3 --version');
+      add('p','If you see Python 3.9 or newer, continue. For a new installation, choose a currently supported stable Python version. Optional tools may need a newer version.');
+      const details=add('details','');add('summary','No Python version appeared?',details);
+      add('p','Install Python using the option below, reopen your terminal, and run the version check again. A browser page opening instead of a version does not mean Python is ready.',details);
+      if(device==='ubuntu'){
+        add('p','For Ubuntu, the following installs Python and virtual-environment support. Ubuntu may ask for your device password in the terminal; typed password characters are not shown.');
+        command('sudo apt update\nsudo apt install python3-full');
+        link('Ubuntu’s Python instructions','https://ubuntu.com/developers/docs/howto/python-setup/');
+      }else if(device==='windows'){
+        link('Open official Python installation instructions','https://docs.python.org/3/using/windows.html');
+        add('p','Follow the Python install manager instructions, then reopen PowerShell and repeat the version check.');
+      }else if(device==='mac'){
+        link('Open official Python installation instructions','https://docs.python.org/3/using/mac.html');
+        add('p','Download the supported macOS installer from python.org, open the .pkg file and follow its instructions, including its certificate setup. Then reopen Terminal.');
+      }else{
+        link('Python on Linux','https://docs.python.org/3/using/unix.html');
+        add('p','Use your distribution’s package manager to install Python 3 and virtual-environment support. On a managed computer, ask the administrator; Ubuntu commands may not apply.');
+      }
+    }else if(step===2){
+      add('h2','Give BeyondEditor its own workspace');
+      add('p','Open your downloaded BeyondEditor folder—the one containing start.html, demo and beyondeditor. Extract the ZIP first if needed. No Git installation is required.');
+      add('p',windows()?'In File Explorer, open that folder, type powershell in the address bar, and press Enter.':device==='mac'?'In Terminal, type cd followed by a space. Drag the BeyondEditor folder from Finder into Terminal, then press Enter.':'In the file manager, open that folder and choose Open in Terminal. If that option is absent, type cd followed by a space in Terminal, drag the folder into the window, and press Enter.');
+      add('p','Create a project environment. This keeps optional libraries separate from your system Python and preserves an existing environment:');
+      command(windows()?'if (!(Test-Path .venv)) { python -m venv .venv }':'if [ ! -d .venv ]; then python3 -m venv .venv; fi');
+      add('p','Make a separate demo copy, then check it. Your original example stays unchanged:');
+      command(windows()?'if (!(Test-Path .first-start-demo)) { Copy-Item -Recurse demo .first-start-demo }\n$env:BEYONDEDITOR_HOME = "$PWD/.beyondeditor-first-start"\n.\\.venv\\Scripts\\python.exe -m beyondeditor.doctor --project .first-start-demo':'if [ ! -d .first-start-demo ]; then cp -R demo .first-start-demo; fi\nBEYONDEDITOR_HOME="$PWD/.beyondeditor-first-start" .venv/bin/python -m beyondeditor.doctor --project .first-start-demo');
+      add('p','Look for “Core Studio: ready”. Missing optional TeX, voice or AI tools can wait. If venv or ensurepip is missing, return to your system’s Python instructions and install virtual-environment support. If port 8765 is already in use, an existing BeyondEditor session may already be open.').className='note';
+    }else{
+      add('h2','Open your writing space');
+      add('p','In the same terminal and folder, run this command. Keep the terminal open while using BeyondEditor:');
+      command(windows()?'$env:BEYONDEDITOR_PROJECT = "$PWD/.first-start-demo"\n$env:BEYONDEDITOR_HOME = "$PWD/.beyondeditor-first-start"\n.\\.venv\\Scripts\\python.exe -u beyondeditor\\server.py --port 8765':'BEYONDEDITOR_PROJECT="$PWD/.first-start-demo" BEYONDEDITOR_HOME="$PWD/.beyondeditor-first-start" .venv/bin/python -u beyondeditor/server.py --port 8765');
+      link('Open BeyondEditor','http://127.0.0.1:8765').classList.add('primary');
+      add('p','Use the address printed by the server if it differs. If the page cannot connect, check the terminal for an error; this guide cannot tell whether the app has started.');
+      add('p','Inside BeyondEditor, choose Tools → Setup & help for PDF tools, voice and AI connections. Editing needs no account. Linux is required for the current isolated PDF-to-LaTeX and compilation workflows.');
+      add('h3','Come back whenever you like');add('p','To stop, return to the terminal and press Ctrl+C. Next time, open a terminal in this folder and use the same launch command. Your demo edits stay in .first-start-demo.');
+    }
+  }
+  next.onclick=()=>{if(step<3){step++;render();content.querySelector('h2')?.setAttribute('tabindex','-1');content.querySelector('h2')?.focus();}};
+  back.onclick=()=>{if(step>0){step--;render();}};
+  render();
+})();
+</script></body></html>
