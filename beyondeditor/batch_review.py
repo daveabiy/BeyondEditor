@@ -267,6 +267,106 @@ def public(job):
             "reserved_output": sum(i.get("output_limit", job["output_limit"]) for i in job["items"] if i["status"] == "pending")}
 
 
+def _question_text(question):
+    return str(question.get("question") or "").strip()
+
+
+def _markdown_cell(value):
+    return str(value if value is not None else "").replace("|", "\\|").replace("\n", " ").strip()
+
+
+def export_markdown(job, questions, explanations=None):
+    """Render a job and its saved questions and explanations as portable Markdown."""
+    explanations = explanations or []
+    lines = [f"# Batch {'explanations' if job.get('kind') == 'explain' else 'questions'} · {job['id']}", ""]
+    lines.append(f"- Kind: {job.get('kind', 'questions')} · Unit: {job['unit']} · Root: {job['root']}")
+    if job.get('types'):
+        lines.append(f"- Types: {', '.join(job['types'])}")
+    if job.get('depth'):
+        lines.append(f"- Depth: {job['depth']}")
+    lines.append(f"- Provider/model: {job['provider']} / {job['model']}")
+    lines.append(f"- Created: {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(job.get('created', 0)))}")
+    lines.append(f"- Items: {len(job['items'])} · Questions saved: {len(questions)} · Explanations saved: {len(explanations)}")
+    lines.append("")
+    items = {item["id"]: item for item in job.get("items") or []}
+    by_file = {}
+    for entry in questions:
+        by_file.setdefault(entry["file"], []).append(entry)
+    for file in sorted(by_file):
+        lines.append(f"## {file}")
+        lines.append("")
+        for entry in by_file[file]:
+            item = items.get(entry["question"].get("batch_item"), {})
+            lines.append(f"### {entry['block_id']} · {item.get('section') or ''} · {item.get('type') or ''}".rstrip(" ·"))
+            lines.append("")
+            question = entry["question"]
+            lines.append(f"- **{question.get('category') or 'question'}** ({question.get('scope') or 'local'}): {_question_text(question)}")
+            if question.get("why"):
+                lines.append(f"  - Why: {str(question['why']).strip()}")
+            if question.get("target_quote"):
+                lines.append(f"  - Quote: {str(question['target_quote']).strip()}")
+            if question.get("related_context"):
+                lines.append(f"  - Related: {str(question['related_context']).strip()}")
+            answer = str(question.get("answer") or "").strip()
+            if answer:
+                lines.append(f"  - Answer: {answer}")
+            lines.append("")
+    if explanations:
+        lines.append("## Explanations")
+        lines.append("")
+        for entry in explanations:
+            item = items.get(entry["item_id"], {})
+            lines.append(f"### {entry['file']}:{item.get('start_line', '?')}-{item.get('end_line', '?')} · {item.get('section') or entry.get('title') or ''}".rstrip(" ·"))
+            lines.append("")
+            lines.append(f"- Explanation: {entry['id']} · Status: {entry['status']} · Depth: {entry.get('depth') or ''}".rstrip(" ·"))
+            lines.append("")
+            content = str(entry.get("content") or "").strip()
+            lines.append(content if content else "*(no content saved)*")
+            lines.append("")
+    return "\n".join(lines)
+
+
+def export(app, job_id):
+    """Return the job record plus every saved question and explanation it generated.
+
+    Questions live in the project review state, keyed by block, tagged with
+    batch_item. Explain results live in the Explain library (state["explanations"])
+    and are referenced by each item's explanation_id. Exporting keeps them
+    durable and portable without exposing the private prompt.
+    """
+    job = load(app, job_id)
+    state = app.load_state(strict=True)
+    completed = state.get("batch_completed", {})
+    item_ids = {item["id"] for item in job["items"]}
+    questions = []
+    for block_id, block_state in (state.get("blocks") or {}).items():
+        file = block_id.rpartition("::block_")[0]
+        for question in block_state.get("questions") or []:
+            if question.get("batch_item") not in item_ids:
+                continue
+            questions.append({"block_id": block_id, "file": file, "question": question})
+    order = {item["id"]: index for index, item in enumerate(job["items"])}
+    questions.sort(key=lambda entry: (entry["file"], entry["block_id"],
+                                      order.get(entry["question"].get("batch_item"), len(order))))
+    library = state.get("explanations") or {}
+    explanations = []
+    for item in job["items"]:
+        entry = library.get(item.get("explanation_id") or "")
+        if not entry:
+            continue
+        explanations.append({"item_id": item["id"], "file": item.get("file", ""),
+                             "id": entry.get("id", ""), "title": entry.get("title", ""),
+                             "status": entry.get("status", ""), "depth": entry.get("depth", ""),
+                             "content": entry.get("content", "")})
+    items = [{**item, "completed": item["id"] in completed,
+              "added": (completed.get(item["id"]) or {}).get("added", item.get("added"))}
+             for item in job["items"]]
+    return {"job": {**{k: v for k, v in job.items() if k != "prompt"}, "items": items},
+            "questions": questions,
+            "explanations": explanations,
+            "markdown": export_markdown(job, questions, explanations)}
+
+
 def explain_fields(job, item):
     return {"project": job["project"], "block": item["block"], "hash": item["block_hash"],
             "grouping": item.get("grouping", job["grouping"]), "depth": job["depth"], "question": job["prompt"],
@@ -287,6 +387,8 @@ def handle(app, body):
             job["paused"] = True
             save(app, job)
             return {"cancel_requested": True, "message": "The job is paused."}
+    if action == "export":
+        return export(app, body.get("id"))
     if action == "status":
         job = load(app, body.get("id"))
         if not LOCK.locked():

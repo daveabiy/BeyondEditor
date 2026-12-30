@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import ipaddress
 import json
 import sys
@@ -39,6 +40,45 @@ class Client:
             raise ValueError(str(message)) from error
         except (OSError, ValueError) as error:
             raise ValueError("Cannot reach the local BeyondEditor server. Start BeyondEditor for this project and check --url.") from error
+
+
+def write_export(result, out, fmt):
+    """Write an export result to a file or stdout in the requested format."""
+    job = result["job"]
+    questions = result["questions"]
+    explanations = result.get("explanations") or []
+    if fmt == "json":
+        text = json.dumps(result, indent=2, ensure_ascii=False)
+    elif fmt == "md":
+        text = result["markdown"]
+    else:
+        import io
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(["file", "block_id", "question_id", "category", "scope", "question",
+                         "target_quote", "why", "related_context", "answer", "batch_item", "status"])
+        status_by_item = {item["id"]: item["status"] for item in job["items"]}
+        for entry in questions:
+            q = entry["question"]
+            writer.writerow([entry["file"], entry["block_id"], q.get("id", ""), q.get("category", ""),
+                             q.get("scope", ""), q.get("question", ""), q.get("target_quote", ""),
+                             q.get("why", ""), q.get("related_context", ""), q.get("answer", ""),
+                             q.get("batch_item", ""), status_by_item.get(q.get("batch_item"), "")])
+        for entry in explanations:
+            writer.writerow([entry.get("file", ""), "", entry.get("id", ""), "explanation",
+                             entry.get("depth", ""), entry.get("title", ""), "", "", "",
+                             entry.get("content", ""), entry.get("item_id", ""), entry.get("status", "")])
+        text = buffer.getvalue()
+    if out and out != "-":
+        path = Path(out).expanduser()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        summary = f"{len(questions)} questions"
+        if explanations:
+            summary += f" and {len(explanations)} explanations"
+        print(f"Wrote {summary} to {path}")
+    else:
+        sys.stdout.write(text if text.endswith("\n") else text + "\n")
 
 
 def display(job):
@@ -87,6 +127,10 @@ def main(argv=None):
     plan.add_argument('--depth', choices=('Quick','Intuitive','Mathematical','Deep','Research-level'), default='Mathematical')
     plan.add_argument('--question', default='', help='Optional explanation emphasis')
     plan.add_argument('--graph', choices=('none','build-if-needed'), default='none', help='Optionally build the local graph')
+    export_cmd = sub.add_parser('export', help='Export a job and its saved questions')
+    export_cmd.add_argument('id')
+    export_cmd.add_argument('--out', default='-', help='Output file (default stdout); use .json, .md or .csv extension')
+    export_cmd.add_argument('--format', choices=('json', 'md', 'csv'), help='Output format (default from --out extension)')
     for op in ('status', 'run', 'resume', 'cancel', 'retry', 'preview'):
         command = sub.add_parser(op)
         command.add_argument('id', nargs='?' if op in ('run','resume') else None)
@@ -125,6 +169,14 @@ def main(argv=None):
             display(job)
             print('No model request was made. Run this job with:')
             print(f"  .venv/bin/python -m beyondeditor.batch_cli --url {client.base} run {job['id']}")
+            return 0
+        if args.operation == 'export':
+            result = client.request('/api/batch', {'action': 'export', 'id': args.id})
+            fmt = args.format
+            if not fmt:
+                suffix = Path(args.out).suffix.lstrip('.').lower() if args.out and args.out != '-' else ''
+                fmt = {'json': 'json', 'md': 'md', 'markdown': 'md', 'csv': 'csv'}.get(suffix, 'json')
+            write_export(result, args.out, fmt)
             return 0
         if args.operation == 'cancel':
             result = client.request('/api/batch', {'action':'cancel','id':args.id})
