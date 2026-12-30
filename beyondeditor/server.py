@@ -6466,6 +6466,15 @@ def analyze_figure_block(
         except Exception as e:
             llm_error = str(e)
 
+    # Compute a content fingerprint so stale saved analyses can be invalidated
+    # when the figure block or its citing paragraphs change.
+    _fp_src = figure_source or active_tex
+    _fp_labels = sorted(extract_labels(_fp_src))
+    _fp_figures = sorted(figures)
+    _fp_refs = sorted(rp["content"] for rp in referencing_paragraphs)
+    _fp_payload = json.dumps({"labels": _fp_labels, "figures": _fp_figures, "refs": _fp_refs}, sort_keys=True)
+    content_fingerprint = hashlib.sha256(_fp_payload.encode("utf-8")).hexdigest()[:16]
+
     result_obj = {
         "figures": previews,
         "previews": previews,
@@ -6479,6 +6488,7 @@ def analyze_figure_block(
         "llm_error": llm_error,
         "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "vscode_prompt": f"{system_prompt}\n\n{context}\n\n{text_prompt}",
+        "content_fingerprint": content_fingerprint,
     }
     if figure_source:
         result_obj["figure_source"] = figure_source
