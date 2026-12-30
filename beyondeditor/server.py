@@ -2355,7 +2355,19 @@ def resolve_figure_files(raw_text: str, rel_file: Optional[str] = None) -> List[
     paths: List[str] = []
     for m in GRAPHICS_REGEX.finditer(raw_text):
         rel = m.group(1).strip()
-        bases = [Path(rel_file).parent, Path(".")] if rel_file else [Path(".")]
+        bases: List[Path] = []
+        if rel_file:
+            # Try the .tex file's directory first, then each ancestor directory
+            # up to THESIS_ROOT (e.g. demo/ch2_Body/ -> demo/ -> root), so
+            # relative \includegraphics paths resolve like LaTeX would.
+            tex_dir = Path(rel_file).parent
+            while True:
+                bases.append(tex_dir)
+                if tex_dir == Path(".") or tex_dir.parent == tex_dir:
+                    break
+                tex_dir = tex_dir.parent
+        if Path(".") not in bases:
+            bases.append(Path("."))
         for base in bases:
             found = False
             for ext in ("", ".png", ".jpg", ".jpeg", ".pdf", ".eps", ".svg"):
@@ -2636,6 +2648,29 @@ def parse_tex_into_blocks(rel_path: str, state: Dict[str, Any], *, grouping_mode
         for lbl in b["labels"]:
             linked_mentions.extend(label_to_citing_blocks.get(lbl, []))
         b["referencing_paragraphs"] = linked_mentions
+
+    # Invalidate stale figure_analysis entries whose content fingerprint no longer
+    # matches the current block content + citing paragraphs.  This prevents old
+    # analyses (saved when the file had different figures or citations) from being
+    # displayed after the .tex file has been edited.
+    for b in blocks:
+        fa = b.get("figure_analysis")
+        if not fa or not isinstance(fa, dict):
+            continue
+        stored_fp = fa.get("content_fingerprint")
+        if not stored_fp:
+            # Legacy entry without a fingerprint — drop it so it gets regenerated.
+            b["figure_analysis"] = None
+            continue
+        # Recompute the fingerprint from current block state.
+        _src = fa.get("figure_source") or b["content"]
+        _labels = sorted(extract_labels(_src))
+        _figures = sorted(b.get("figures") or [])
+        _refs = sorted(rp["content"] for rp in b.get("referencing_paragraphs") or [])
+        _payload = json.dumps({"labels": _labels, "figures": _figures, "refs": _refs}, sort_keys=True)
+        current_fp = hashlib.sha256(_payload.encode("utf-8")).hexdigest()[:16]
+        if current_fp != stored_fp:
+            b["figure_analysis"] = None
 
     # Quote-aware matching from centralized questions store (state/questions.json)
     file_questions = get_questions_for_file(rel_path, state)
@@ -3355,8 +3390,11 @@ def run_pdflatex_isolated(
     pdflatex_bin = shutil.which("pdflatex")
     bibtex_bin = shutil.which("bibtex")
     bwrap_bin = shutil.which("bwrap")
+    # Tectonic fallback: a single-file engine that runs bib passes internally.
+    # Used only when pdflatex is absent (e.g. Windows installs without MiKTeX/TeX Live).
+    tectonic_bin = None if pdflatex_bin else shutil.which("tectonic")
 
-    if not pdflatex_bin and subprocess.run is _REAL_SUBPROCESS_RUN:
+    if not pdflatex_bin and not tectonic_bin and subprocess.run is _REAL_SUBPROCESS_RUN:
         return {
             "success": False,
             "mode": mode,
@@ -3373,6 +3411,13 @@ def run_pdflatex_isolated(
             "setup_feature": "compile",
             "error_info": {"message": "pdfLaTeX is missing from the server PATH. Open setup to check the compiler and TeX installation."},
         }
+
+    if tectonic_bin:
+        return _run_tectonic_compile(
+            mode=mode, rel_file=rel_file, source_rel_file=source_rel_file,
+            tex_target=tex_target, jobname=jobname,
+            highlight_mode=highlight_mode, tectonic_bin=tectonic_bin,
+        )
 
     if not bwrap_bin and not trusted_compile:
         return {
@@ -3586,6 +3631,139 @@ def run_pdflatex_isolated(
 
     if eps_cache is not None:
         eps_cache.cleanup()
+
+    return {
+        "success": success,
+        "mode": mode,
+        "file": rel_file,
+        "source_file": source_rel_file,
+        "elapsed_sec": elapsed,
+        "pdf_url": pdf_url,
+        "active_page": nav_info.get("active_page"),
+        "total_pages": nav_info.get("total_pages"),
+        "file_pages": nav_info.get("file_pages", {}),
+        "toc": nav_info.get("toc", []),
+        "highlight_mode": highlight_mode if mode != "snippet" else "none",
+        "log": log_tail,
+        "error_info": error_info,
+        "diagnostics": structured_diags,
+    }
+
+
+def _run_tectonic_compile(
+    *,
+    mode: str,
+    rel_file: str,
+    source_rel_file: str,
+    tex_target: Path,
+    jobname: str,
+    highlight_mode: str,
+    tectonic_bin: str,
+) -> Dict[str, Any]:
+    """
+    Tectonic fallback for hosts without pdflatex (e.g. Windows without MiKTeX/TeX Live).
+    Tectonic is a single-file engine: it resolves bibliography passes internally, so no
+    separate bibtex call is needed. It downloads packages on first use unless the bundle
+    is cached; set BEYONDEDITOR_TECTONIC_OFFLINE=1 to forbid network access.
+    """
+    build_resolved = BUILD_DIR.resolve()
+    thesis_resolved = THESIS_ROOT.resolve()
+    for ext in (".pdf", ".aux", ".bbl", ".blg", ".out"):
+        (build_resolved / f"{jobname}{ext}").unlink(missing_ok=True)
+
+    search_dirs = latex_repair._tex_search_dirs(thesis_resolved, source_rel_file, build_resolved)
+    latex_repair._prepare_include_aux_dirs(tex_target, thesis_resolved, build_resolved, search_dirs)
+    tex_paths = os.pathsep.join(path.as_posix() for path in search_dirs) + os.pathsep
+    tex_env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
+        "WINDIR": os.environ.get("WINDIR", ""),
+        "TEXINPUTS": tex_paths,
+        "BIBINPUTS": tex_paths,
+        "BSTINPUTS": tex_paths,
+        "HOME": os.environ.get("HOME", "/tmp"),
+        "LC_ALL": "C",
+    }
+    tex_env = {key: value for key, value in tex_env.items() if value}
+
+    argv = [tectonic_bin, "-X", "compile", "--keep-logs", "--synctex", "none",
+            "--outdir", build_resolved.as_posix(), tex_target.name]
+    if os.environ.get("BEYONDEDITOR_TECTONIC_OFFLINE") == "1":
+        argv.insert(2, "--only-cached")
+
+    t0 = time.time()
+    try:
+        proc = subprocess.run(
+            argv, cwd=build_resolved.as_posix(), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=300, env=tex_env,
+        )
+        out_chunks = [proc.stdout or "", proc.stderr or ""]
+        returncode = proc.returncode
+    except subprocess.TimeoutExpired:
+        out_chunks = ["ERROR: Tectonic compile timed out after 300 seconds."]
+        returncode = 1
+
+    elapsed = round(time.time() - t0, 2)
+    pdf_file = BUILD_DIR / f"{jobname}.pdf"
+    has_pdf = pdf_file.is_file() and pdf_file.stat().st_size > 0
+    success = returncode == 0 and has_pdf
+    nav_info = _parse_chapter_aux_navigation(BUILD_DIR / f"{jobname}.aux") if (success and mode != "snippet") else {}
+
+    full_out = "\n".join(out_chunks)
+    log_tail = "\n".join(full_out.splitlines()[-45:])
+
+    line_maps: Dict[str, Dict[int, int]] = {}
+    source_path = _resolve_within(THESIS_ROOT, rel_file) if rel_file else None
+    if not success and source_path and source_path.is_file():
+        original_lines = source_path.read_text(encoding="utf-8", errors="replace").splitlines()
+        line_counts = Counter(original_lines)
+        generated = [tex_target]
+        if mode == "section":
+            generated.append(BUILD_DIR / "_refiner_section_only.tex")
+        for path in generated:
+            if not path.is_file():
+                continue
+            generated_lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+            matcher = difflib.SequenceMatcher(a=original_lines, b=generated_lines, autojunk=False)
+            mapping: Dict[int, int] = {}
+            for original, compiled, count in matcher.get_matching_blocks():
+                for offset in range(count):
+                    line = original_lines[original + offset]
+                    if line.strip() and line_counts[line] == 1:
+                        mapping[compiled + offset + 1] = original + offset + 1
+            line_maps[path.name] = mapping
+    error_info = _extract_latex_error_details(full_out, rel_file, line_maps=line_maps) if not success else None
+    if not success and returncode != 0 and not has_pdf:
+        if "error fetching" in full_out.lower() or "network" in full_out.lower():
+            error_info["message"] = "Tectonic could not fetch a required package."
+            error_info["quick_hint"] = (
+                "Tectonic downloads packages on first use. Reconnect to the network once, "
+                "or pre-cache the bundle. If BEYONDEDITOR_TECTONIC_OFFLINE=1 is set, unset it."
+            )
+    elif not success and returncode == 0 and not has_pdf:
+        error_info["message"] = "Tectonic finished without producing a non-empty PDF."
+        error_info["quick_hint"] = "Check the compiler log for 'No pages of output'."
+
+    structured_diags = latex_repair.parse_compiler_diagnostics(
+        full_out,
+        rel_file=rel_file,
+        project_root=THESIS_ROOT,
+        build_dir=BUILD_DIR,
+        jobname=jobname,
+        injected_start_line=0,
+    )
+    for diagnostic in structured_diags:
+        if diagnostic.get("is_wrapper") and diagnostic.get("line") is not None:
+            diagnostic["line"] = line_maps.get(tex_target.name, {}).get(diagnostic["line"])
+
+    pdf_url = None
+    if has_pdf:
+        with pdf_file.open("rb") as source, tempfile.NamedTemporaryFile(
+            dir=BUILD_DIR, prefix=jobname + "_", suffix=".pdf", delete=False
+        ) as handle:
+            immutable_pdf = Path(handle.name)
+            shutil.copyfileobj(source, handle)
+        pdf_url = f"/api/build_pdf/{immutable_pdf.name}"
 
     return {
         "success": success,

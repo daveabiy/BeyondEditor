@@ -15,6 +15,7 @@ This guide covers full installation options, step-by-step AI backend setup, comm
 - [Troubleshooting](#troubleshooting)
 - [System Architecture](#system-architecture)
 - [Standalone LaTeX Parser & CLI](#standalone-latex-parser--cli)
+- [Batch Review & Explain CLI](batch-review.md)
 - [Literature & Citation Engine](#literature--citation-engine)
 - [Overleaf Git Sync](#overleaf-git-sync)
 - [Privacy, Security & Backups](#privacy-security--backups)
@@ -60,7 +61,18 @@ installing compilers blindly. See [PyAV installation guidance](https://github.co
 and the [matching reported build error](https://github.com/PyAV-Org/PyAV/issues/1177).
 Voice dependencies are optional and do not provide the PDF compiler.
 
-BeyondEditor's core server and LaTeX parser use only the Python standard library (Python 3.9 or newer). A TeX Live install (`pdflatex` and `bibtex`) is needed for PDF and compiled figure previews.
+BeyondEditor's core server and LaTeX parser use only the Python standard library (Python 3.9 or newer). Optional Python libraries are listed in [`requirements.txt`](../requirements.txt); after creating the virtual environment, install them with `python -m pip install -r requirements.txt`. If you only need PDF layout preservation, the minimal install is `python -m pip install "PyMuPDF>=1.26.5,<2"`.
+
+A TeX Live install (`pdflatex` and `bibtex`) is needed for PDF and compiled figure previews. On Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv \
+  texlive-latex-recommended texlive-latex-extra \
+  bubblewrap poppler-utils util-linux ghostscript
+```
+
+On Windows, Tectonic provides a LaTeX engine that BeyondEditor detects when present. Tectonic is not published in winget; the official installer is a PowerShell one-liner that unpacks `tectonic.exe` (see the [Tectonic installation guide](https://tectonic-typesetting.github.io/book/latest/installation/index.html)), or use `scoop install tectonic` if you have Scoop. Isolated (sandboxed) compilation remains Linux-only, and Tectonic's package cache and bibliography workflow are not fully validated there.
 
 Inline procedural/vector figure previews also require Poppler's `pdftoppm`
 (`poppler-utils` on Debian/Ubuntu). They compile locally without an AI request;
@@ -787,6 +799,19 @@ Verifies that splitting a `.tex` file accounts for every single non-blank line w
 ```bash
 PYTHONPATH=beyondeditor python3 -m beyondeditor.parser.cli roundtrip main.tex
 ```
+
+### 5. Batch Review & Explain (`batch_cli`)
+
+Runs saved review lenses or source-scoped explanations over a whole thesis from the terminal, with plan/preview/run gating and no model calls until you run the job:
+
+```bash
+.venv/bin/python -m beyondeditor.batch_cli questions types
+.venv/bin/python -m beyondeditor.batch_cli questions plan --project "$PWD/demo" --root main.tex --types advisor,critic
+.venv/bin/python -m beyondeditor.batch_cli questions run JOB_ID
+.venv/bin/python -m beyondeditor.batch_cli questions export JOB_ID --out questions.md
+```
+
+See the [batch review guide](batch-review.md) for the full command reference, plan options, review lenses and behavior notes.
 
 ---
 

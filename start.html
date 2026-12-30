@@ -65,9 +65,18 @@
         add('p','For Ubuntu, the following installs Python and virtual-environment support. Ubuntu may ask for your device password in the terminal; typed password characters are not shown.');
         command('sudo apt update\nsudo apt install python3-full');
         link('Ubuntu’s Python instructions','https://ubuntu.com/developers/docs/howto/python-setup/');
+        const tools=add('details','');add('summary','PDF, compile and figure tools (optional)',tools);
+        add('p','Compiling to PDF, keeping PDF layout and inline figure previews need extra system tools. Install them now or later, before using those features:',tools);
+        command('sudo apt update\nsudo apt install -y git python3 python3-venv texlive-latex-recommended texlive-latex-extra bubblewrap poppler-utils util-linux ghostscript',tools);
+        add('p','TeX Live provides the PDF compiler, bubblewrap enables isolated compilation, Poppler renders figure previews, and Ghostscript handles EPS figures.',tools).className='note';
       }else if(device==='windows'){
         link('Open official Python installation instructions','https://docs.python.org/3/using/windows.html');
         add('p','Follow the Python install manager instructions, then reopen PowerShell and repeat the version check.');
+        const tect=add('details','');add('summary','Compile LaTeX to PDF on Windows (optional)',tect);
+        add('p','Windows has no TeX Live installer path in this guide. Tectonic is a single-file LaTeX engine that BeyondEditor detects when present. Tectonic is not in winget, so download it with this PowerShell command:',tect);
+        command('[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072\niex ((New-Object System.Net.WebClient).DownloadString(\'https://drop-ps1.fullyjustified.net\'))',tect);
+        add('p','That unpacks tectonic.exe into the current folder. Move it into a folder on your PATH (for example C:\\Windows\\System32 or a directory you add to PATH), then reopen PowerShell and check with tectonic -V. If you use Scoop instead, scoop install tectonic also works.',tect);
+        add('p','Isolated (sandboxed) compilation remains Linux-only, and Tectonic’s package cache and bibliography workflow are not fully validated on Windows. Core editing works without any of this.',tect).className='note';
       }else if(device==='mac'){
         link('Open official Python installation instructions','https://docs.python.org/3/using/mac.html');
         add('p','Download the supported macOS installer from python.org, open the .pkg file and follow its instructions, including its certificate setup. Then reopen Terminal.');
@@ -81,6 +90,17 @@
       add('p',windows()?'In File Explorer, open that folder, type powershell in the address bar, and press Enter.':device==='mac'?'In Terminal, type cd followed by a space. Drag the BeyondEditor folder from Finder into Terminal, then press Enter.':'In the file manager, open that folder and choose Open in Terminal. If that option is absent, type cd followed by a space in Terminal, drag the folder into the window, and press Enter.');
       add('p','Create a project environment. This keeps optional libraries separate from your system Python. If a folder from another operating system was copied here, this step replaces its environment automatically:');
       command(windows()?'python -m venv .venv --clear':'python3 -m venv .venv --clear');
+      add('p','Activate the environment so later commands use it. Your prompt should show (.venv) afterwards:');
+      command(windows()?'.\\.venv\\Scripts\\Activate.ps1':'source .venv/bin/activate');
+      add('p',windows()?'If PowerShell refuses to activate, run Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser once, then repeat the activation command.':'If the command is not found, you may be using a shell other than bash or zsh—open a new Terminal window and try again.');
+      add('p','You can open BeyondEditor right now—no library install needed first. The core editor runs on the standard library alone. In the same terminal and folder, run the launcher script and keep the terminal open while using BeyondEditor:');
+      command(windows()?'if (!(Test-Path .first-start-demo)) { Copy-Item -Recurse demo .first-start-demo }\n$env:BEYONDEDITOR_PROJECT = "$PWD/.first-start-demo"\n$env:BEYONDEDITOR_HOME = "$PWD/.beyondeditor-first-start"\n.\\run-demo.cmd':'if [ ! -d .first-start-demo ]; then cp -R demo .first-start-demo; fi\nBEYONDEDITOR_PROJECT="$PWD/.first-start-demo" BEYONDEDITOR_HOME="$PWD/.beyondeditor-first-start" ./run.sh');
+      link('Open BeyondEditor','http://127.0.0.1:8765').classList.add('primary');
+      add('p','Use the address printed by the launcher if it differs. To stop, run ./run.sh --stop (Linux/macOS) or .\\run-demo.cmd --stop (Windows). The remaining steps add optional features and a health check—you can do them now or later.').className='note';
+      const more=add('details','');add('summary','Optional: install libraries and run the health check',more);
+      add('p','Install the optional Python libraries BeyondEditor can use. This includes PyMuPDF for keeping PDF layout, plus optional voice tools. The core editor works without this step:');
+      command(windows()?'python -m pip install -r requirements.txt':'python3 -m pip install -r requirements.txt');
+      add('p','Only need PDF layout preservation? The minimal install is python -m pip install "PyMuPDF>=1.26.5,<2". Voice tools (dictation, read-aloud) are the largest downloads and can be added later. On Python 3.15+ the voice tools are skipped automatically because their dependencies have no wheels for that version yet; everything else installs normally.').className='note';
       add('p','Make a separate demo copy, then check it. Your original example stays unchanged:');
       command(windows()?'if (!(Test-Path .first-start-demo)) { Copy-Item -Recurse demo .first-start-demo }\n$env:BEYONDEDITOR_HOME = "$PWD/.beyondeditor-first-start"\n.\\.venv\\Scripts\\python.exe -m beyondeditor.doctor --project .first-start-demo':'if [ ! -d .first-start-demo ]; then cp -R demo .first-start-demo; fi\nBEYONDEDITOR_HOME="$PWD/.beyondeditor-first-start" .venv/bin/python -m beyondeditor.doctor --project .first-start-demo');
       add('p','Look for “Core Studio: ready”. Missing optional TeX, voice or AI tools can wait. If venv or ensurepip is missing, return to your system’s Python instructions and install virtual-environment support. If a command mentions a path like /usr/bin or /bin/python, the environment was copied from another operating system—run the environment command above again to rebuild it. If port 8765 is already in use, an existing BeyondEditor session may already be open.').className='note';
@@ -109,10 +129,10 @@
       add('p','Working with a coding assistant? In VS Code, the Copilot bridge above also powers coding help; with other agents, point them at this folder’s AGENTS.md and the skills in the skills folder.').className='note';
     }else{
       add('h2','Open your writing space');
-      add('p','In the same terminal and folder, run this command. Keep the terminal open while using BeyondEditor:');
-      command(windows()?'$env:BEYONDEDITOR_PROJECT = "$PWD/.first-start-demo"\n$env:BEYONDEDITOR_HOME = "$PWD/.beyondeditor-first-start"\n.\\.venv\\Scripts\\python.exe -u beyondeditor\\server.py --port 8765':'BEYONDEDITOR_PROJECT="$PWD/.first-start-demo" BEYONDEDITOR_HOME="$PWD/.beyondeditor-first-start" .venv/bin/python -u beyondeditor/server.py --port 8765');
+      add('p','In the same terminal and folder, run the launcher script. Keep the terminal open while using BeyondEditor:');
+      command(windows()?'$env:BEYONDEDITOR_PROJECT = "$PWD/.first-start-demo"\n$env:BEYONDEDITOR_HOME = "$PWD/.beyondeditor-first-start"\n.\\run-demo.cmd':'BEYONDEDITOR_PROJECT="$PWD/.first-start-demo" BEYONDEDITOR_HOME="$PWD/.beyondeditor-first-start" ./run.sh');
       link('Open BeyondEditor','http://127.0.0.1:8765').classList.add('primary');
-      add('p','Use the address printed by the server if it differs. If the page cannot connect, check the terminal for an error; this guide cannot tell whether the app has started.');
+      add('p','Use the address printed by the launcher if it differs. If the page cannot connect, check the terminal for an error; this guide cannot tell whether the app has started.');
       add('p','Inside BeyondEditor, choose Tools → Setup & help for PDF tools, voice and AI connections. Editing needs no account. Linux is required for the current isolated PDF-to-LaTeX and compilation workflows.');
       if(chosen.size){
         add('h3','Your first steps after launch');
@@ -125,7 +145,7 @@
         if(!tips.length)tips.push('Open the demo manuscript and try editing—no extra setup is needed for writing.');
         for(const tip of tips)add('p',tip);
       }
-      add('h3','Come back whenever you like');add('p','To stop, return to the terminal and press Ctrl+C. Next time, open a terminal in this folder and use the same launch command. Your demo edits stay in .first-start-demo.');
+      add('h3','Come back whenever you like');add('p','To stop, run ./run.sh --stop (Linux/macOS) or .\\run-demo.cmd --stop (Windows). Next time, open a terminal in this folder and use the same launcher command. Your demo edits stay in .first-start-demo.');
     }
   }
   next.onclick=()=>{if(step<5){step++;render();content.querySelector('h2')?.setAttribute('tabindex','-1');content.querySelector('h2')?.focus();}};

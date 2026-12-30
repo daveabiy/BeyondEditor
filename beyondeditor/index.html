@@ -9088,7 +9088,7 @@
             <h3>Figure feedback</h3>
             ${fa.review_mode === "text" ? `<p role="status">Text-only review. No image was sent with this result.</p>` :
               fa.review_mode === "image" ? `<p><small>Image supplied to the model.</small></p>` : ""}
-            ${fa.used_llm === false && fa.llm_error ? `<p role="status">Model review unavailable. Check the selected model in Models &amp; Activity and try again.</p>` :
+            ${fa.used_llm === false && fa.llm_error ? `<p role="status">Model review unavailable: ${escapeHtml(String(fa.llm_error))}</p>` :
               renderFigureFeedback(fa.analysis || "")}
           </section>
         ` : `

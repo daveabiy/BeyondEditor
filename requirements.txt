@@ -1,9 +1,12 @@
 # BeyondEditor's server uses only the Python standard library (Python >= 3.9).
-# Optional packages below may require a newer Python; update pip before installing.
+# One install command works on any Python >= 3.9: pip skips packages whose
+# markers do not match your interpreter. Update pip before installing.
 # Optional features:
 PyMuPDF>=1.26.5,<2  # Preserve Layout PDF editing
 cryptography     # ChatGPT sign-in (ID-token signature verification)
-faster-whisper   # voice dictation
-piper-tts        # read-aloud
+# Voice packages are skipped on Python 3.15+: their onnxruntime/av
+# dependencies publish no cp315 wheels yet. Doctor reports them missing there.
+faster-whisper; python_version < "3.15"  # voice dictation
+piper-tts; python_version < "3.15"       # read-aloud
 # vllm           # local LLM serving (see serve_llm.sh)
 # Note: PDF preview requires a system TeX Live install (pdflatex, bibtex), not a pip package.

@@ -20,8 +20,8 @@ FEATURES = {
     "editing": ("Writing and editing", ["python"], "The editor is running. Check its Python runtime below."),
     "pdf": ("PDF to LaTeX", ["pdfinfo", "pdftotext", "pdfimages", "pdftoppm", "prlimit", "isolation"],
             "Reconstruction requires a Linux server, Poppler, util-linux and working Bubblewrap isolation. These checks do not read your PDF."),
-    "compile": ("Compile a PDF", ["pdflatex", "bibtex", "isolation"],
-                "Isolated compilation requires Linux, TeX Live and Bubblewrap. If these pass, inspect the document’s LaTeX error; .sty packages belong to TeX, not Python."),
+    "compile": ("Compile a PDF", ["pdflatex", "bibtex", "tectonic", "isolation"],
+                "Isolated compilation requires Linux, TeX Live and Bubblewrap. Tectonic is an optional fallback engine used when pdflatex is missing (common on Windows). If these pass, inspect the document’s LaTeX error; .sty packages belong to TeX, not Python."),
     "layout": ("Preserve PDF layout", ["pymupdf", "prlimit", "isolation"],
                "Source layout editing needs PyMuPDF and PDF isolation. Native Windows desktop has a separate trusted-file workflow."),
     "narration": ("Read aloud", ["piper", "voice"],
@@ -36,7 +36,8 @@ FEATURES = {
 MODULES = {"av": ("av", "av"), "pymupdf": ("pymupdf", "PyMuPDF"), "piper": ("piper", "piper-tts"),
            "whisper": ("faster_whisper", "faster-whisper"), "cryptography": ("cryptography", "cryptography")}
 TOOLS = {"pdfinfo": "-v", "pdftotext": "-v", "pdfimages": "-v", "pdftoppm": "-v",
-         "prlimit": "--version", "pdflatex": "--version", "bibtex": "--version"}
+         "prlimit": "--version", "pdflatex": "--version", "bibtex": "--version",
+         "tectonic": "--version"}
 
 
 def _python(code, *args):
@@ -66,9 +67,11 @@ def command(check, voice):
         path = shutil.which(check)
         argv = [path or check, TOOLS[check]]
         title = check + " version"
-        hint = "Install Poppler on the server." if check.startswith("pdf") and check != "pdflatex" else "Install the corresponding TeX Live component on the server." if check in ("pdflatex", "bibtex") else "Install util-linux on the supported Linux server."
+        hint = "Install Poppler on the server." if check.startswith("pdf") and check != "pdflatex" else "Install the corresponding TeX Live component on the server." if check in ("pdflatex", "bibtex") else "Install Tectonic (winget install Tectonic, or the official drop-script on Windows)." if check == "tectonic" else "Install util-linux on the supported Linux server."
         if not path:
             unavailable = f"{check} was not found on the server’s PATH."
+            if check == "tectonic":
+                unavailable += " Tectonic is an optional fallback engine used when pdflatex is missing."
     elif check == "isolation":
         path = shutil.which("bwrap")
         argv = [path or "bwrap", "--unshare-net", "--die-with-parent", "--new-session", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]

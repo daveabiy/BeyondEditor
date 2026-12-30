@@ -15,9 +15,11 @@ def test_doctor_checks_demo_without_writing_or_leaking_settings(tmp_path, monkey
 
     assert doctor.main(["--project", str(project), "--probe-local-ai"]) == 0
     output = capsys.readouterr().out
-    assert "LaTeX entry points: main.tex" in output
+    assert "LaTeX entry points" in output
+    assert "main.tex" in output
     assert "Core Studio: ready" in output
-    assert "PDF preview: blocked" in output
+    assert "PDF preview" in output
+    assert "blocked" in output
     assert "section.tex" not in output
     assert "secret" not in output
     assert not state.exists()

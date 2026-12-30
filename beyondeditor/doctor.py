@@ -17,6 +17,52 @@ from pathlib import Path
 from .latex_env import probe_compile_sandbox
 
 
+def _color_enabled() -> bool:
+    if os.environ.get("NO_COLOR"):
+        return False
+    if os.environ.get("BEYONDEDITOR_COLOR"):
+        return os.environ["BEYONDEDITOR_COLOR"].lower() not in ("0", "off", "false")
+    return hasattr(sys.stdout, "isatty") and sys.stdout.isatty()
+
+
+_COLOR = _color_enabled()
+
+
+def _c(code: str, text: str) -> str:
+    return f"\033[{code}m{text}\033[0m" if _COLOR else text
+
+
+def _ok(text: str) -> str:
+    return _c("32", text)
+
+
+def _warn(text: str) -> str:
+    return _c("33", text)
+
+
+def _bad(text: str) -> str:
+    return _c("31", text)
+
+
+def _dim(text: str) -> str:
+    return _c("2", text)
+
+
+def _head(text: str) -> str:
+    return _c("1;36", text)
+
+
+def _rule() -> str:
+    return _dim("─" * 62)
+
+
+def _row(label: str, status: str, detail: str = "") -> str:
+    line = f"  {_c('1', label):<28} {status}"
+    if detail:
+        line += _dim(f"  {detail}")
+    return line
+
+
 def find_entry_points(project: Path) -> list[Path]:
     pattern = re.compile(r"(?m)^\s*\\documentclass\b")
     preferred = {"main", "paper", "article", "thesis"}
@@ -57,68 +103,103 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--port must be between 1 and 65535")
 
     project = args.project.expanduser().resolve()
-    print("BeyondEditor Doctor")
-    print(f"Python {sys.version.split()[0]} ({sys.executable})")
+    print()
+    print(_head("BeyondEditor Doctor"))
+    print(_rule())
+
+    print(_head("Environment"))
     python_ok = sys.version_info >= (3, 9)
-    if not python_ok:
-        print("Python: use Python 3.9 or later.")
+    print(_row("Python", _ok(sys.version.split()[0]) if python_ok else _bad(sys.version.split()[0]),
+               "" if python_ok else "use Python 3.9 or later"))
+    print(_dim(f"  {'':<28} {sys.executable}"))
     environment = sys.prefix != sys.base_prefix or bool(os.environ.get("CONDA_PREFIX"))
-    print("Environment:", "venv or Conda active" if environment else "system interpreter")
+    print(_row("Environment", _ok("venv or Conda active") if environment else _warn("system interpreter")))
+
+    print()
+    print(_head("Project"))
     project_ok = project.is_dir() and os.access(project, os.R_OK | os.X_OK)
     entries = find_entry_points(project) if project_ok else []
-    print(f"Project: {project}")
+    print(_row("Directory", _ok(str(project)) if project_ok else _bad(str(project))))
     if not project_ok:
-        print("Project: unreadable or missing. Pass a readable directory with --project.")
+        print(_dim("  unreadable or missing; pass a readable directory with --project"))
     elif not os.access(project, os.W_OK):
-        print("Project: directory is not writable. Reading may work; check permissions before editing.")
-    print("LaTeX entry points:", ", ".join(map(str, entries)) or "none detected; check the project path and root document")
+        print(_warn("  directory is not writable; reading may work, check permissions before editing"))
+    if entries:
+        print(_row("LaTeX entry points", _ok(", ".join(map(str, entries)))))
+    else:
+        print(_row("LaTeX entry points", _warn("none detected"), "check the project path and root document"))
 
+    print()
+    print(_head("Storage and network"))
     data = Path(os.environ.get("BEYONDEDITOR_HOME") or Path.home() / ".beyondeditor").expanduser().resolve()
     parent = next((p for p in (data, *data.parents) if p.exists()), data)
     data_ok = parent.is_dir() and os.access(parent, os.W_OK | os.X_OK)
-    print(f"State and backups: {data}")
+    print(_row("State and backups", _ok(str(data)) if data_ok else _bad(str(data))))
     if not data_ok:
-        print("State and backups: choose a writable BEYONDEDITOR_HOME.")
+        print(_dim("  choose a writable BEYONDEDITOR_HOME"))
     port_ok, port_status = check_port(args.port)
-    print(f"Port {args.port}: {port_status}")
+    print(_row(f"Port {args.port}", _ok(port_status) if port_ok else _bad(port_status)))
 
+    print()
+    print(_head("LaTeX toolchain"))
     for name in ("pdflatex", "bibtex", "xelatex", "lualatex", "biber"):
-        print(f"{name}:", "available" if shutil.which(name) else "missing; install the corresponding TeX Live package if needed")
+        found = shutil.which(name)
+        print(_row(name, _ok("available") if found else _warn("missing"),
+                   "" if found else "install the corresponding TeX Live package if needed"))
     sandbox_ok, message = probe_compile_sandbox()
-    print(f"Sandbox: {message}")
+    print(_row("Sandbox", _ok(message) if sandbox_ok else _warn(message)))
     gs_ok = bool(shutil.which("gs") or ctypes.util.find_library("gs"))
-    print("Ghostscript:", "available" if gs_ok else "optional; install Ghostscript for EPS conversion")
+    print(_row("Ghostscript", _ok("available") if gs_ok else _warn("optional"),
+               "" if gs_ok else "install Ghostscript for EPS conversion"))
+
+    print()
+    print(_head("Optional features"))
     for package, feature in (("cryptography", "experimental ChatGPT sign-in"),
                              ("faster_whisper", "dictation"), ("piper", "read-aloud")):
-        print(f"{feature}:", "dependency available" if importlib.util.find_spec(package)
-              else "optional dependency missing; see the installation guide")
+        found = importlib.util.find_spec(package) is not None
+        print(_row(feature, _ok("dependency available") if found else _warn("optional dependency missing"),
+                   "" if found else "see the installation guide"))
 
+    print()
+    print(_head("AI backend"))
     provider = os.environ.get("LLM_PROVIDER", "local_vllm")
     recognized = provider in ("local_vllm", "vscode_bridge", "openrouter", "chatgpt")
-    print("AI backend (process environment):",
-          provider if recognized else "unrecognized provider; check LLM_PROVIDER")
-    print("Saved UI settings, credentials, and provider eligibility were not checked.")
+    # Only echo the provider name when it is a known value; never print
+    # arbitrary environment contents (they may carry secrets).
+    print(_row("Provider (process environment)",
+               _ok(provider) if recognized else _bad("unrecognized")))
+    if not recognized:
+        print(_dim("  unrecognized provider; check LLM_PROVIDER"))
+    print(_dim("  Saved UI settings, credentials, and provider eligibility were not checked."))
     if args.probe_local_ai:
         from urllib.parse import urlsplit
 
         try:
             endpoint = urlsplit(os.environ.get("LLM_BASE_URL", "http://127.0.0.1:11434/v1"))
             if endpoint.scheme not in ("http", "https") or endpoint.hostname not in ("localhost", "127.0.0.1", "::1"):
-                print("Local AI: use a loopback HTTP(S) endpoint for this probe.")
+                print(_row("Local AI", _bad("unreachable"), "use a loopback HTTP(S) endpoint for this probe"))
             else:
                 host = "127.0.0.1" if endpoint.hostname == "localhost" else endpoint.hostname
                 port = endpoint.port or (443 if endpoint.scheme == "https" else 80)
                 with socket.create_connection((host, port), timeout=2):
-                    print("Local AI: TCP connection established; model readiness is untested.")
+                    print(_row("Local AI", _ok("TCP connection established"), "model readiness is untested"))
         except (ValueError, OSError):
-            print("Local AI: connection unavailable; check the local inference server.")
+            print(_row("Local AI", _bad("connection unavailable"), "check the local inference server"))
 
+    print()
+    print(_rule())
     core_ok = python_ok and project_ok and data_ok and port_ok
-    print("Core Studio:", "ready" if core_ok else "check configuration above")
+    if core_ok:
+        print(_head(_ok("Core Studio: ready")))
+    else:
+        print(_head(_bad("Core Studio: check configuration above")))
     if not shutil.which("bibtex"):
-        print("Bibliographies: install BibTeX to resolve citations in PDF previews.")
-    print("PDF preview:", "prerequisites available" if entries and sandbox_ok and shutil.which("pdflatex")
-          else "blocked under the default isolation policy; editing can continue")
+        print(_warn("  Bibliographies: install BibTeX to resolve citations in PDF previews."))
+    if entries and sandbox_ok and shutil.which("pdflatex"):
+        print(_row("PDF preview", _ok("prerequisites available")))
+    else:
+        print(_row("PDF preview", _warn("blocked"), "under the default isolation policy; editing can continue"))
+    print()
     return 0 if core_ok else 1
 
 
