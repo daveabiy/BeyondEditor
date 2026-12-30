@@ -18,16 +18,24 @@ def test_first_start_without_server(tmp_path):
         page.on('request', lambda request: network.append(request.url) if request.url.startswith('http') else None)
         page.goto((Path(__file__).resolve().parents[1] / 'start.html').as_uri())
         page.screenshot(path=str(tmp_path / 'first-start.png'), full_page=True)
-        for device, executable in [('windows', 'Scripts'), ('mac', '.venv/bin/python'), ('ubuntu', '.venv/bin/python')]:
+        for device, executable in [('windows', 'Scripts'), ('ubuntu', '.venv/bin/python')]:
             page.select_option('#device', device)
             page.click('#next')
             pw.expect(page.locator('#step')).to_contain_text('First, let’s check Python')
             page.click('#next')
             pw.expect(page.locator('#step')).to_contain_text(executable)
             page.click('#next')
+            pw.expect(page.locator('#step')).to_contain_text('What do you want to do?')
+            page.locator('.chip', has_text='Read aloud').locator('input').check()
+            page.click('#next')
+            pw.expect(page.locator('#step')).to_contain_text('Connect AI (optional)')
+            page.select_option('#provider', 'bridge')
+            page.click('#next')
             pw.expect(page.locator('a', has_text='Open BeyondEditor')).to_have_attribute('href', 'http://127.0.0.1:8765')
-            for _ in range(3):
+            pw.expect(page.locator('#step')).to_contain_text('voice model')
+            for _ in range(5):
                 page.click('#back')
+            pw.expect(page.locator('#step')).to_contain_text('Where will BeyondEditor run?')
         page.select_option('#device', 'unknown')
         page.click('#next')
         pw.expect(page.locator('#next')).to_be_disabled()

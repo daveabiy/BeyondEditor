@@ -37,6 +37,8 @@ node_modules/
 /BeyondEditor.spec
 
 # Keep legacy local data and build artifacts ignored.
+.beyondeditor/
+/BeyondEditor.spec
 .cowriter/
 /Cowriter.spec
 
