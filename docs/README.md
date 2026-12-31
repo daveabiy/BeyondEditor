@@ -986,6 +986,14 @@ subject to processing limits. Scans are preserved visually. It does not yet
 recover editable equations, table grids, bibliography entries, or tagged
 reading order, and does not use OCR or external AI providers.
 
+For the full conversion runbook — mode selection, failure signatures, the
+optional AI fidelity review, and verification steps — see the
+[PDF to LaTeX skill](../skills/beyondeditor-pdf-to-tex/SKILL.md) and
+[beyondeditor/pdf_import/KNOWN_LIMITATIONS.md](../beyondeditor/pdf_import/KNOWN_LIMITATIONS.md).
+To extend conversion itself (fonts, figures, equations, tables, bibliography)
+or understand where model assistance is allowed, see the
+[conversion skill map](../skills/beyondeditor-conversion/SKILL.md).
+
 ### Reuse an academic template
 
 Open **Project → Templates** on a local BeyondEditor session. Choose a generic

@@ -23,6 +23,70 @@ SECTION = re.compile(
 )
 CAPTION = re.compile(r"^(Figure|Fig\.|Table)\s+([A-Z]?\d+(?:\.\d+)*)\b", re.IGNORECASE)
 STATEMENT = re.compile(r"^(Theorem|Lemma|Proposition|Corollary|Definition|Proof|Remark|Example|Assumption)\b")
+# Math-heavy markers shared by the scientific classification and the
+# display-equation detector, so both stay in sync.
+MATH_SYMBOLS = re.compile(r"[∑∫√∂∇…]|(?:^|\s)[=≤≥≈](?:\s|$)")
+MATH_RELATION = re.compile(r"[=≤≥≈≠<>±×÷∑∏∫√∂∇∞∈∉⊂⊃⊆⊇∪∩∀∃→⇒]")
+EQUATION_SCRIPT = re.compile(r"[A-Za-zα-ωΑ-Ω][_^]\S|[α-ωΑ-Ω]")
+EQUATION_FUNCTION = re.compile(
+    r"\b(?:sin|cos|tan|log|ln|exp|max|min|lim|sup|inf|arg|det|dim|mod)\b")
+# A display equation is a short line dominated by math tokens: operators,
+# relations, Greek letters, superscripts/subscripts or a trailing "=" sign.
+# The token test is content-based, so it generalizes across documents
+# instead of encoding one paper's equation geometry.
+EQUATION_TOKEN = re.compile(
+    r"[=≤≥≈≠<>±×÷∑∏∫√∂∇∞∈∉⊂⊃⊆⊇∪∩∀∃→⇒⟨⟩{}+−*/]"
+    r"|[A-Za-zα-ωΑ-Ω](?:_\{[^}]*\}|\^\{[^}]*\}|[_^]\S)"
+    r"|\b(?:sin|cos|tan|log|ln|exp|max|min|lim|sup|inf|arg|det|dim|mod)\b")
+PROSE_WORD = re.compile(
+    r"\b(?:the|and|of|is|we|this|that|with|from|where|which|for|equation|formula)\b",
+    re.IGNORECASE)
+
+
+def is_equation_line(text: str) -> bool:
+    """True when a short text line looks like a display equation.
+
+    A relation is enough for a compact expression such as ``E = mc2``.
+    Otherwise require multiple math tokens and a script, function, Greek
+    letter, or math symbol. Sentence-like words and structural headings are
+    rejected so ordinary prose is not sent to the vision transcriber.
+    """
+    text = " ".join(text.split())
+    if not text or len(text) > 120 or "\n" in text:
+        return False
+    if CAPTION.match(text) or SECTION.fullmatch(text) or STATEMENT.match(text):
+        return False
+    if PROSE_WORD.search(text):
+        return False
+    if MATH_RELATION.search(text) and re.search(r"[A-Za-z0-9]", text):
+        return True
+    tokens = EQUATION_TOKEN.findall(text)
+    return len(tokens) >= 2 and bool(
+        EQUATION_SCRIPT.search(text) or EQUATION_FUNCTION.search(text) or MATH_SYMBOLS.search(text))
+
+
+def equation_regions(page: Page) -> list[Region]:
+    """Return display-math candidates as whole croppable regions.
+
+    ``pdftotext -bbox-layout`` usually keeps a display equation in its own
+    block. A block is a candidate only when every non-empty line looks
+    mathematical (numeric equation labels such as ``(1)`` are allowed), so a
+    paragraph that merely contains one inline formula is never cropped.
+    Returning whole regions keeps the crop aligned with the text that the
+    pipeline will suppress, avoiding duplicated equation content.
+    """
+    candidates = []
+    for region in page.regions:
+        lines = [" ".join(line.split()) for line in region.text.splitlines() if line.strip()]
+        if not lines:
+            continue
+        mathematical = [is_equation_line(line) for line in lines]
+        if not any(mathematical):
+            continue
+        if all(is_equation or re.fullmatch(r"\(?\d{1,3}\)?", line)
+               for line, is_equation in zip(lines, mathematical)):
+            candidates.append(region)
+    return candidates
 
 
 def reading_order(page: Page) -> tuple[list[Region], bool]:
@@ -63,7 +127,7 @@ def reconstruct(page: Page) -> tuple[list[Block], list[str]]:
             kind = "heading"
         elif STATEMENT.match(text):
             kind = "statement"
-        elif re.search(r"[∑∫√∂∇�]|(?:^|\s)[=≤≥≈](?:\s|$)", text):
+        elif MATH_SYMBOLS.search(text):
             kind = "scientific"
         else:
             kind = "paragraph"

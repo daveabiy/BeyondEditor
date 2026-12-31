@@ -1843,6 +1843,9 @@
     </select>
     <label for="pdfImportPages">Pages (blank for all)</label>
     <input id="pdfImportPages" placeholder="1-3, 5" maxlength="2000">
+    <label><input id="pdfImportFigures" type="checkbox"> Extract figures as cropped images (slower; placement is approximate)</label>
+    <label><input id="pdfImportEquations" type="checkbox"> Recognize display equations (crops images; optional AI transcription uses model credits)</label>
+    <label><input id="pdfImportReview" type="checkbox"> Ask the AI to review the first pages against the original (uses model credits)</label>
     <button type="submit">Generate LaTeX project</button>
   </form>
   <section id="pdfImportResults" aria-label="Reconstruction report"></section>
@@ -3249,8 +3252,11 @@
   const pdfMode = document.getElementById("pdfImportMode");
   pdfMode.addEventListener("change", () => {
     const preserve = pdfMode.value === "preserve";
-    for (const id of ["pdfImportTitle", "pdfImportProfile", "pdfImportColumns", "pdfImportPages"]) {
-      document.getElementById(id).disabled = preserve || (id === "pdfImportColumns" && pdfMode.value === "layout");
+    for (const id of ["pdfImportTitle", "pdfImportProfile", "pdfImportColumns", "pdfImportPages", "pdfImportFigures", "pdfImportEquations", "pdfImportReview"]) {
+      document.getElementById(id).disabled = preserve || (id === "pdfImportColumns" && pdfMode.value === "layout") ||
+        (id === "pdfImportFigures" && pdfMode.value === "layout") ||
+        (id === "pdfImportEquations" && pdfMode.value === "layout") ||
+        (id === "pdfImportReview" && pdfMode.value === "layout");
     }
     pdfReconstructForm.querySelector("button").textContent = preserve ? "Open Preserve Layout" : "Generate LaTeX project";
   });
@@ -3270,11 +3276,17 @@
       const response = await fetch("/api/pdf_import/convert", {
         method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({id: pdfImportJob, title:value("pdfImportTitle"), profile:value("pdfImportProfile"),
-          mode:value("pdfImportMode"), pages:value("pdfImportPages"), columns:value("pdfImportColumns")})
+          mode:value("pdfImportMode"), pages:value("pdfImportPages"), columns:value("pdfImportColumns"),
+          figures:document.getElementById("pdfImportFigures").checked,
+          equations:document.getElementById("pdfImportEquations").checked,
+          review:document.getElementById("pdfImportReview").checked})
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
-      pdfImportStatus.textContent = `${result.editable_blocks} editable blocks · ${result.visually_preserved_pages} page images`;
+      pdfImportStatus.textContent = `${result.editable_blocks} editable blocks · ${result.visually_preserved_pages} page images` +
+        (result.figures_extracted ? ` · ${result.figures_extracted} figures extracted` : "") +
+        (result.equations_extracted ? ` · ${result.equations_extracted} equations detected` +
+          (result.equations_transcribed ? ` (${result.equations_transcribed} transcribed)` : "") : "");
       pdfReconstructForm.hidden = true;
       const open = document.createElement("button");
       open.textContent = "Open LaTeX project";
@@ -3313,7 +3325,16 @@
           saveStyle.disabled = false;
         }
       };
-      pdfImportResults.replaceChildren(open, saveStyle, archive, original, diagnostics);
+      const reviewNotes = document.createElement("section");
+      reviewNotes.setAttribute("aria-label", "AI review notes");
+      for (const note of result.review_notes || []) {
+        const heading = document.createElement("h3");
+        heading.textContent = "AI review · page " + note.page;
+        const body = document.createElement("p");
+        body.textContent = note.note;
+        reviewNotes.append(heading, body);
+      }
+      pdfImportResults.replaceChildren(open, saveStyle, archive, original, diagnostics, reviewNotes);
     } catch (error) {
       pdfImportStatus.textContent = error.message;
       const setup = document.createElement("button");

@@ -8,7 +8,7 @@ import threading
 import pytest
 
 from beyondeditor.pdf_import.extract import Extractor, Page, Region
-from beyondeditor.pdf_import.pipeline import convert, selected_pages
+from beyondeditor.pdf_import.pipeline import _latex_text, convert, selected_pages
 from beyondeditor.pdf_import.reconstruct import reading_order
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +21,15 @@ def compile_tex(root):
                              "-no-shell-escape", "main.tex"], cwd=root, capture_output=True, timeout=30)
     assert result.returncode == 0, result.stdout.decode(errors="replace")
     return root / "main.pdf"
+
+
+def test_pdf_unicode_text_uses_printable_latex():
+    assert _latex_text("• Page limit — 8 pages…") == (
+        r"\textbullet{} Page limit --- 8 pages\ldots{}")
+    assert _latex_text("“quoted” – α ≤ β") == (
+        r"``quoted'' -- \ensuremath{\alpha} \ensuremath{\leq} \ensuremath{\beta}")
+    assert _latex_text("café") == "café"
+    assert _latex_text("unknown: 漢") == r"unknown: \texttt{[U+6F22]}"
 
 
 def test_selection_and_reading_order():
@@ -86,6 +95,78 @@ Second page
     assert report["selected_pages"] == [2]
     assert (incoming / "project/assets/page-002.png").read_bytes().startswith(b"\x89PNG")
     assert compile_tex(incoming / "project").is_file()
+
+
+@requires_pdf_tools
+def test_opt_in_review_collects_notes_without_blocking_import(tmp_path):
+    authoring = tmp_path / "authoring"
+    authoring.mkdir()
+    (authoring / "main.tex").write_text(r"""\documentclass{article}
+\begin{document}
+First page
+\newpage
+Second page
+\end{document}
+""")
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    shutil.copyfile(compile_tex(authoring), incoming / "source.pdf")
+    seen = []
+
+    def reviewer(number, png):
+        seen.append((number, png))
+        assert png.startswith(b"\x89PNG")
+        return f"  Page {number} looks faithful.  "
+
+    report = convert(incoming, title="", trusted=True, reviewer=reviewer)
+    assert [number for number, _ in seen] == [1, 2]
+    assert report["review_notes"] == [{"page": 1, "note": "Page 1 looks faithful."},
+                                      {"page": 2, "note": "Page 2 looks faithful."}]
+    assert json.loads((incoming / "project/source-map.json").read_text()) == json.loads(json.dumps(report))
+
+
+@requires_pdf_tools
+def test_review_outage_becomes_a_diagnostic(tmp_path):
+    authoring = tmp_path / "authoring"
+    authoring.mkdir()
+    (authoring / "main.tex").write_text(r"""\documentclass{article}
+\begin{document}
+Only page.
+\end{document}
+""")
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    shutil.copyfile(compile_tex(authoring), incoming / "source.pdf")
+
+    def reviewer(number, png):
+        raise RuntimeError("model offline")
+
+    report = convert(incoming, title="", trusted=True, reviewer=reviewer)
+    assert report["review_notes"] == []
+    assert any("AI review was unavailable: model offline" in item["message"] for item in report["diagnostics"])
+    assert (incoming / "project/main.tex").is_file()
+
+
+@requires_pdf_tools
+def test_review_is_off_by_default_and_skipped_for_layout(tmp_path):
+    authoring = tmp_path / "authoring"
+    authoring.mkdir()
+    (authoring / "main.tex").write_text(r"""\documentclass{article}
+\begin{document}
+Only page.
+\end{document}
+""")
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    shutil.copyfile(compile_tex(authoring), incoming / "source.pdf")
+    report = convert(incoming, title="", trusted=True)
+    assert report["review_notes"] == []
+    other = tmp_path / "layout"
+    other.mkdir()
+    shutil.copyfile(incoming / "source.pdf", other / "source.pdf")
+    report = convert(other, title="", mode="layout", trusted=True,
+                     reviewer=lambda number, png: pytest.fail("layout mode must not review"))
+    assert report["review_notes"] == []
 
 
 @requires_pdf_tools
@@ -386,4 +467,192 @@ def test_preserve_layout_browser(layout_pdf, tmp_path, monkeypatch):
             browser.close()
         finally:
             server.shutdown()
-            thread.join()
+
+
+# ---------------------------------------------------------------------------
+# Equation recognition (Phase I.1)
+# ---------------------------------------------------------------------------
+
+from beyondeditor.pdf_import.reconstruct import equation_regions, is_equation_line
+from beyondeditor.pdf_import.pipeline import _equation_latex, MAX_EQUATION_TRANSCRIPTIONS
+
+
+def test_equation_line_detection():
+    assert is_equation_line("E = mc^2")
+    assert is_equation_line("f(x) = \\sum_{i=1}^{n} x_i")
+    assert is_equation_line("\\int_0^\\infty e^{-x} dx = 1")
+    assert is_equation_line("a + b = c")
+    assert not is_equation_line("This is a sentence with the word equation.")
+    assert not is_equation_line("Figure 1 shows the result.")
+    assert not is_equation_line("Introduction")
+    assert not is_equation_line("A very long prose line " * 10)
+
+
+def test_equation_regions_whole_block_and_mixed():
+    # A block that is entirely math (plus a numeric label) is one candidate.
+    math_region = Region("E = mc^2\n(1)", (20, 100, 300, 140), 20)
+    # A prose block containing one inline formula is not a candidate.
+    prose_region = Region("We use E = mc^2 in this section.", (20, 200, 400, 220), 20)
+    page = Page(1, 600, 800, [math_region, prose_region])
+    regions = equation_regions(page)
+    assert len(regions) == 1
+    assert regions[0].bounds == math_region.bounds
+
+
+def test_equation_latex_sanitization():
+    assert _equation_latex("E = mc^2") == "E = mc^2"
+    assert _equation_latex("\\[E = mc^2\\]") == "E = mc^2"
+    assert _equation_latex("$E = mc^2$") == "E = mc^2"
+    assert _equation_latex("\\begin{equation}E = mc^2\\end{equation}") == "E = mc^2"
+    assert _equation_latex("```latex\nE = mc^2\n```") == "E = mc^2"
+    # Reject unsafe or prose responses.
+    assert _equation_latex("\\input{evil}") is None
+    assert _equation_latex("\\includegraphics{x}") is None
+    assert _equation_latex("This is a sentence.") is None
+    assert _equation_latex("") is None
+    assert _equation_latex(None) is None
+    assert _equation_latex("\\begin{unknown}x\\end{unknown}") is None
+    assert _equation_latex("E = {mc^2") is None  # unbalanced braces
+
+
+@requires_pdf_tools
+def test_pdf_unicode_text_compiles_without_code_point_markers(tmp_path):
+    authoring = tmp_path / "authoring"
+    authoring.mkdir()
+    (authoring / "main.tex").write_text(r"""\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\begin{document}
+• Page limit — 8 pages… café
+\end{document}
+""")
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    shutil.copyfile(compile_tex(authoring), incoming / "source.pdf")
+    report = convert(incoming, title="Unicode test", trusted=True)
+    page_tex = (incoming / "project/sections/page-001.tex").read_text()
+    assert r"\textbullet{}" in page_tex
+    assert "---" in page_tex
+    assert "café" in page_tex
+    assert "[U+2022]" not in page_tex
+    assert not any("Unicode review" in item["message"] for item in report["diagnostics"])
+    compile_tex(incoming / "project")
+
+
+@requires_pdf_tools
+def test_equation_extraction_off_by_default(tmp_path):
+    authoring = tmp_path / "authoring"
+    authoring.mkdir()
+    (authoring / "main.tex").write_text(r"""\documentclass{article}
+\begin{document}
+Some text.
+\[
+E = mc^2
+\]
+More text.
+\end{document}
+""")
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    shutil.copyfile(compile_tex(authoring), incoming / "source.pdf")
+    report = convert(incoming, title="", trusted=True)
+    assert report["equations_extracted"] == 0
+    assert report["equations_transcribed"] == 0
+    assert not list((incoming / "project/assets").glob("equation-*.png"))
+
+
+@requires_pdf_tools
+def test_equation_image_fallback_without_transcriber(tmp_path):
+    authoring = tmp_path / "authoring"
+    authoring.mkdir()
+    (authoring / "main.tex").write_text(r"""\documentclass{article}
+\begin{document}
+Some text.
+\[
+E = mc^2
+\]
+More text.
+\end{document}
+""")
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    shutil.copyfile(compile_tex(authoring), incoming / "source.pdf")
+    report = convert(incoming, title="", trusted=True, equations=True)
+    assert report["equations_extracted"] >= 1
+    assert report["equations_transcribed"] == 0
+    crops = list((incoming / "project/assets").glob("equation-*.png"))
+    assert crops, "expected at least one equation crop"
+    page_tex = (incoming / "project/sections/page-001.tex").read_text()
+    assert "transcription was unavailable" in page_tex
+    assert compile_tex(incoming / "project").is_file()
+
+
+@requires_pdf_tools
+def test_equation_transcription_and_cap(tmp_path):
+    authoring = tmp_path / "authoring"
+    authoring.mkdir()
+    (authoring / "main.tex").write_text(r"""\documentclass{article}
+\begin{document}
+Text.
+\[
+E = mc^2
+\]
+\[
+a^2 + b^2 = c^2
+\]
+\[
+\\int_0^1 x\\,dx = \\frac{1}{2}
+\]
+\[
+\\sum_{i=1}^n i = \\frac{n(n+1)}{2}
+\]
+\[
+\\alpha + \\beta = \\gamma
+\]
+More text.
+\end{document}
+""")
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    shutil.copyfile(compile_tex(authoring), incoming / "source.pdf")
+    calls = []
+
+    def transcriber(page, png):
+        calls.append((page, png))
+        assert png.startswith(b"\x89PNG")
+        return "E = mc^2"
+
+    report = convert(incoming, title="", trusted=True, equations=True,
+                     equation_transcriber=transcriber)
+    assert len(calls) == MAX_EQUATION_TRANSCRIPTIONS
+    assert report["equations_transcribed"] == MAX_EQUATION_TRANSCRIPTIONS
+    assert report["equations_extracted"] >= MAX_EQUATION_TRANSCRIPTIONS
+    assert any("limit reached" in item["message"] for item in report["diagnostics"])
+    assert compile_tex(incoming / "project").is_file()
+
+
+@requires_pdf_tools
+def test_equation_transcriber_failure_falls_back(tmp_path):
+    authoring = tmp_path / "authoring"
+    authoring.mkdir()
+    (authoring / "main.tex").write_text(r"""\documentclass{article}
+\begin{document}
+Text.
+\[
+E = mc^2
+\]
+More text.
+\end{document}
+""")
+    incoming = tmp_path / "incoming"
+    incoming.mkdir()
+    shutil.copyfile(compile_tex(authoring), incoming / "source.pdf")
+
+    def failing(page, png):
+        raise RuntimeError("model offline")
+
+    report = convert(incoming, title="", trusted=True, equations=True,
+                     equation_transcriber=failing)
+    assert report["equations_transcribed"] == 0
+    assert any("transcription was unavailable" in item["message"] for item in report["diagnostics"])
+    assert compile_tex(incoming / "project").is_file()
