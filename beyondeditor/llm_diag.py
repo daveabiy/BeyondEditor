@@ -20,6 +20,7 @@ _ALLOWED = (
     "context_hash", "input_chars", "temperature", "max_tokens", "max_tokens_used", "retried",
     "finish_reason", "input_tokens", "output_tokens", "reasoning_tokens", "output_chars",
     "reasoning_present", "quality_mode", "latency_ms", "error", "json_ok", "fallback", "note",
+    "strict",
 )
 _RING: Deque[Dict[str, Any]] = deque(maxlen=200)
 _LOCK = threading.Lock()

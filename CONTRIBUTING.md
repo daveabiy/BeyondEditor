@@ -1,6 +1,6 @@
 # Contributing to BeyondEditor
 
-Thanks for helping. BeyondEditor aims for simplicity: standard library only for the server and parser, and source files are never rewritten beyond the lines you edit.
+Start with a disposable manuscript and reproduce the behavior you want to change. Keep core editing and parsing usable with the Python standard library. Check that a passage save preserves the surrounding source.
 
 ## Set up and test
 
@@ -12,7 +12,7 @@ python -m pip install pytest cryptography
 python -m pytest -q -rs
 ```
 
-Try it on the bundled project: `BEYONDEDITOR_PROJECT=$PWD/demo ./run.sh --fg`, then open http://127.0.0.1:8765.
+Use the [quickstart](README.md#quickstart) to launch a temporary demo copy. Open the printed URL in a temporary browser profile.
 
 Run the browser regression with `bash scripts/run_browser_tests.sh`. Add
 `--with-deps` to install Chromium's system dependencies (this may require sudo).

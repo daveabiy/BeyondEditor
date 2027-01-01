@@ -47,11 +47,46 @@ class Extractor:
         if not trusted and not self.sandbox:
             raise ValueError("PDF import requires bubblewrap. Install it and run BeyondEditor Doctor.")
 
-    def run(self, tool: str, *args: str, max_output: int = 8 * 1024 * 1024) -> bytes:
+    def _comparison_pdf(self, pdf: Path) -> Path:
+        """Resolve a regular PDF inside this import directory, never a link."""
+        root = self.directory
+        candidate = Path(pdf)
+        if not candidate.is_absolute():
+            candidate = root / candidate
+        # Normalize ``..`` lexically before checking containment.  Only path
+        # components below the import root need symlink checks; unrelated
+        # ancestors such as /tmp may legitimately be links on some systems.
+        candidate = Path(os.path.abspath(candidate))
+        try:
+            relative = candidate.relative_to(root)
+        except ValueError as error:
+            raise ValueError("Comparison PDF is outside the import directory.") from error
+        current = root
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                raise ValueError("Comparison PDF must not contain symbolic links.")
+        if not candidate.is_file():
+            raise ValueError("Comparison PDF is unavailable.")
+        resolved = candidate.resolve()
+        try:
+            resolved.relative_to(root)
+        except ValueError as error:
+            raise ValueError("Comparison PDF is outside the import directory.") from error
+        return resolved
+
+    def run(self, tool: str, *args: str, max_output: int = 8 * 1024 * 1024,
+            pdf: Path | None = None) -> bytes:
         program = shutil.which(tool)
         if not program:
             raise ValueError(f"PDF import requires {tool} from Poppler.")
-        return self._run(tool, [program, *args], max_output=max_output)
+        if pdf is not None and not self.sandbox:
+            # The sandboxed runner mounts the selected PDF as source.pdf.  In
+            # trusted mode use its absolute path instead of the import's
+            # original source.pdf.
+            source = self._comparison_pdf(pdf)
+            args = tuple(str(source) if arg == "source.pdf" else arg for arg in args)
+        return self._run(tool, [program, *args], max_output=max_output, pdf=pdf)
 
     def layout(self, edits: list, *, page: int | None = None) -> bytes:
         spec = importlib.util.find_spec("pymupdf")
@@ -75,17 +110,18 @@ class Extractor:
         return layout_result(data, export=page is None)
 
     def _run(self, tool: str, argv: list[str], *, mounts=(), request=None, export=False,
-             max_output: int = 8 * 1024 * 1024) -> bytes:
+             max_output: int = 8 * 1024 * 1024, pdf: Path | None = None) -> bytes:
         limit = shutil.which("prlimit")
         if not limit:
             raise ValueError("PDF import requires prlimit from util-linux.")
+        source = self._comparison_pdf(pdf if pdf is not None else self.directory / "source.pdf")
         if self.sandbox:
             system = [part for path in ("/usr", "/lib", "/lib64", "/bin", "/etc/fonts",
                                        "/etc/localtime", "/var/cache/fontconfig", "/opt", "/software")
                       if Path(path).exists() for part in ("--ro-bind", path, path)]
             argv = [self.sandbox, "--unshare-net", "--die-with-parent", "--new-session",
                     "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", *system, *mounts,
-                    "--ro-bind", str(self.directory / "source.pdf"), "/work/source.pdf", "--chdir", "/work", "--", *argv]
+                    "--ro-bind", str(source), "/work/source.pdf", "--chdir", "/work", "--", *argv]
         seconds = EXPORT_TIMEOUT if export else 25
         argv = [limit, "--as=1073741824", "--fsize=67108864", f"--cpu={seconds}", "--core=0", "--", *argv]
         try:
@@ -158,12 +194,38 @@ class Extractor:
                                           tuple(line_bounds)))
             yield Page(number, float(page.attrib["width"]), float(page.attrib["height"]), regions)
 
-    def image(self, page: int, relative_path: str) -> None:
+    def image(self, page: int, relative_path: str, *, max_output: int = 8 * 1024 * 1024) -> None:
         png = self.run("pdftoppm", "-f", str(page), "-l", str(page), "-scale-to", str(RENDER_WIDTH),
-                       "-png", "-singlefile", "source.pdf")
+                       "-png", "-singlefile", "source.pdf", max_output=max_output)
         if not png.startswith(b"\x89PNG\r\n\x1a\n"):
             raise ValueError(f"Could not preserve the page {page} image.")
         (self.directory / relative_path).write_bytes(png)
+
+    def comparison_image(self, pdf: Path, page: int, *, width: int = 320) -> bytes:
+        """Render one bounded, fixed-width page for deterministic comparison.
+
+        The caller supplies a PDF inside this import directory.  Rendering is
+        deliberately separate from ``image()`` so comparison snapshots do not
+        become manuscript assets or model-sized images.
+        """
+        if type(page) is not int or page < 1 or type(width) is not int or not 64 <= width <= 640:
+            raise ValueError("Invalid comparison page or render width.")
+        source = self._comparison_pdf(pdf)
+        png = self.run("pdftoppm", "-f", str(page), "-l", str(page), "-scale-to", str(width),
+                       "-png", "-singlefile", "source.pdf", max_output=4 * 1024 * 1024,
+                       pdf=source)
+        if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(f"Could not render comparison page {page}.")
+        return png
+
+    def page_count(self, pdf: Path) -> int:
+        """Read a PDF page count through the same bounded sandbox as renders."""
+        source = self._comparison_pdf(pdf)
+        raw = self.run("pdfinfo", "source.pdf", pdf=source).decode("utf-8", errors="replace")
+        match = re.search(r"^Pages:\s+(\d+)\s*$", raw, re.MULTILINE)
+        if not match:
+            raise ValueError("Could not determine the PDF page count.")
+        return int(match.group(1))
 
     def figure_image(self, page: int | Page, bbox: tuple[float, float, float, float],
                      relative_path: str, *, min_size: float = 40) -> bool:

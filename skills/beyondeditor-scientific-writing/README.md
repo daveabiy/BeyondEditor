@@ -1,7 +1,22 @@
-# BeyondEditor scientific-writing skills
+# Preview a scientific-writing request
 
-The runtime registry is in [beyondeditor/scientific_skills.py](../../beyondeditor/scientific_skills.py).
-The original implementation uses only BeyondEditor-owned rules and synthetic/authorized demo fixtures.
+Select a passage and open **AI Review → Scientific writing skill**. Choose a
+task and select **Preview local request**. Check the context and estimated
+size before choosing **Run skill**, which can send the request to your provider.
 
-Core routes: plan, evidence, review, explain, edit, visual and communicate.
-The research-integrity policy is cross-cutting and is not a provider action.
+| Goal | Registry ID |
+| --- | --- |
+| Plan the next step | `plan` |
+| Check sources and citations | `evidence` |
+| Question a scientific claim | `review` |
+| Explain an argument | `explain` |
+| Revise wording | `edit` |
+| Review a figure or table | `visual` |
+| Prepare an abstract or presentation | `communicate` |
+
+Research integrity applies across all seven tasks. It has no separate provider
+action. Review suggested changes yourself before editing the manuscript.
+
+For routing rules and aliases, see the [runtime registry](../../beyondeditor/scientific_skills.py)
+and [skill instructions](SKILL.md). The original implementation uses BeyondEditor-owned
+rules and synthetic or authorized demo fixtures.

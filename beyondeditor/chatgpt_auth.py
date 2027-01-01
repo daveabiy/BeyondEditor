@@ -711,15 +711,36 @@ def list_models(access_token: str) -> List[Dict[str, str]]:
     return out
 
 
-def messages_to_responses(messages: List[Dict[str, Any]]) -> Tuple[str, List[Dict[str, Any]]]:
-    """System messages become ``instructions``; system-role input items are rejected by the route."""
+def messages_to_responses(messages: List[Dict[str, Any]], *, native_images: bool = False) -> Tuple[str, List[Dict[str, Any]]]:
+    """Convert chat messages to Responses API input.
+
+    Existing callers retain JSON serialization for non-string content. Strict
+    OCR opts into native image parts so the configured provider receives the
+    rendered page instead of a JSON string.
+    """
     instructions: List[str] = []
     items: List[Dict[str, Any]] = []
     for m in messages:
         role, content = m.get("role"), m.get("content")
-        text = content if isinstance(content, str) else json.dumps(content)
+        if native_images and isinstance(content, list):
+            converted = []
+            for part in content:
+                if not isinstance(part, dict):
+                    raise ValueError("Invalid multimodal message content.")
+                if part.get("type") == "text" and isinstance(part.get("text"), str):
+                    converted.append({"type": "input_text", "text": part["text"]})
+                elif part.get("type") == "image_url":
+                    url = part.get("image_url", {}).get("url")
+                    if not isinstance(url, str) or not re.fullmatch(r"data:image/(?:png|jpeg);base64,[A-Za-z0-9+/=]+", url):
+                        raise ValueError("Only PNG and JPEG data images are supported.")
+                    converted.append({"type": "input_image", "image_url": url, "detail": "high"})
+                else:
+                    raise ValueError("Unsupported multimodal message content.")
+            text = converted
+        else:
+            text = content if isinstance(content, str) else json.dumps(content)
         if role == "system":
-            instructions.append(text)
+            instructions.append(text if isinstance(text, str) else json.dumps(text))
         else:
             items.append({"role": "assistant" if role == "assistant" else "user", "content": text})
     if not items:

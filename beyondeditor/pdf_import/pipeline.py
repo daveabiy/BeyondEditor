@@ -17,6 +17,11 @@ from .extract import Extractor
 from .reconstruct import equation_regions, reading_order, reconstruct
 
 try:
+    from . import structure as pdf_structure
+except ImportError:  # direct script imports
+    import structure as pdf_structure
+
+try:
     from beyondeditor.academic_templates import GENERIC_CLASSES as PROFILES, class_declaration
 except ModuleNotFoundError:
     from academic_templates import GENERIC_CLASSES as PROFILES, class_declaration
@@ -400,7 +405,7 @@ def convert(directory: Path, *, title: str, profile: str = "article", mode: str 
                         # represented by the equation/image emitted below.
                         content.append("% Equation region handled separately below.")
                         content.append("")
-                        location = {"file": source_file, "line": first_line}
+                        location = {"file": source_file, "line": first_line, "anchor": anchor}
                     elif block.kind == "heading":
                         number = re.match(r"^(\d+(?:\.\d+)*)\b", block.text)
                         depth = number[1].count(".") if number else 0
@@ -413,7 +418,12 @@ def convert(directory: Path, *, title: str, profile: str = "article", mode: str 
                     else:
                         content.append(text)
                     content.append("")
-                    location = {"file": source_file, "line": first_line}
+                    # An explicit end marker lets refinement replace exactly
+                    # this block without consuming figures, equations, or
+                    # other trailing page content.  Legacy imports without
+                    # the marker are handled conservatively by refine.py.
+                    content.append(f"% PDF end {anchor}")
+                    location = {"file": source_file, "line": first_line, "anchor": anchor}
                 else:
                     location = {"file": source_file, "line": 2}
                 mappings.append({**asdict(block), "page": page.number, "state": state, **location})
@@ -487,7 +497,8 @@ def convert(directory: Path, *, title: str, profile: str = "article", mode: str 
                  "\n".join(sections) + "\n\\end{document}\n")
         (stage / "main.tex").write_text(latex, encoding="utf-8")
         report = {"inspection": info, "fingerprint": fingerprint, "selected_pages": selected,
-                  "profile": profile, "mode": mode, "columns": columns, "font_plan": font_plan,
+                  "profile": profile, "document_class": doc_class, "mode": mode,
+                  "columns": columns, "font_plan": font_plan,
                   "detected_blocks": len(mappings),
                   "editable_blocks": len(mappings) if mode != "layout" else 0,
                   "figures_extracted": figure_count,
@@ -496,7 +507,9 @@ def convert(directory: Path, *, title: str, profile: str = "article", mode: str 
                   "visually_preserved_pages": len(list((stage / "assets").glob("*.png"))),
                   "review_notes": review_notes,
                   "diagnostics": diagnostics, "blocks": mappings, "page_style": style_pages}
-        (stage / "source-map.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        (stage / "source-map.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        pdf_structure.apply_structure(stage, report)
         destination = directory / "project"
         stage.rename(destination)
         return report

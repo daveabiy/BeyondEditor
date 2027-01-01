@@ -101,6 +101,7 @@ GUARDRAILS = (
 
 
 def resolve_skill(name: str) -> Optional[str]:
+    """Return a canonical skill ID for a name or alias, or None if unknown."""
     value = str(name or "").strip().lower().replace("_", "-")
     if value in SKILLS:
         return value
@@ -108,7 +109,7 @@ def resolve_skill(name: str) -> Optional[str]:
 
 
 def route_intent(text: str) -> str:
-    """Deterministic, model-free skill routing for a short request."""
+    """Return the first matching skill ID, defaulting to review without inference."""
     value = str(text or "").lower()
     patterns = (
         ("visual", r"\b(figure|table|plot|chart|graph|axis|caption|panel|visual)\w*"),
@@ -125,6 +126,7 @@ def route_intent(text: str) -> str:
 
 
 def inventory() -> Dict[str, Any]:
+    """List skills, aliases and action types with the shared integrity policy."""
     return {
         "guardrails": GUARDRAILS,
         "skills": [
@@ -144,6 +146,13 @@ def inventory() -> Dict[str, Any]:
 
 
 def build_preview(skill_id: str, context_text: str, draft: str = "") -> Dict[str, Any]:
+    """Build a local request preview without calling a model or saving edits.
+
+    Accept a skill ID or alias and the selected context. Append at most 20,000
+    characters of draft text. The returned model_preview contains the actual
+    text, and estimated_bytes measures its UTF-8 encoding. Unknown skills
+    raise ValueError.
+    """
     resolved = resolve_skill(skill_id)
     if resolved not in SKILLS:
         raise ValueError("Choose a supported scientific-writing skill.")
@@ -172,6 +181,11 @@ def build_preview(skill_id: str, context_text: str, draft: str = "") -> Dict[str
 
 
 def normalize_review(payload: Any) -> Dict[str, Any]:
+    """Return an advisory summary and bounded fields for dictionary findings.
+
+    Ignore malformed findings and map unknown actions to no_action. A status
+    describes the model response and does not verify its evidence.
+    """
     if not isinstance(payload, dict):
         payload = {}
     findings: Iterable[Any] = payload.get("findings", []) if isinstance(payload.get("findings"), list) else []

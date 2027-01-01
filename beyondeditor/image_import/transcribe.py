@@ -12,8 +12,10 @@ import re
 MAX_TRANSCRIPTION_CHARS = 12000
 MAX_TRANSCRIPTION_LINES = 300
 
-# Commands that can access files, execute TeX, change the document structure,
-# or introduce behavior not present in the source image.
+# Commands that can access files, execute TeX, or introduce behavior not
+# present in the source image. Full-page manuscript commands are handled by
+# the separate policy below; this strict set remains available to callers that
+# need a conservative fragment.
 _BLOCKED_COMMAND = re.compile(
     r"\\(?:input|include|includegraphics|write|immediate|openin|openout|closein|closeout|"
     r"read|def|newcommand|renewcommand|providecommand|DeclareRobustCommand|documentclass|"
@@ -22,6 +24,18 @@ _BLOCKED_COMMAND = re.compile(
     r"csname|endcsname|catcode|makeatletter|makeatother|newenvironment|renewenvironment|"
     r"let|expandafter|scantokens|directlua|write18|shellescape|verbatim|lstinputlisting|"
     r"includeonly|endinput|stop|loop|repeat|whiledo|for|foreach)\b", re.IGNORECASE)
+
+# Full-page OCR is allowed to reproduce ordinary manuscript structure. It is
+# still forbidden to create a new document, read/write files, execute TeX, or
+# define macros. These commands are deliberately not escaped as plain text:
+# accepted OCR LaTeX must remain editable LaTeX.
+_FULL_PAGE_BLOCKED_COMMAND = re.compile(
+    r"\\(?:input|include|includegraphics|write|immediate|openin|openout|closein|closeout|"
+    r"read|def|newcommand|renewcommand|providecommand|DeclareRobustCommand|documentclass|"
+    r"usepackage|RequirePackage|bibliography|addbibresource|csname|endcsname|catcode|"
+    r"makeatletter|makeatother|newenvironment|renewenvironment|let|expandafter|scantokens|"
+    r"directlua|write18|shellescape|verbatim|lstinputlisting|includeonly|endinput|stop|"
+    r"loop|repeat|whiledo|for|foreach)\b", re.IGNORECASE)
 
 # A transcription is expected to be manuscript text/math, not a prose answer
 # about the image. This catches common refusal/explanation responses without
@@ -77,13 +91,7 @@ def _strip_fence(value: str) -> str:
     return text
 
 
-def sanitize_transcription(value) -> str | None:
-    """Return a safe LaTeX fragment, or ``None`` when the response is unsafe.
-
-    The accepted fragment is intentionally plain text with ordinary LaTeX
-    commands. It is not compiled or executed by this module. The caller must
-    still show the result for review and compare it with the source image.
-    """
+def _sanitize(value, *, blocked: re.Pattern) -> str | None:
     if not isinstance(value, str):
         return None
     text = _strip_fence(value)
@@ -91,7 +99,7 @@ def sanitize_transcription(value) -> str | None:
         return None
     if len(text.splitlines()) > MAX_TRANSCRIPTION_LINES:
         return None
-    if _EXPLANATION.match(text) or _BLOCKED_COMMAND.search(text):
+    if _EXPLANATION.match(text) or blocked.search(text):
         return None
     # Reject HTML/script-like payloads and raw control characters. Ordinary
     # Unicode scientific text is retained and escaped by the project writer.
@@ -105,6 +113,25 @@ def sanitize_transcription(value) -> str | None:
     if not re.search(r"[A-Za-z0-9α-ωΑ-Ω]", text):
         return None
     return text
+
+
+def sanitize_transcription(value) -> str | None:
+    """Return a conservative LaTeX fragment, or ``None`` when unsafe.
+
+    This strict policy remains available to equation/fragment callers. Full
+    page OCR uses :func:`sanitize_page_transcription` instead.
+    """
+    return _sanitize(value, blocked=_BLOCKED_COMMAND)
+
+
+def sanitize_page_transcription(value) -> str | None:
+    """Validate one full-page OCR fragment without weakening file safety.
+
+    Ordinary headings, captions, labels, references, figures, tables, lists,
+    and math are accepted. Document-structure injection, file access, command
+    execution, macro definition, and unsafe environments are rejected.
+    """
+    return _sanitize(value, blocked=_FULL_PAGE_BLOCKED_COMMAND)
 
 
 def transcription_prompt(page: int | None = None) -> str:

@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 @dataclass
 class Block:
-    """A contiguous, lossless slice of a LaTeX document."""
+    """One source span with inclusive line numbers and optional review state."""
     id: str
     index: int
     file: str
@@ -45,10 +45,12 @@ class Block:
             self.original_snapshot = self.content
 
     def to_dict(self) -> Dict[str, Any]:
+        """Return all block fields, including saved review and chat data."""
         return asdict(self)
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Block":
+        """Ignore unknown fields. Missing required constructor fields raise TypeError."""
         return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
 
 
@@ -122,6 +124,7 @@ class DocumentGraph:
     diagnostics: List[DiagnosticIssue] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
+        """Summarize paths and diagnostics, omitting blocks and bibliography entries."""
         return {
             "root_file": str(self.root_file),
             "project_root": str(self.project_root),

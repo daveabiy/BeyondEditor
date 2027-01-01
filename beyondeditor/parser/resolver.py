@@ -71,8 +71,12 @@ def parse_tex_file_blocks(
     state: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
     """
-    Parses a single .tex file into lossless line-span blocks with rich metadata.
-    Preserves full backward compatibility with the BeyondEditor review state and editor UI.
+    Read full_path and return block dictionaries with IDs derived from rel_path.
+
+    Match review metadata from state["blocks"] by ID. Line spans are one-based
+    and inclusive. Content uses normalized newlines, so apply edits against
+    the original source lines. A missing file returns an empty list. Other
+    filesystem read errors propagate.
     """
     if not full_path.exists():
         return []
@@ -153,8 +157,12 @@ def build_document_graph(
     state: Optional[Dict[str, Any]] = None,
 ) -> DocumentGraph:
     """
-    Recursively builds the complete project document graph starting from root_file.
-    Resolves inputs, verifies labels and cross-references, links citations to BibTeX entries.
+    Follow literal includes from root_file and return a DocumentGraph.
+
+    project_root bounds include resolution and defaults to the root file's
+    parent. Pass state to attach saved review metadata to parsed blocks.
+    Inspect graph.diagnostics for include cycles and unresolved references.
+    Traversal does not execute TeX or expand arbitrary macros.
     """
     root_file = root_file.resolve()
     if project_root is None:
