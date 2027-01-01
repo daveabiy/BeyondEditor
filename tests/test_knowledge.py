@@ -114,7 +114,8 @@ def test_control(tmp_path):
     assert len(ids) == len(network['items']) <= 40
     assert {item['file'] for item in network['items'] if item['kind'] == 'file'} == set(graph['files'])
     assert all({edge['source'], edge['target']} <= ids for edge in network['edges'])
-    items = knowledge.query(graph, 'check_claim', file='ch3_Conclusion/main.tex', line=9)['items']
+    items = knowledge.query(graph, 'check_claim', file='ch3_Conclusion/main.tex', line=9,
+                            terms='moving average sample 3')['items']
     assert any('(2+7+3)/3=4' in item['text'] for item in items)
     assert any('noise-free reference' in item['text'] for item in items)
     assert any(item['grouped'] for item in items)

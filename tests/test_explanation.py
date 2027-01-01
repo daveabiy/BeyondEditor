@@ -91,8 +91,9 @@ def test_learning_path_scope_and_continuation(workspace, monkeypatch):
     assert sum(len(page['steps']) for page in (first, second, third)) == first['total']
     assert first['coverage']['partial'] and first['coverage']['missing_includes']==1
     chapters = list(dict.fromkeys(step['file'] for step in first['steps']+second['steps']+third['steps']))
-    assert chapters == [f'ch{index}_{name}/main.tex' for index,name in enumerate(('Intro','Body','Conclusion','References'), 1)]
-    step = next(step for step in first['steps'] if step['file']==chapters[2])
+    assert chapters == ['main.tex', *[f'ch{index}_{name}/main.tex'
+                                      for index,name in enumerate(('Intro','Body','Conclusion','References'), 1)]]
+    step = next(step for step in first['steps'] if step['file']=='ch3_Conclusion/main.tex')
     fields = dict(step=step['id'],root='main.tex'); entry=request('learning_step',**fields)
     scope=dict(block=entry['block']['id'],hash=entry['block']['content_hash'],learning_root='main.tex',
                related=[dict(id=entry['section']['id'],hash=entry['section']['content_hash'])])
