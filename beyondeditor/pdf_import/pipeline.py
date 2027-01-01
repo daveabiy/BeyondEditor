@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Create an isolated, editable LaTeX project from selected PDF pages."""
+from __future__ import annotations
+
 from dataclasses import asdict
 import hashlib
 import json
