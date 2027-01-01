@@ -21,26 +21,23 @@ their own prerequisites.
 \end{figure}
 
 \subsection{Install and launch}
-From the repository root, use Bash and Python 3.12 or later. Create the virtual
-environment once. If it already exists, start with the activation command.
+On Linux, use Bash and Python 3.9 or later from the repository root. Create
+the virtual environment once. The practice copy lets you edit and restore
+the manuscript without changing the bundled demo.
 \begin{verbatim}
 python3 -m venv .venv
 source .venv/bin/activate
-python -m beyondeditor.doctor --project demo
-BEYONDEDITOR_PROJECT="$PWD/demo" ./run.sh --fg
-\end{verbatim}
-Open the local URL printed by the launcher. BeyondEditor normally uses
-\url{http://127.0.0.1:8765}. Select the root \texttt{main.tex} from the
-outline. Press Ctrl+C to stop the server. To open another manuscript, set
-\verb|BEYONDEDITOR_PROJECT| to its project directory when launching BeyondEditor.
-
-For practice edits, copy the demo and select that copy as the project.
-The copy includes the figures used in this PDF.
-\begin{verbatim}
 practice_dir=$(mktemp -d)
 cp -R demo/. "$practice_dir"
+python -m beyondeditor.doctor --project "$practice_dir"
 BEYONDEDITOR_PROJECT="$practice_dir" ./run.sh --fg
 \end{verbatim}
+Check Doctor's Core Studio result, then open the URL printed by the launcher.
+BeyondEditor normally uses \url{http://127.0.0.1:8765}. Select the root
+\texttt{main.tex} from the outline. Press Ctrl+C to stop the server. To
+open another manuscript, set \verb|BEYONDEDITOR_PROJECT| to its project
+directory when launching BeyondEditor. For PowerShell setup and the guided
+first edit, see the repository README and \texttt{demo/README.md}.
 The editor and local bibliography work without AI credentials. PDF preview
 uses TeX Live, BibTeX for this manuscript, and a supported sandbox.
 

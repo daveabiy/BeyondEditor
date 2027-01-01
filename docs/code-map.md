@@ -1,6 +1,6 @@
 # Code graph | BeyondEditor Studio
 
-This is a curated runtime map. Arrows mean “starts”, “calls” or “uses data from”. The two clients share an editor and backend. Open in a Mermaid-capable Markdown viewer or use the lookup tables below.
+To trace a change from the launcher to a manuscript file, start with the client you use. Arrows mean “starts”, “calls” or “uses data from”. The two clients share an editor and backend. Open in a Mermaid-capable Markdown viewer or use the lookup tables below.
 
 ```mermaid
 flowchart TD

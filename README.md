@@ -1,116 +1,92 @@
 # BeyondEditor Studio
 
-**Think critically. Write independently.**
+BeyondEditor is a local editor for researchers writing and reviewing scientific
+manuscripts in LaTeX. Select a passage, compare the rendered text with its
+source, and save the revision directly to your project. You can check a
+citation or leave a question beside a sentence without changing the manuscript.
 
-BeyondEditor is a local workspace for writing and reviewing scientific manuscripts.
-Edit your LaTeX files directly, or turn a notebook’s saved outputs into a manuscript.
-Optional AI tools help you question claims and examine evidence; you control what
-changes. Core editing works without an account or AI service.
+Editing works without a login or AI service. PDF compilation needs a separate
+TeX installation and sandbox tools. If your work starts in a notebook, you can
+[export saved results to LaTeX](docs/notebook-to-latex.md) without running the code again.
 
-[Quickstart](#quickstart) · [Demo walkthrough](demo/README.md) · [Detailed guide](docs/README.md)
-
-<img src="demo/figures/palette-scholar-midnight.jpg" alt="BeyondEditor with the manuscript, file explorer and passage guide" width="100%"/>
-
-## What you can do
-
-- **Write:** edit passages beside their LaTeX source, navigate files and sections, inspect figures and citations, and compile PDFs when TeX is available.
-- **Review:** use Explain, Review or Discuss to examine a passage. Trace claims through a local index of saved manuscript files and check the suggested evidence yourself.
-- **Publish from notebooks:** export saved figures, tables and code into editable LaTeX without rerunning the notebook.
-- **Organize research:** attach tasks to passages, plan writing sessions, and recover earlier work from history and backups.
+![Manuscript between the file explorer and passage guide](demo/figures/palette-scholar-midnight.jpg)
 
 ## Quickstart
 
-New to Python or setting up a new machine? Open **[start.html](start.html)** from
-the downloaded folder in your browser. It works before Python is installed.
-Once the app is running, choose **Tools → Setup & help** to review and run diagnostic commands.
-Commands run on the server and show their output in the panel; they do not install software.
-After a check, optionally ask the Qwen model already selected under Local vLLM / Ollama
-to explain a reviewed summary. Raw logs and manuscript text are not sent.
+Use **Python 3.9 or newer** for core editing. If you need help installing
+Python, download and unpack the repository and open [start.html](start.html)
+locally in your browser.
 
-Core editing requires **Python 3.9+** and uses only the standard library.
-
-### Linux / macOS
-
-Check `python3 --version`, then run:
+If you prefer Git, clone the repository once.
 
 ```bash
-git clone https://github.com/daveabiy/beyondeditor.git &&
-cd beyondeditor &&
-python3 -m venv .venv &&
-source .venv/bin/activate &&
-python -m beyondeditor.doctor --project demo &&
-BEYONDEDITOR_PROJECT="$PWD/demo" ./run.sh --fg
+git clone https://github.com/daveabiy/beyondeditor.git
+cd beyondeditor
 ```
 
-Open the URL printed by the launcher, usually **http://127.0.0.1:8765**.
-Select a passage and open **LaTeX** to edit its source; use **•••** for more writing
-controls. Follow the [demo walkthrough](demo/README.md) for a guided exercise.
-Stop the server with **Ctrl+C**.
+Run the commands for your platform from the folder containing `demo` and
+`beyondeditor`. Both examples create a temporary practice copy.
 
-To open your own manuscript, launch with:
+### Linux or macOS with Bash
+
+Linux is the reference environment. For WSL2 or macOS, check the
+[platform limits](docs/README.md#installation-options) before planning a PDF build.
 
 ```bash
-BEYONDEDITOR_PROJECT=/path/to/your/paper ./run.sh --fg
+python3 -m venv .venv
+source .venv/bin/activate
+practice_dir=$(mktemp -d) &&
+cp -R demo/. "$practice_dir" &&
+python -m beyondeditor.doctor --project "$practice_dir" &&
+BEYONDEDITOR_PROJECT="$practice_dir" ./run.sh --fg
 ```
 
-### Windows (PowerShell)
+### Windows with PowerShell
 
-Install Python from the Microsoft Store using the [Python installation guide](https://docs.python.org/3/using/windows.html).
-Clone or download this repository, then open PowerShell in its root folder
-(the folder containing `demo` and `beyondeditor`). Check `python --version`.
-Use the following commands instead of a version-specific Python installation path:
+Use the [Windows Python guide](https://docs.python.org/3/using/windows.html)
+if `python --version` fails. The launcher uses the virtual environment directly.
 
 ```powershell
-# Create the environment only if it does not already exist.
 if (!(Test-Path .venv)) { python -m venv .venv }
-
-# Allow activation in this PowerShell session, then activate.
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-
 $env:PYTHONUTF8 = "1"
-$env:BEYONDEDITOR_PROJECT = "$PWD\demo"
-$env:BEYONDEDITOR_HOME = "$PWD\.beyondeditor-local"
-$env:BEYONDEDITOR_PORT = "18765"
-
-python -m beyondeditor.doctor --project demo --port 18765
-python -u beyondeditor\server.py --port 18765
+$env:BEYONDEDITOR_PROJECT = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+Copy-Item -Recurse .\demo $env:BEYONDEDITOR_PROJECT
+.\.venv\Scripts\python.exe -m beyondeditor.doctor --project $env:BEYONDEDITOR_PROJECT --port 18765
+if ($LASTEXITCODE -eq 0) { .\run-demo.cmd --fg }
 ```
 
-After activation, the prompt normally shows `(.venv)`. If Doctor reports that
-Core Studio is not ready, resolve that before starting the server. Open
-**http://127.0.0.1:18765** and keep PowerShell open; **Ctrl+C** stops the server.
-To use your own manuscript, set `$env:BEYONDEDITOR_PROJECT` to its folder.
+### Make your first edit
 
-For later demo sessions, run `.\run-demo.cmd` from the repository root. It uses
-the existing virtual environment directly, so activation is unnecessary.
+Check Doctor's **Core Studio** result. If it reports a problem, follow
+[troubleshooting](docs/README.md#troubleshooting). Missing optional tools can wait.
 
-### Optional dependencies
+1. Open the printed URL, usually `http://127.0.0.1:8765` in Bash or
+   `http://127.0.0.1:18765` in PowerShell.
+2. In the practice copy, choose **Edit title**, change “Worked Example” and
+   select **Done**. Check the rendered title, then try **Undo**.
+3. Follow the [demo walkthrough](demo/README.md#2-open-the-manuscript-and-inspect-the-evidence)
+   to check a claim against the data and restore a backup.
 
-PDF compilation needs TeX and sandbox tools; voice and some PDF features need
-additional packages. Before installing optional packages, run
-`python -m pip install --upgrade pip` in your environment. This updates pip,
-not Python; optional packages may require a newer interpreter.
-See [installation options](docs/README.md#installation-options) for dependencies,
-Conda, HPC environments and SSH access.
+Keep the terminal open while editing. Press **Ctrl+C** to stop the server.
+To edit your own files, [open an existing project](docs/README.md#open-an-existing-project).
 
-## Optional AI
+## Find a guide
 
-Open **Tools → Models** to configure Ollama, vLLM, LM Studio, OpenRouter,
-the GitHub Copilot Bridge, or experimental ChatGPT sign-in. Review the selected
-provider and material before generating: remote services receive the text you
-send and may charge for use.
-[Provider setup](docs/README.md#choose--set-up-an-ai-backend) · [Agent permissions](docs/agent-environment.md) · [Privacy](PRIVACY.md)
-
-## Guides and reference
-
-| Need | Guide |
+| I want to… | Start here |
 | --- | --- |
-| Learn the interface | [Workspace controls](docs/workspace-v2.md) and [demo screenshots](demo/README.md#screenshot-catalogue) |
-| Export a notebook | [Notebook-to-LaTeX guide](docs/notebook-to-latex.md) |
-| Configure or troubleshoot | [Configuration](docs/README.md#configuration-reference) and [troubleshooting](docs/README.md#troubleshooting) |
-| Use other writing tools | [Overleaf Git sync](docs/README.md#overleaf-git-sync) and [standalone parser CLI](docs/README.md#standalone-latex-parser--cli) |
-| Contribute or check progress | [Contributing and tests](CONTRIBUTING.md), [changelog](CHANGELOG.md) and [demo verification](demo/VERIFICATION.md) |
+| Install optional tools or fix a failed check | [Installation](docs/README.md#installation-options) · [Settings](docs/README.md#configuration-reference) |
+| Work from a PDF or template | [PDF import](docs/README.md#import-a-pdf) · [Templates](docs/README.md#reuse-an-academic-template) |
+| Navigate, plan work or recover an edit | [Workspace](docs/workspace-v2.md) · [Writing sessions](docs/README.md#plan-a-writing-session) · [Backups](docs/README.md#privacy-security--backups) |
+| Review a claim across chapters | [Explain](docs/README.md#explain-a-saved-passage) · [Batch review](docs/batch-review.md) |
+| Connect an optional model | [Provider setup](docs/README.md#choose--set-up-an-ai-backend) · [Agent permissions](docs/agent-environment.md) · [Privacy](PRIVACY.md) |
+| Work with other tools | [Overleaf Git](docs/README.md#overleaf-git-sync) · [Parser CLI](docs/README.md#standalone-latex-parser--cli) |
+| Understand or improve the editor | [Architecture](docs/code-map.md) · [Contributing and reporting issues](CONTRIBUTING.md) · [Security](SECURITY.md) |
+| Check release status | [Desktop preview](docs/desktop.md) · [Changelog](CHANGELOG.md) · [Demo verification](demo/VERIFICATION.md) |
+
+Before requesting AI assistance, check the destination in **Tools → Models**.
+Remote providers receive the submitted context and may charge for use.
+
+[All guides and reference](docs/README.md)
 
 ## License and citation
 

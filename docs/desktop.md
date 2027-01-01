@@ -1,10 +1,12 @@
-# BeyondEditor Studio desktop preview
+# Try the BeyondEditor Studio desktop preview
 
-These unsigned development builds are for testing with copies of manuscripts. See the [Windows preview installation guide](releases/windows-0.4.1.dev0.md), [privacy notice](../PRIVACY.md) and [signing policy](../CODE_SIGNING.md). Use the [source instructions](../README.md#quickstart) for an established workflow.
+Use a manuscript copy with these unsigned development builds. Save before closing because unsaved drafts may be lost on exit.
+
+See the [Windows preview installation guide](releases/windows-0.4.1.dev0.md), [privacy notice](../PRIVACY.md) and [signing policy](../CODE_SIGNING.md). Use the [source instructions](../README.md#quickstart) for an established workflow.
 
 ## First session
 
-* On Windows x64, run Setup or extract the entire portable ZIP before opening BeyondEditor.exe. Keep the adjacent _internal folder. The installer checks for Microsoft Edge WebView2. The Windows runner built both packages. Clean-machine testing is pending.
+* On Windows x64, run Setup or extract the entire portable ZIP before opening BeyondEditor.exe. Keep the adjacent `_internal` folder. The installer checks for Microsoft Edge WebView2. The Windows runner built both packages. Clean-machine testing is pending.
 * On Linux x86-64, open the Debian package with your package manager, or mark the AppImage executable in file properties and launch it. Both need GTK 3, WebKitGTK 4.1 and their GObject introspection data. The local candidates were built on Ubuntu 26.04 and may require newer libraries than your distribution provides.
 * Choose **Explore the example manuscript**, select **Edit title**, change the title and save. Use **Setup** or Ctrl+, to return to setup. **Reset example** archives the old folder. Save first.
 * Use Ctrl+O to choose a project directory. To try the notebook converter, open the example and choose **Project**. Select example.ipynb and convert its saved output. BeyondEditor does not execute notebook code.

@@ -1,6 +1,6 @@
-# BeyondEditor Agent Environment v1
+# Choose what an agent can read or propose
 
-All three connection modes are opt-in. Browser site tools are experimental and off by default. They run in a private local BeyondEditor tab with a compatible WebMCP host. The feature does not install an agent, enable a microphone, expose a remote server or make a cloud browser reach localhost.
+Start with a saved passage. In Agent Environment v1, choose how to exchange requests and which tools to allow. All three connection modes are opt-in. Browser site tools are experimental and off by default. They run in a private local BeyondEditor tab with a compatible WebMCP host. The feature does not install an agent, enable a microphone, expose a remote server or make a cloud browser reach localhost.
 
 ## Choose a connection
 
@@ -14,7 +14,7 @@ For example, try `{"name":"get_active_passage","args":{}}` in manual mode.
 
 The built-in assistant accepts strict JSON decisions from configured local OpenAI-compatible endpoints, OpenRouter or ChatGPT sign-in. Copilot routing remains separate. It limits each question to six requests, at most two tool calls per nonfinal round and a 48,000-byte model input packet per request. A change to the model, provider or endpoint requires reconnection. Stop prevents further rounds but cannot recall a sent request or stop a separate review worker. A malformed response stops the turn. No automatic provider fallback occurs.
 
-## Try a synthetic manuscript
+## Try browser site tools on a synthetic manuscript
 
 1. Open a disposable demo copy in a compatible browser. In Source, select a saved LaTeX paragraph. Finish editing or save the draft first.
 2. Open **Tools → Agent access**. The first level pins only the current source selection. The second permits project evidence and navigation. The third adds revision proposals and requests for whole-project review. Choose the third for the full demonstration.

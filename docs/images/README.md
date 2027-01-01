@@ -1,8 +1,20 @@
-# BeyondEditor Studio UI Screenshots & Assets
+# Choose a screenshot for a guide
 
-The `current-*.png` screenshots show the running bundled demo. The [main
-README](../../README.md), [user guide](../README.md), and [demo
-walkthrough](../../demo/README.md) pair these images with steps for the manuscript,
-tasks and focus, calendar export, review, figures, citations, and model setup.
-Keep the older captures where they serve as historical figures in the demo;
-they are not the reference for current control labels.
+Use the bundled demo when illustrating a task. Check the control names in the
+running editor before updating a caption. A screenshot records one version of
+the interface.
+
+| Task | Example |
+| --- | --- |
+| Locate a passage | [Workspace](current-workspace.png) · [Passage](current-passage.png) |
+| Inspect evidence | [Figure](current-figure.png) · [Citations](current-citations.png) |
+| Review a sentence | [Reading margin](current-reading-margin.png) · [AI Review](current-ai-review.png) · [Project review](current-project-review.png) |
+| Plan a session | [Tasks](current-tasks.png) · [Narrow layout](current-tasks-narrow.png) · [Focus](current-focus.png) · [Calendar](current-calendar.png) |
+| Choose a provider | [Models](current-models.png) |
+
+Keep older captures referenced by the demo. Treat `prototype-*` images as design
+examples. The [demo catalogue](../../demo/README.md#screenshot-catalogue) lists
+the separate JPEGs used in the walkthrough.
+
+Before publishing, check for private filenames, text, tokens and logs. Describe
+the visible result in the image alt text and link back to the [task guide](../README.md).

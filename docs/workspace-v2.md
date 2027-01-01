@@ -1,4 +1,6 @@
-# Workspace 2.0
+# Navigate the manuscript and manage workspace panels
+
+Use the bottom bar to change the layout, move between passages or open a discussion. Start with the [demo](../demo/README.md) to try these controls on a working manuscript.
 
 Open [the standalone mock-up](workspace-v2-prototype.html) in a browser to try the layout without a server. Its voice turn, controls, manuscript and PDF view are illustrative. No microphone or model is used in the mock-up.
 
@@ -13,7 +15,7 @@ Open [the standalone mock-up](workspace-v2-prototype.html) in a browser to try t
 - **Commands** opens a searchable palette. Ctrl+Shift+P also opens it in browsers that pass that shortcut through. Try “split below” and “split beside” with LaTeX. On narrow screens the companion overlays the manuscript.
 - **Layout** applies presets. Save a named arrangement after positioning panels. Only supported layout settings are saved per project in browser storage. Reloading never reopens a microphone or grants agent access. With unavailable browser storage, settings may last only in memory.
 
-These views share one active manuscript. Arbitrary draggable editor groups and separate simultaneous source-file drafts are outside this version. Some activity icons launch existing specialized tools, including the graph dialog. Audio requires the local Whisper and Piper dependencies described in the project README.
+These views share one active manuscript. Arbitrary draggable editor groups and separate simultaneous source-file drafts are outside this version. Some activity icons launch existing specialized tools, including the graph dialog. Audio requires the local Whisper and Piper dependencies listed in [dependencies by feature](README.md#dependencies-by-feature).
 
 ## Reading and history
 

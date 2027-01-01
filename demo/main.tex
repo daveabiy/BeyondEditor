@@ -11,13 +11,46 @@
 \maketitle
 
 \begin{abstract}
-BeyondEditor Studio is a local workspace for reviewing and editing scientific
-LaTeX. This guide covers installation, manuscript navigation, citation
-checks, model selection, draft review, explanations, discussion, the local knowledge graph, workspace layouts, and PDF preview. The illustrated
-tour uses BeyondEditor screenshots, and a moving-average exercise provides a
-small manuscript for practicing the workflow.
+You can use BeyondEditor to inspect a scientific claim beside its LaTeX source,
+check the cited evidence, and revise the manuscript in a local project.
+This guide starts with a practice copy of the bundled demo, then shows the
+workspace, optional review tools, and PDF preview. A five-sample moving-average
+exercise lets you check the arithmetic and distinguish an observed change from
+a claim about measurement accuracy.
 \end{abstract}
 \tableofcontents
+\clearpage
+
+\section*{Read the example as a set of questions}
+\addcontentsline{toc}{section}{Read the example as a set of questions}
+Start with the practice copy described in the demo README. The source remains
+editable after you open this guide in BeyondEditor. In the exercise, the
+hand-constructed sequence is $y=(0,2,7,3,0)$. A three-point average gives
+$\widehat y_2=3$, $\widehat y_3=4$, and $\widehat y_4=10/3$.
+Only the interior samples have a neighbor on each side under the stated rule.
+
+Ask what each illustration helps you inspect. Figure~\ref{fig:inspection-demo}
+contains two screenshots of the editor showing source beside rendered text and a
+citation inspector. Figure~\ref{fig:peak} shows the numerical result. Its
+solid bars are the raw values $2,7,3$; its outlined bars are the averages
+$3,4,10/3$. The table gives the exact values, while the bars make the reduced
+central peak and raised neighbors easier to see. Neither figure supplies a
+noise-free reference signal.
+
+Then ask whether the change from 7 to 4 establishes greater accuracy.
+The example supplies one synthetic sequence and no true signal
+against which to measure error. A known reference and repeated noisy
+measurements would be needed to evaluate that claim. The discussion deliberately
+contains an overstatement for you to revise in a disposable copy. The
+\texttt{demo/explanations.md} batch answered one figure question for many
+separate passages; some answers lacked the relevant figure or confused the
+interface screenshots with the data figure. Check an explanation against its
+source passage, caption, equation, and table before relying on it.
+
+Follow the exercise in order. Inspect the equation and citation, compare
+Table~\ref{tab:samples} with Figure~\ref{fig:peak}, revise the accuracy claim,
+and restore the file from a backup. The optional model tools can help you
+form questions after you understand the saved evidence.
 \clearpage
 
 \input{ch1_Intro/main}

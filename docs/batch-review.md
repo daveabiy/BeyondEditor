@@ -1,6 +1,8 @@
-# Batch questions and explanations
+# Plan and run batch questions or explanations
 
-Use the terminal to plan and run reviews of saved LaTeX sources through the running local BeyondEditor server. The default unit is a section; choose `--unit paragraph` or `--unit passage` for smaller units. The server must have the intended project open, and an AI provider and model must be configured in BeyondEditor. Local models keep model requests local; remote providers receive the selected manuscript and any supporting context in the request.
+Preview the exact passages a batch job will send before you spend model credits. Planning uses saved LaTeX through the local BeyondEditor server.
+
+The default unit is a section; choose `--unit paragraph` or `--unit passage` for smaller units. The server must have the intended project open, and an AI provider and model must be configured in BeyondEditor. Requests go to the configured endpoint, which may be on another machine. Remote providers receive the selected manuscript and any supporting context in the request.
 
 From the repository root, for example, start BeyondEditor in one terminal:
 
@@ -8,7 +10,7 @@ From the repository root, for example, start BeyondEditor in one terminal:
 BEYONDEDITOR_PROJECT="$PWD/demo" ./run.sh --fg
 ```
 
-In another terminal, plan questions for the included thesis files:
+In another terminal, plan questions for the demo manuscript:
 
 ```bash
 .venv/bin/python -m beyondeditor.batch_cli questions types

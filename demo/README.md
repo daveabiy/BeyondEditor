@@ -1,41 +1,16 @@
-# BeyondEditor demo walkthrough
+# Check a scientific claim in the BeyondEditor demo
 
-Start with the included manuscript about moving averages. You'll inspect an
-equation and a real citation, revise a claim about synthetic measurements,
-and preview the revised manuscript. You can complete the walkthrough without
-an AI account. The original demo sources are licensed under AGPL-3.0-or-later.
+Does lowering a peak make a measurement more accurate? Use the synthetic
+measurements in the demo to check the arithmetic, revise the claim and
+restore the original file. You can finish the exercise without TeX or AI.
 
-## Latest public feature tour
-
-The demo also shows:
-
-- AI Review and Explain for one selected passage.
-- Scientific-writing skill selection with a local, provider-free preview.
-- Context and GraphRAG matches with exact source locations.
-- Figure and caption review.
-- PDF layout preview and direct text export.
-- Explicit model selection and provider confirmation.
-
-Use synthetic or public Fresnel/appendix passages for Explain examples. Do not
-paste private thesis text or private topic names into screenshots or recordings.
+The original demo sources are licensed under AGPL-3.0-or-later.
 
 ## 1. Launch a practice copy
 
-From the repository root, activate the Python environment, copy the demo
-to a temporary directory, and start BeyondEditor. The copy lets you edit and
-restore files during the tutorial.
-
-```bash
-source .venv/bin/activate
-practice_dir=$(mktemp -d)
-cp -R demo/. "$practice_dir"
-python -m beyondeditor.doctor --project "$practice_dir"
-BEYONDEDITOR_PROJECT="$practice_dir" ./run.sh --fg
-```
-
-If you haven't created `.venv` yet, start with the
-[repository quickstart](../README.md#quickstart). Open the URL printed by
-the launcher. Stop the foreground server with Ctrl+C when finished.
+Follow the [quickstart](../README.md#quickstart) for Bash or PowerShell.
+It starts the server on a temporary copy. If the demo is already open from
+that step, continue here. Keep the terminal open until you finish.
 
 ## 2. Open the manuscript and inspect the evidence
 
@@ -60,7 +35,8 @@ the launcher. Stop the foreground server with Ctrl+C when finished.
 
 ![Read view with the outline, manuscript navigation, and Project review](figures/live-research-workspace.jpg)
 
-Select **•••** to reveal the passage controls, then select **Edit** to work on the current passage. **View** offers reading controls and **Two-pane**; use the bottom layout and palette selectors to change the workspace.
+Select **••• → Edit** to work on the current passage. Choose **View** for
+reading controls and **Two-pane**. Change the layout and palette in the bottom bar.
 
 ![LaTeX source alongside the rendered passage](figures/live-source.jpg)
 
@@ -68,6 +44,71 @@ Open **LaTeX** to edit the active passage beside the rendered
 manuscript. It shares the **Edit** draft and normal Save/Undo/recovery path.
 Open **Context** from the passage toolbar to look up related manuscript
 passages locally. It does not search external papers or call AI automatically.
+
+![Citations showing the bibliography entry for the selected passage](figures/live-references.jpg)
+
+*Citations checks keys against your BibTeX file. The panel also shows
+paper suggestions and lets you copy a citation command.*
+
+## 3. Revise the discussion and restore a backup
+
+1. Open `ch3_Conclusion/main.tex` and select the paragraph that claims
+   smoothing made the measurements more accurate. Ask what reference would
+   establish accuracy and what repeated measurements would tell you.
+2. Replace the claim with a statement supported by the example, such as
+   “Smoothing reduced the observed peak from 7 to 4. We would need a known
+   reference signal to assess accuracy.” Click **Save** and reopen the
+   card to confirm the revision.
+3. Open **Tools → Backups**. Find the snapshot for the edited file
+   and check its timestamp before restoring it. Reopen the card and confirm
+   that the original claim is back.
+   [Backup and restore guide](../docs/README.md#privacy-security--backups)
+
+## 4. Preview the PDF
+
+This optional step requires [PDF build tools](../docs/README.md#dependencies-by-feature).
+After restoring the backup, expect the original claim. To preview your revision,
+apply it again and save first.
+
+Choose **PDF → Full document / chapter → Compile PDF**.
+The control identifies both the editing file and compilation target. For an
+included demo chapter, the full-document target is the root `main.tex`.
+Opening PDF does not start compilation. **Close PDF** returns to the active
+passage and reading position.
+Inspect the abstract, exercise, discussion and bibliography in the resulting PDF when the viewer is available. Use **Current file** for the selected saved source or **Active block**
+for a short preview of its current draft. File/document builds use saved source,
+so save your edits first. Earlier output is labelled when you change target,
+passage, scope or loaded source. If preview fails, open the
+**Build log** and check the first reported error. A blocked Bubblewrap
+sandbox prevents BeyondEditor's default PDF build while editing stays
+available. [PDF prerequisites](../docs/README.md#installation-options)
+
+In the PDF, compare the solid and outlined bars at sample 3, then find the
+accuracy claim in the discussion.
+
+In Bash, to build the trusted starter directly from your practice directory with
+pdfLaTeX and BibTeX, run the following in a terminal where
+`practice_dir` is still set.
+
+```bash
+(
+  cd "$practice_dir" &&
+  pdflatex -no-shell-escape -halt-on-error main.tex &&
+  bibtex main &&
+  pdflatex -no-shell-escape -halt-on-error main.tex &&
+  pdflatex -no-shell-escape -halt-on-error main.tex
+)
+```
+
+The resulting `main.pdf` is in the practice directory.
+It assembles the LaTeX chapters into an illustrated user guide with a
+table of contents. The screenshots used by the guide are bundled in
+[figures/](figures/) so the PDF can be built from the practice copy without
+access to the repository's documentation directory.
+
+## Optional exercises
+
+### Plan the next revision
 
 Use the ¶ passage field in the bottom bar for direct navigation or **Passage details** to preview
 neighboring text without leaving the active block. Open **Writing session** to
@@ -115,6 +156,8 @@ shows each question's source location and whether it has been answered.
 
 ![Project review groups saved questions by file and shows section and line information](../docs/images/current-project-review.png)
 
+### Inspect a figure
+
 Figures remain in the main column, with captions underneath. The **Inspect a
 figure** lesson supplies two existing screenshots for practising panel selection,
 **200%**, dragging or arrow-key panning, and **Fit**. **Open Figure Studio**
@@ -122,33 +165,16 @@ provides a larger view; Escape returns to the same figure and panel.
 
 ![An inspected figure with panel controls and its caption below](figures/live-figure-zoom.jpg)
 
-![Citations showing the bibliography entry for the selected passage](figures/live-references.jpg)
+### Request a review
 
-*Citations checks keys against your BibTeX file. The panel also shows
-paper suggestions and lets you copy a citation command.*
-
-## 3. Revise the discussion and restore a backup
-
-1. Open `ch3_Conclusion/main.tex` and select the paragraph that claims
-   smoothing made the measurements more accurate. Ask what reference would
-   establish accuracy and what repeated measurements would tell you.
-2. Replace the claim with a statement supported by the example, such as
-   “Smoothing reduced the observed peak from 7 to 4. We would need a known
-   reference signal to assess accuracy.” Click **Save** and reopen the
-   card to confirm the revision.
-3. Open **Tools → Backups**. Find the snapshot for the edited file
-   and check its timestamp before restoring it. Reopen the card and confirm
-   that the original claim is back.
-   [Backup and restore guide](../docs/README.md#privacy-security--backups)
-
-To try the optional AI workflow, select the same paragraph and open
+To try the optional AI workflow, select the accuracy claim in the discussion and open
 **AI Review**. Compare the questions with the evidence in
 the manuscript. Use a configured local model if you want to keep inference
 on your machine. [Ollama setup](../docs/README.md#set-up-ollama-on-linux-or-wsl2)
 
-![Model with the model connection settings](figures/live-models.jpg)
+![Model selector and connection settings](figures/live-models.jpg)
 
-Use **Model** to choose a backend and check its connection before
+Use **Tools → Models** to choose a backend and check its connection before
 requesting questions.
 
 ![AI Review showing the Personalized prompt field and a saved question](figures/live-review.jpg)
@@ -156,43 +182,10 @@ requesting questions.
 *AI Review links questions to specific sentences, shows reviewer personas,
 and keeps your answers available when you return to the card.*
 
-## 4. Preview the PDF
-
-Choose **PDF → Full document / chapter → Compile PDF**.
-The control identifies both the editing file and compilation target. For an
-included demo chapter, the full-document target is the root `main.tex`.
-Opening PDF does not start compilation. **Close PDF** returns to the active
-passage and reading position.
-Inspect the abstract, exercise, discussion and bibliography in the resulting PDF when the viewer is available. Use **Current file** for the selected saved source or **Active block**
-for a short preview of its current draft. File/document builds use saved source,
-so save your edits first. Earlier output is labelled when you change target,
-passage, scope or loaded source. If preview fails, open the
-**Build log** and check the first reported error. A blocked Bubblewrap
-sandbox prevents BeyondEditor's default PDF build while editing stays
-available. [PDF prerequisites](../docs/README.md#installation-options)
-
-In the PDF, compare the solid and outlined bars at sample 3, then find the
-accuracy claim in the discussion.
-
-To build the trusted starter directly from your practice directory with
-pdfLaTeX and BibTeX, run the following in a terminal where
-`practice_dir` is still set.
-
-```bash
-(
-  cd "$practice_dir" &&
-  pdflatex -no-shell-escape -halt-on-error main.tex &&
-  bibtex main &&
-  pdflatex -no-shell-escape -halt-on-error main.tex &&
-  pdflatex -no-shell-escape -halt-on-error main.tex
-)
-```
-
-The resulting `main.pdf` is in the practice directory.
-It assembles the LaTeX chapters into an illustrated user guide with a
-table of contents. The screenshots used by the guide are bundled in
-[figures/](figures/) so the PDF can be built from the practice copy without
-access to the repository's documentation directory.
+To inspect a request without contacting a provider, try the
+[scientific-writing preview](../skills/beyondeditor-scientific-writing/README.md).
+For a second example, use the [public Fresnel passages](../docs/README.md#worked-explain-example--fresnel-propagation).
+Keep private manuscript text and topic names out of screenshots and recordings.
 
 ## Find the source file
 
@@ -208,7 +201,7 @@ access to the repository's documentation directory.
 ## Additional projects
 
 Each example has its own `main.tex`. Stop the starter server first, then
-launch one project from the repository root with the environment activated.
+in the Bash quickstart terminal, launch one project from your practice copy.
 
 | Project | Exercise |
 | --- | --- |
@@ -216,9 +209,9 @@ launch one project from the repository root with the environment activated.
 | [Advanced LaTeX](examples/advanced/main.tex) | Follow the theorem and proof in [theory.tex](examples/advanced/sections/theory.tex) into [comparison.tex](examples/advanced/sections/comparison.tex), then inspect the table, subfigures, and verbatim text. The PDF requires the TeX Live `subcaption` package. |
 
 ```bash
-BEYONDEDITOR_PROJECT="$PWD/demo/examples/research" ./run.sh --fg
+BEYONDEDITOR_PROJECT="$practice_dir/examples/research" ./run.sh --fg
 # Or, after stopping the research server:
-BEYONDEDITOR_PROJECT="$PWD/demo/examples/advanced" ./run.sh --fg
+BEYONDEDITOR_PROJECT="$practice_dir/examples/advanced" ./run.sh --fg
 ```
 
 To try a custom review, select the Methods paragraph that sets `\lambda=0.01`

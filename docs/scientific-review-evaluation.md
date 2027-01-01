@@ -1,6 +1,6 @@
-# Phase 4: Evaluate scientific review
+# Compare passage review with evidence tracing
 
-**Objective:** Find out whether tracing a claim against related evidence finds
+In this Phase 4 study, check whether tracing a claim against related evidence finds
 more valid scientific issues than paragraph review, without increasing false
 alarms, duplication, bad source links, or the author's review time. An answer
 should help the author improve the argument without overstating the evidence.

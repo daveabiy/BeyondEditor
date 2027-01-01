@@ -1,7 +1,13 @@
-# Notebook to LaTeX
+# Export saved notebook results to LaTeX
 
-BeyondEditor can export a notebook's saved content without starting its kernel or
-importing the notebook's Python dependencies:
+Save the outputs you want in the notebook first. BeyondEditor reads the
+saved file without starting a kernel or importing the notebook's dependencies.
+Choose an empty output folder for a first export.
+
+## Convert a notebook
+
+From the checkout root with your Python environment active, substitute your
+notebook path in this example.
 
 ```sh
 python notebook_to_latex.py \
@@ -9,8 +15,8 @@ python notebook_to_latex.py \
   --output spider_latex --code appendix --tables latex
 ```
 
-Run the command from the BeyondEditor checkout, or use the full path to the CLI
-script. Markdown image paths are resolved
+Look for `spider_latex/main.tex` and `spider_latex/manifest.json`.
+From another directory, use the full path to the CLI script. Markdown image paths are resolved
 relative to the notebook; generated LaTeX asset paths remain relative to
 `main.tex`. The BeyondEditor project dialog also offers **Convert notebook to
 LaTeX** for `.ipynb` files in the root of the active project. Open the
@@ -18,7 +24,7 @@ LaTeX** for `.ipynb` files in the root of the active project. Open the
 converter as the CLI, changes the active project to the output folder, and
 opens its `main.tex` in the normal editing and compile flow.
 
-Options:
+## Choose how to include code and tables
 
 ```text
 --title "Document title"
@@ -32,6 +38,8 @@ tables stay in notebook order. `hidden` keeps script files but omits their
 listings. `auto` prefers editable tables and uses a saved static image for
 styled tables where available. `--table-image` can force an individual output,
 for example `--table-image table-cell:metrics-output`.
+
+## Check figures and generated files
 
 The exporter uses Python's standard library. SVG-to-PNG conversion uses the
 optional `cairosvg` package. When an image is requested for a saved HTML table
@@ -55,7 +63,7 @@ headers; covered cells are left blank rather than visually merged. Very wide
 tables may still need manual layout or an image. Markdown conversion supports
 common constructs but is not a complete Markdown renderer.
 
-### Protecting edits
+## Protect edits on re-export
 
 Choose an empty directory or an existing BeyondEditor notebook export; the
 converter refuses to write into unrelated nonempty directories. The manifest
@@ -69,7 +77,7 @@ do not replace the previous successful project. Review and merge draft changes
 into the manuscript as needed, especially when a draft needs a corresponding
 preamble change.
 
-### Example `main.tex`
+## Example `main.tex`
 
 ```tex
 \documentclass[11pt]{article}
